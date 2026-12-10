@@ -1,0 +1,25 @@
+<?php $form = $this->contactForm; $privacy = $this->routePages['privacy'][$this->lang] ?? null; ?>
+<section class="section contact-form-section" id="zgloszenie" aria-labelledby="contact-form-title"><div class="wrap contact-form-layout">
+ <div class="contact-form-intro"><div class="eyebrow">Napisz do nas</div><h2 id="contact-form-title">W czym możemy pomóc?</h2><p>Opisz awarię albo planowane prace. Podaj miejscowość i oczekiwany termin - łatwiej będzie ustalić kolejny krok.</p><p>Wiadomość wyślesz bezpośrednio z tej strony. Pola oznaczone gwiazdką są wymagane.</p>
+ <?php if ($email): ?><p>Chcesz dołączyć zdjęcia lub projekt? Wyślij je na <a href="mailto:<?= $this->e($email) ?>"><?= $this->e($email) ?></a>.</p><?php endif ?>
+ </div>
+ <div class="contact-form-card">
+ <?php if ($form->notice): ?><div class="contact-form-notice" role="status" tabindex="-1" data-contact-notice><?= $this->icon('check') ?><p><?= $this->e($form->notice) ?></p></div><?php endif ?>
+ <?php if ($form->errors): ?><div class="contact-form-errors" role="alert" tabindex="-1" data-contact-notice><h3>Sprawdź formularz</h3><ul><?php foreach ($form->errors as $key=>$error): ?><li><?php if ($key!=='form'): ?><a href="#contact-<?= $key ?>"><?= $this->e($error) ?></a><?php else: ?><?= $this->e($error) ?><?php endif ?></li><?php endforeach ?></ul></div><?php endif ?>
+ <form method="post" action="<?= $this->e($this->path()) ?>#zgloszenie" class="contact-form" data-contact-form>
+  <!-- Enter in an input submits the message rather than the image-refresh action. -->
+  <button type="submit" name="contact_action" value="send" hidden>Wyślij wiadomość</button>
+  <input type="hidden" name="contact_csrf" value="<?= $this->e($form->csrf) ?>">
+  <div class="contact-form-fields">
+  <?php foreach (['name'=>['Imię *','text','given-name',100], 'email'=>['E-mail *','email','email',254], 'phone'=>['Telefon (opcjonalnie)','tel','tel',40], 'place'=>['Miejscowość (opcjonalnie)','text','address-level2',120]] as $key=>[$label,$type,$autocomplete,$limit]): ?>
+   <div class="contact-field"><label for="contact-<?= $key ?>"><?= $label ?></label><input id="contact-<?= $key ?>" name="<?= $key ?>" type="<?= $type ?>" autocomplete="<?= $autocomplete ?>" maxlength="<?= $limit ?>" value="<?= $this->e($form->values[$key]) ?>"<?= in_array($key,['name','email'],true) ? ' required' : '' ?><?= isset($form->errors[$key]) ? ' aria-invalid="true" aria-describedby="contact-'.$key.'-error"' : '' ?>><?php if (isset($form->errors[$key])): ?><p class="contact-field-error" id="contact-<?= $key ?>-error"><?= $this->e($form->errors[$key]) ?></p><?php endif ?></div>
+  <?php endforeach ?>
+  </div>
+  <div class="contact-field"><label for="contact-message">Wiadomość *</label><textarea id="contact-message" name="message" rows="7" maxlength="5000" required aria-describedby="contact-message-hint<?= isset($form->errors['message']) ? ' contact-message-error' : '' ?>"<?= isset($form->errors['message']) ? ' aria-invalid="true"' : '' ?>><?= $this->e($form->values['message']) ?></textarea><p class="contact-field-hint" id="contact-message-hint">Napisz, co się stało lub jaki zakres prac planujesz. Maksymalnie 5000 znaków.</p><?php if (isset($form->errors['message'])): ?><p class="contact-field-error" id="contact-message-error"><?= $this->e($form->errors['message']) ?></p><?php endif ?></div>
+  <div class="contact-field contact-captcha"><label for="contact-captcha">Przepisz czarne znaki z obrazka *</label><p class="contact-field-hint" id="contact-captcha-hint">Wpisz 4 czarne znaki, pomijając czerwone. Kod jest ważny przez 5 minut.</p><div class="contact-captcha-row"><img src="<?= $this->e($this->path()) ?>?contact_captcha=1&amp;v=<?= $this->e(bin2hex(random_bytes(6))) ?>" alt="Obrazek z kodem do przepisania" width="110" height="30" data-contact-captcha><button class="btn alt" type="submit" name="contact_action" value="refresh" formnovalidate data-contact-refresh>Nowy obrazek</button></div><input id="contact-captcha" name="captcha" maxlength="4" required autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="contact-captcha-hint<?= isset($form->errors['captcha']) ? ' contact-captcha-error' : '' ?>"<?= isset($form->errors['captcha']) ? ' aria-invalid="true"' : '' ?>><?php if (isset($form->errors['captcha'])): ?><p class="contact-field-error" id="contact-captcha-error"><?= $this->e($form->errors['captcha']) ?></p><?php endif ?></div>
+  <p class="contact-form-privacy">Dane z formularza wykorzystamy do odpowiedzi na Twoje zapytanie.<?php if ($privacy && !empty($privacy['is_published'])): ?> <a href="<?= $this->e(PogbudUrls::pagePath($privacy)) ?>">Polityka prywatności</a>.<?php endif ?></p>
+  <button class="btn urgent" type="submit" name="contact_action" value="send"><span data-send-label data-sending-label="Wysyłanie wiadomości...">Wyślij wiadomość</span> <?= $this->icon('arrow-right') ?></button>
+  <p class="form-send-status" data-send-status role="status" aria-live="polite" aria-atomic="true" hidden><span class="form-send-spinner" aria-hidden="true"></span><span>Wysyłanie wiadomości. Poczekaj chwilę.</span></p>
+ </form>
+ </div>
+</div></section>

@@ -1,0 +1,1 @@
+<header class="pt-auth-brand"><a class="pt-brand" href="/"><img src="/utils/images/brand.svg" alt="" width="40" height="37"><span><strong>POGOTOWIE BUDOWLANE</strong><small>Panel strony</small></span></a></header>

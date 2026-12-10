@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /weo/
+Disallow: /szablon/
+Disallow: /wzorzec/
+Disallow: /stopka/

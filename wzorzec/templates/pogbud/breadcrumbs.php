@@ -1,0 +1,2 @@
+<?php // Shared breadcrumb trail; the structured BreadcrumbList is printed by page.php. ?>
+<nav class="breadcrumbs" aria-label="Ścieżka nawigacji"><ol><li><a href="/"><?= $this->icon('house') ?><span>Start</span></a></li><?php foreach ($crumbs as $i => $crumb): ?><li><?= $this->icon('chevron-right') ?><?php if ($i < count($crumbs) - 1): ?><a href="<?= $this->e($crumb['href']) ?>"><?= $this->e($crumb['title']) ?></a><?php else: ?><span aria-current="page"><?= $this->e($crumb['title']) ?></span><?php endif ?></li><?php endforeach ?></ol></nav>

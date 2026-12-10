@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 425" preserveAspectRatio="none">
+<title>Pastelowe niebo i łagodne zielone wzgórza</title>
+<defs>
+ <linearGradient id="sky" x1="0" y1=".2" x2="1" y2=".5"><stop stop-color="#fff1b7"/><stop offset=".26" stop-color="#f5f6db"/><stop offset=".48" stop-color="#dceff8"/><stop offset="1" stop-color="#e4f3fc"/></linearGradient>
+ <linearGradient id="distant" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#eef7e4"/><stop offset="1" stop-color="#f6faed"/></linearGradient>
+ <linearGradient id="hill" x1="0" y1="0" x2="1" y2=".2"><stop stop-color="#fff5c8"/><stop offset=".30" stop-color="#e3f0c6"/><stop offset=".68" stop-color="#eaf4d6"/><stop offset="1" stop-color="#f5f9e9"/></linearGradient>
+ <linearGradient id="cloud" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#cde7fa" stop-opacity=".67"/><stop offset="1" stop-color="#e5f3fc" stop-opacity=".3"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="white"/><stop offset=".90" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+ <linearGradient id="distantFade"><stop stop-color="white" stop-opacity="0"/><stop offset=".22" stop-color="white"/><stop offset="1" stop-color="white"/></linearGradient><mask id="distantEdge"><rect x="590" y="0" width="610" height="425" fill="url(#distantFade)"/></mask>
+ <mask id="bottom"><rect width="1200" height="425" fill="url(#edge)"/></mask>
+ <clipPath id="land"><path d="M0 19 C112 35 157 57 258 39 C358 20 430 1 489 6 C564 9 620 44 667 43 C742 13 824 6 900 29 C1010 12 1118 35 1200 43 L1200 407 C1098 410 1030 398 933 399 C807 405 747 388 641 390 C532 387 433 402 342 405 C224 420 114 420 0 400Z"/></clipPath>
+</defs>
+<g mask="url(#bottom)" clip-path="url(#land)">
+ <path fill="url(#sky)" d="M0 0H1200V425H0Z"/>
+ <path mask="url(#distantEdge)" fill="url(#distant)" d="M600 40 C681 20 752 0 825 15 C909 25 953 55 1021 42 C1103 19 1150 23 1200 41 V166 C1116 141 1049 112 980 110 C902 100 842 78 777 82 C701 80 656 65 600 40Z"/>
+ <path fill="url(#cloud)" d="M594 365 C610 300 631 259 671 246 C687 215 715 206 749 213 C767 164 805 131 850 138 C876 95 919 86 961 111 C990 70 1030 69 1059 85 C1084 62 1117 70 1131 91 C1156 79 1180 94 1200 111 V425H580Z"/>
+ <path fill="url(#hill)" d="M0 345 C116 321 195 303 287 302 C381 300 461 322 541 347 C601 365 679 362 765 353 C864 343 948 340 1037 356 C1111 367 1154 372 1200 369 V425H0Z"/>
+ <path fill="#f0f7df" opacity=".55" d="M0 387 C142 408 237 400 346 382 C456 363 519 371 616 389 C704 405 801 375 923 375 C1026 375 1118 393 1200 387 V425H0Z"/>
+</g></svg>
