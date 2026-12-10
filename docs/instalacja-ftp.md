@@ -132,3 +132,5 @@ Wgraj katalog `utils/images/przedszkole/` i plik `utils/css/about-page.css`. Nas
 ### Tygodniowy układ jadłospisu i podgląd szablonów
 
 Wgraj `utils/css/meal-week.css` i `templates/kubus/meal-week.php`. Następnie wgraj `CLASS/CmsAdmin.class.php`, `CLASS/KubusHome.class.php`, `admin/templates/panel/layout.php`, `admin/templates/panel/meals.php`, `admin/templates/panel/meal-templates.php`, `admin/utils/panel.css`, `admin/utils/panel.js`, `templates/kubus/layout.php`, `templates/kubus/meal-card.php` i `templates/kubus/weekly-menu.php`. Dane owoców trafiają do istniejącego zapisu jadłospisu. Zmiana nie wymaga importu SQL.
+
+Zwinięty formularz wgrywania mediów wymaga aktualizacji `admin/templates/panel/media.php`, `admin/utils/panel.css`, `admin/utils/panel.js` oraz `CLASS/CmsAdmin.class.php`.

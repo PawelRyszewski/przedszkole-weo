@@ -86,3 +86,4 @@
 
 - Szablony mają podgląd pełnego tygodnia, z dniami w wierszach oraz osobnymi kolumnami na posiłki i owoce. Kody alergenów i legenda są wyróżnione.
 - Tabela przechodzi na układ dziennych kart przy małej szerokości. Owoce można edytować dla każdego dnia, a pusta kolumna jest pomijana.
+- Wgrywanie plików i zarządzanie kategoriami są rozwijane, aby lista oraz filtry były wyżej po otwarciu biblioteki.

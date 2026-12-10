@@ -2699,11 +2699,11 @@ button.pt-eye:disabled {
 .kubus-note-form { margin-top:.5rem; }
 .kubus-notice-delete { margin-top:1rem; }
 
-.pt-media-categories > summary {
+:is(.pt-media-categories, .pt-media-upload) > summary {
   cursor: pointer;
   font-weight: 700;
 }
-.pt-media-categories[open] > summary {
+:is(.pt-media-categories, .pt-media-upload)[open] > summary {
   margin-bottom: 16px;
 }
 .pt-category-row {
@@ -3073,4 +3073,29 @@ button.pt-eye:disabled {
 }
 .pt-meal-template-preview[open] summary {
   margin-bottom: .65rem;
+}
+
+#upload {
+  scroll-margin-top: 5rem;
+}
+.pt-media-admin-tools {
+  display: grid;
+  gap: .55rem;
+  margin-bottom: 1rem;
+  align-items: start;
+}
+.pt-media-admin-tools > details {
+  min-width: 0;
+  margin: 0;
+  padding: .8rem 1rem;
+}
+@media (min-width: 48rem) {
+  .pt-media-admin-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pt-media-compact-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
 }

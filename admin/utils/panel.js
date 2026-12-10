@@ -512,6 +512,12 @@ if (faqList && window.Sortable) {
 // Media library upload: files go one per request, so the server limit applies to each file,
 // not to the whole batch. Every file shows its own result; a fully successful batch reloads the list.
 const mediaForm = document.querySelector("[data-media-upload]");
+if (mediaForm) {
+  const uploader = mediaForm.closest("details");
+  const openUploader = () => { if (location.hash === "#upload" && uploader) uploader.open = true; };
+  window.addEventListener("hashchange", openUploader);
+  openUploader();
+}
 if (mediaForm && window.FormData && window.fetch) {
   const input = mediaForm.querySelector("[data-media-input]");
   const zone = mediaForm.querySelector("[data-media-drop]");

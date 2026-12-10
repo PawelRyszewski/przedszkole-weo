@@ -90,3 +90,5 @@ Ilustracje poglądowe wygenerowano w ImageGen 10.12.2026 dla `/przedszkole`. Prz
 | `zajecia-480.webp` | 480 × 320 | `2580ba4383c4727566c5f1e8642c7ee3e48f9d864b2724f1b0d759b60e27ce18` | Węższy wariant ilustracji zajęć |
 
 Podgląd szablonów i publiczny jadłospis renderują tę samą tabelę. Trzy szablony bazują na październikowych grafikach. Tygodniowa macierz używa osobnej kolumny owoców i zachowuje godziny oraz widoczność posiłków. Wczytanie wzoru nie zmienia dat obowiązywania.
+
+Wgrywanie w bibliotece otwiera się przez przycisk w nagłówku lub rozwijany formularz. Filtry i lista są dostępne od razu po wejściu do sekcji.

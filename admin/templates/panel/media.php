@@ -6,10 +6,12 @@ $filters = ['all' => 'Wszystkie', 'image' => 'Obrazy', 'audio' => 'Muzyka', 'unu
 <?php if (!$media['available']): ?>
  <section class="pt-panel"><p class="pt-empty">Biblioteka mediów jeszcze nie istnieje w tej bazie. Uruchom na serwerze <code>php scripts/migrate.php</code>, a pliki używane przez stronę same do niej trafią.</p></section>
 <?php else: ?>
-<form id="upload" class="pt-panel" method="post" enctype="multipart/form-data" action="/admin/cms?section=media" data-media-upload data-max-image="<?= CmsMedia::MAX_IMAGE_BYTES ?>" data-max-audio="<?= CmsMedia::MAX_AUDIO_BYTES ?>">
+<div class="pt-media-admin-tools">
+<details class="pt-panel pt-media-upload"<?= ($_POST['action'] ?? '') === 'media_upload' ? ' open' : '' ?>>
+ <summary>Wgrywanie plików</summary>
+ <form id="upload" method="post" enctype="multipart/form-data" action="/admin/cms?section=media" data-media-upload data-max-image="<?= CmsMedia::MAX_IMAGE_BYTES ?>" data-max-audio="<?= CmsMedia::MAX_AUDIO_BYTES ?>">
  <?php $this->csrf() ?>
  <input type="hidden" name="action" value="media_upload">
- <h2>Wgraj pliki</h2>
  <label class="pt-drop" for="media-files" data-media-drop>
   <?= $this->icon('upload') ?>
   <strong>Przeciągnij pliki tutaj</strong>
@@ -25,7 +27,8 @@ $filters = ['all' => 'Wszystkie', 'image' => 'Obrazy', 'audio' => 'Muzyka', 'unu
  <p class="pt-alert pt-alert-error" data-media-error hidden></p>
  <button class="pt-button pt-primary" data-media-submit>Wgraj do biblioteki</button>
  <p class="pt-help">JPG i PNG zapisujemy jako WebP; obrazy szersze niż 1920 px zmniejszamy, węższe tylko zmieniają format. SVG czyścimy z elementów, które mogłyby uruchomić skrypt. AVIF, MP3 i Opus zostają w swoim formacie. Obraz do <?= intdiv(CmsMedia::MAX_IMAGE_BYTES, 1048576) ?> MB, muzyka do <?= intdiv(CmsMedia::MAX_AUDIO_BYTES, 1048576) ?> MB, ale nie więcej niż pozwala serwer (<?= $this->e($this->serverUploadLimit()) ?> na plik).</p>
-</form>
+ </form>
+</details>
 
 <details class="pt-panel pt-media-categories" id="media-categories"<?= in_array($_POST['action'] ?? '', ['media_category_save', 'media_category_remove'], true) ? ' open' : '' ?>>
  <summary>Zarządzaj kategoriami</summary>
@@ -52,6 +55,8 @@ $filters = ['all' => 'Wszystkie', 'image' => 'Obrazy', 'audio' => 'Muzyka', 'unu
   <?php endif ?>
  <?php endforeach ?>
 </details>
+
+</div>
 
 <section class="pt-panel" aria-labelledby="media-title">
  <div class="pt-panel-heading">
