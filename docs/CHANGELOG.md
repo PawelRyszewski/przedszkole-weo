@@ -77,3 +77,7 @@
 ### Podgląd kart ważnych informacji
 
 - Formularz karty pokazuje na żywo wybrany układ, ikonę, tytuł i skrót treści. Podgląd używa stylów publicznych kart.
+
+### Podstrona „O przedszkolu”
+
+- Dodano layout z wprowadzeniem, nawigacją po treści i ośmioma sekcjami. Długie dokumenty prawne są rozwijane. Dwie ilustracje poglądowe mają osobne warianty WebP dla różnych szerokości ekranu.

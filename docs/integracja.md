@@ -77,3 +77,14 @@ Limit rekordów mediów jest preferencją przeglądarki. Widok wszystkich plikó
 Sekcja aktualności na głównej czerpie dane z opublikowanych podstron bezpośrednio pod „Aktualnościami”. Domyślnie pokazuje dwie najnowsze. Tryb ręczny zachowuje zaznaczenia i pomija artykuły po ich ukryciu.
 
 Podgląd edytora korzysta z publicznych stylów, a do wypełnienia przykładu pobiera tekst z bieżącego formularza. Zmiana wariantu w edytorze trafia na stronę po zapisaniu karty.
+
+Podstrona `/przedszkole` porządkuje istniejące akapity według tematów. Jeśli w CMS ustawiono zdjęcie główne, ma ono pierwszeństwo przed ilustracją sali. Wstęp używa krótkiego opisu CMS lub pierwszego zwięzłego akapitu.
+
+Ilustracje poglądowe wygenerowano w ImageGen 10.12.2026 dla `/przedszkole`. Przedstawiają przykładową przestrzeń i przybory do zajęć.
+
+| Plik w `utils/images/przedszkole/` | Wymiary | SHA-256 | Opis i użycie |
+|---|---:|---|---|
+| `sala-1200.webp` | 1200 × 800 | `fe5f4ad1dba458516216174cb5b67cb972471fc25c7eb41b47366ea6f25c5991` | Ilustracja sali zabaw z książkami i drewnianymi zabawkami, nagłówek |
+| `sala-640.webp` | 640 × 427 | `09dfda2da06d30d4c9c5cd997254036331b3c254c828c10f2e2904d071cf4716` | Węższy wariant ilustracji sali |
+| `zajecia-900.webp` | 900 × 600 | `e53eadf49be57ea65ec1d0437ae76b0278b2f7b24efdd4268540d524247b9559` | Ilustracja stołu do zajęć z ksylofonem i papierowym kolażem, sekcja zajęć |
+| `zajecia-480.webp` | 480 × 320 | `2580ba4383c4727566c5f1e8642c7ee3e48f9d864b2724f1b0d759b60e27ce18` | Węższy wariant ilustracji zajęć |

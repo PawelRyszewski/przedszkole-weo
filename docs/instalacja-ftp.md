@@ -124,3 +124,7 @@ Wgraj `CLASS/CmsAdmin.class.php`, `CLASS/KubusHome.class.php`, `admin/templates/
 ### Podgląd szablonu kart
 
 Wgraj `CLASS/CmsAdmin.class.php`, `CLASS/KubusHome.class.php`, `admin/templates/panel/notice-fields.php`, `admin/utils/panel.css`, `admin/utils/panel.js` i `templates/kubus/notices.php`. Podgląd otwiera się w formularzu edycji karty. Zmiana nie wymaga importu SQL.
+
+### Podstrona „O przedszkolu”
+
+Wgraj katalog `utils/images/przedszkole/` i plik `utils/css/about-page.css`. Następnie wgraj `CLASS/KubusAbout.class.php`, `templates/kubus/about-page-banner.php`, `templates/kubus/about-page-content.php`, `templates/kubus/layout.php` i `templates/kubus/page.php`. Otwórz `/przedszkole` i sprawdź nawigację oraz rozwijane dokumenty. Sekcje korzystają z zawartości CMS. Zmiana nie wymaga importu SQL.
