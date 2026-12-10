@@ -1,0 +1,108 @@
+/* ==========================================================================
+   base.css — SYSTEM OBSZARU ROBOCZEGO I WARSTW
+   Nie przepisuj tego pliku. Własne style projektu → css/style.css
+   ========================================================================== */
+
+/* 1. Obszar roboczy
+   ≥ 2000 px okna  → obszar 1920 px
+   <  2000 px okna → obszar 1650 px (a gdy okno węższe: płynnie, z marginesem --gutter)
+   --u = 1 px projektu przy obszarze 1920. Każdy wymiar z makiety: calc(N * var(--u)). */
+:root {
+  --design-w: 1920;
+  --wrap: 1650px;
+  --gutter: clamp(16px, 2.5vw, 40px);
+  --wrap-w: min(var(--wrap), 100vw - 2 * var(--gutter));
+  --u: calc(var(--wrap-w) / var(--design-w));
+
+  /* wygodne skróty (wielokrotności jednostki projektu) */
+  --u8: calc(8 * var(--u));
+  --u16: calc(16 * var(--u));
+  --u24: calc(24 * var(--u));
+  --u32: calc(32 * var(--u));
+  --u48: calc(48 * var(--u));
+  --u64: calc(64 * var(--u));
+  --u96: calc(96 * var(--u));
+  --u128: calc(128 * var(--u));
+}
+@media (min-width: 2000px) {
+  :root { --wrap: 1920px; }
+}
+
+/* 2. Reset (minimalny) */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+img, picture, svg, video { display: block; max-width: 100%; }
+input, button, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3, h4, h5, h6, p, figure, blockquote, ul, ol { margin: 0; }
+ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* 3. Kontener */
+.wrap { width: var(--wrap-w); margin-inline: auto; }
+
+/* 4. Sekcje i sceny warstw
+   Każda sekcja to osobny kontekst warstw (isolation). Kolejność z-index wewnątrz sekcji:
+   bg 0 · back 10 · light 20 · shadow 25 · subject 30 · TREŚĆ HTML 35 · front 40
+   Sceny (.stage) celowo nie tworzą własnych kontekstów — dzięki temu mix-blend-mode
+   (np. screen dla światła) miesza się z tłem sekcji. */
+.sec { position: relative; isolation: isolate; overflow-x: clip; }
+.sec__content { position: relative; z-index: 35; }
+
+.stage { position: absolute; inset: 0; pointer-events: none; }
+.stage--bg { z-index: 0; overflow: clip; }
+.stage__wrap {
+  position: absolute; top: 0; bottom: 0;
+  left: calc(50% - var(--wrap-w) / 2); width: var(--wrap-w);
+}
+
+.ly {
+  position: absolute; max-width: none; user-select: none;
+  /* przesunięcia z efektów (layers.js) — właściwość translate nie koliduje z transform */
+  translate: var(--mx, 0px) calc(var(--py, 0px) + var(--my, 0px));
+}
+
+/* 5. Efekty bazowe (sterowane atrybutami data-*, patrz 06_EFEKTY.md) */
+@keyframes fx-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(-14 * var(--u))); } }
+.fx-float { animation: fx-float 6s ease-in-out infinite; }
+
+.js [data-reveal] { opacity: 0; transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); transition-delay: var(--delay, 0s); }
+.js [data-reveal="fade-up"] { transform: translateY(calc(40 * var(--u))); }
+.js [data-reveal="fade-down"] { transform: translateY(calc(-40 * var(--u))); }
+.js [data-reveal="left"] { transform: translateX(calc(-60 * var(--u))); }
+.js [data-reveal="right"] { transform: translateX(calc(60 * var(--u))); }
+.js [data-reveal="zoom"] { transform: scale(.92); }
+.js [data-reveal].is-in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-float { animation: none; }
+  .js [data-reveal] { opacity: 1; transform: none; transition: none; }
+  .ly { translate: none; }
+}
+
+/* 6. Tablet / mobile — zachowanie warstw */
+@media (max-width: 1199px) {
+  .ly--t-hide { display: none !important; }
+}
+@media (max-width: 767px) {
+  .ly--m-hide { display: none !important; }
+  /* warstwy "static" wchodzą w przepływ: domyślnie POD treścią sekcji, "static-top" — nad nią */
+  .sec { display: flex; flex-direction: column; }
+  .sec > .sec__content { order: 1; }
+  .stage--m-flow { position: relative; inset: auto; order: 2; padding-block: 24px; }
+  .stage--m-flow.stage--m-top { order: 0; }
+  .stage--m-flow .stage__wrap { position: relative; left: auto; width: auto; }
+  .ly.ly--m-static {
+    position: relative !important; inset: auto !important;
+    display: block; width: auto !important; height: auto !important;
+    max-width: min(88%, 520px); max-height: min(55vh, 480px);
+    margin-inline: auto; translate: none;
+  }
+  .wrap { width: calc(100% - 2 * var(--gutter)); }
+}

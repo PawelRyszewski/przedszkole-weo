@@ -1,0 +1,14 @@
+# Instalacja CMS przez FTP
+
+Wymagania obejmują PHP 8.1 lub nowszy z PDO MySQL, DOM, mbstring i GD z WebP, bazę MariaDB 10.3+ lub MySQL 8 i serwer Apache 2.4 lub LiteSpeed obsługujący reguły `.htaccess`.
+
+1. Utwórz nową, pustą bazę. W phpMyAdmin wczytaj `database/instalacja.sql.gz` lub odpowiadający mu plik `database/instalacja.sql`. Pakiet nie zawiera kont administratorów. Dotychczasową bazę oraz pliki zachowaj w kopii do czasu odbioru.
+2. Do katalogu domeny wgraj `.htaccess`, `index.php`, `bootstrap.php`, `robots.txt`, `CLASS/`, `admin/`, `phpmailer/`, `templates/`, `utils/` i `uploads/`. Dołącz ukryte pliki `.htaccess` z `admin/` i `uploads/`. Katalog `uploads/import/` ma około 394 MiB. Pomiń źródłowe `wzorzec/`, `szablon/`, `stopka/` oraz `database/`, `docs/`, `scripts/`, katalogi Git i pliki agenta. Zachowaj istniejące dyrektywy hostingu dotyczące wersji PHP i certyfikatów.
+3. Na podstawie `env.example.php` utwórz prywatny `env.php` z danymi nowej bazy i adresem HTTPS witryny. Użytkownik PHP musi mieć prawo do zapisu w `admin/templates_c/`, `admin/cache/` oraz `uploads/` i podkatalogach zapisu zdjęć. W razie potrzeby utwórz dwa katalogi cache.
+4. Utwórz konto administratora poleceniem `php scripts/create-admin.php adres@example.org` na maszynie z dostępem do bazy. Polecenie czyta pierwszą linię ze standardowego wejścia. Przy samym FTP wygeneruj lokalnie hash metodą PHP `password_hash($password, PASSWORD_DEFAULT)`, a następnie w phpMyAdmin dodaj wiersz do `users` z adresem e-mail w polu `login` i hashem w polu `password`. W ustawieniach kont używaj adresów e-mail. Odzyskiwanie hasła przez e-mail wymaga konfiguracji `CMS_SMTP_HOST`, `CMS_SMTP_USERNAME`, `CMS_SMTP_PASSWORD`, `CMS_SMTP_FROM`, `CMS_RESET_BASE_URL` i opcjonalnie `CMS_SMTP_PORT`.
+5. Otwórz panel pod `/admin/` i sprawdź różnice w danych kontaktowych. Startowa stopka strony głównej ma dane z szablonu, a `/kontakt` i stopka podstron mają dane przeniesione z istniejącej witryny. Pola stopki są edytowalne w sekcji **Strona główna**. Na `/kontakt` dostępne są telefon i e-mail. Stary formularz kontaktowy nie jest częścią nowej instalacji.
+6. Sprawdź najważniejsze podstrony, archiwum, dokumenty, zdjęcia oraz 301 ze starych URL-i. Wgraj nową instalację w oddzielnym katalogu domeny lub wykonaj przełączenie po odbiorze. Jeśli przy wdrożeniu nadpisujesz dotychczasowy katalog, po potwierdzeniu nowego działania usuń konflikujące pliki `galeria.php`, `filmy.php`, `dokumenty.php`, `przedszkole.php` i `kontakt.php` oraz ewentualne stare katalogi, które przechwytują trasy. Indeksację włącz z ustawień strony głównej po potwierdzeniu danych.
+
+## Lokalnie
+
+Po skonfigurowaniu bazy i zmiennych z `env.example.php` uruchom z katalogu repozytorium `php -S 127.0.0.1:3000 scripts/dev-router.php`. Apache używa dołączonych konfiguracji `.htaccess`.

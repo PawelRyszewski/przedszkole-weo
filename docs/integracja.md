@@ -1,0 +1,31 @@
+# Integracja CMS przedszkola
+
+## Ustalenia startowe
+
+10.12.2026 właściciel potwierdził import treści i zdjęć podstron z publicznej witryny https://kubuspuchatek-grodzisk.pl/. Strona główna zachowuje treść z katalogu `szablon/`. Metadane podstron są tworzone z aktualnych tytułów i treści CMS. Ilustracja nawigacyjna może być wygenerowana dla widoków bez zdjęcia. Albumy zachowują zdjęcia ze źródła.
+
+## Migracja
+
+- Inwentaryzacja przeszła po odnośnikach z menu, ofert, archiwów, galerii, listy filmów i podstron. Źródło nie udostępniało mapy witryny. Import obejmuje 1175 podstron dostępnych z tych odnośników, w tym 698 wpisów dla rodziców, 418 albumów, 15 profili kadry, 13 wpisów kroniki i 11 stron filmów. Strona główna pochodzi z szablonu.
+- Archiwalne jadłospisy pozostają przy swoich wpisach. Nowy jadłospis startuje bez daty i opisów dań. Kolacja jest domyślnie ukryta. Podwieczorek z szablonu ma własne ustawienia.
+- 4901 zdjęć i obrazów zapisano jako WebP. Podstrony dokumentów zachowują trzy pliki źródłowe. Dwa z nich były obrazami mimo rozszerzeń `.php` i `.docx`, więc dostają poprawny typ i rozszerzenie. Filmy odtwarzają się przez osadzenia oryginalnych materiałów YouTube.
+- Stare adresy pięciu stron z końcówką `.php` przekierowują kodem 301 na odpowiedniki bez rozszerzenia. Stare odnośniki albumów `/galeria.php?id=…` prowadzą do `/galeria/…`. Zachowano pozostałe poprawne adresy archiwum, a zmienione ścieżki filmów, dokumentów i obrazów mają odpowiedniki. Przekierowania zachowują parametry kampanii.
+- CMS korzysta z mechanizmu logowania, panelu, biblioteki mediów, menu i dostępu do danych ze wzorca. Dane i pliki poprzedniego klienta nie trafiły do instalacji. Katalogi źródłowe zachowano w repozytorium i zweryfikowano ich sumy SHA-256 po pracy.
+
+## Obsługa panelu
+
+- **Strona główna** zawiera przełączniki dla powitania, skrótów, sekcji o przedszkolu, aktualności, jadłospisu i ważnych informacji. Każda karta ważnych informacji ma oddzielną widoczność oraz edytowalny tytuł i treść. Treść przyjmuje podstawowe formatowanie HTML.
+- **Jadłospis** zawiera pole daty poniedziałku, opis każdego posiłku od poniedziałku do piątku, godzinę, przełącznik posiłku i niezależny przełącznik godziny. Ukrycie zachowuje dane do ponownego użycia. Pełny plan jest pod `/jadlospis`. Przełącznik bloku zarządza jego widocznością na stronie głównej.
+- **Podstrony** umożliwiają wyszukanie wpisów, edycję treści, zmianę publikacji i edycję SEO. Importowane adresy są stałe. **Menu** i **Media** służą do obsługi odnośników oraz zdjęć.
+
+## Obrazy
+
+- `uploads/import/` zawiera zoptymalizowane kopie publicznych zasobów witryny źródłowej. Powiązania starych URL-i z nowymi zapisano w tabeli `asset_redirects` w pakiecie instalacji SQL.
+- `utils/images/klocki.webp`, 800 × 533 px, SHA-256 `31090d5a4f3c9e0d625b5bebe06736899b61bd09109f8270b13a77f585758a8f`. Ilustracja z ImageGen z 10.12.2026. Drewniane klocki, książka i kredki w palecie szablonu. Używana dekoracyjnie z pustym ALT w nagłówkach list bez własnej fotografii.
+
+## Weryfikacja lokalna
+
+- Apache i PHP 8.4 z MariaDB 11.8. Sprawdzono czystą instalację z SQL i SQL.gz, odpowiedzi 200 oraz canonical dla 1176 stron, odpowiedzi 301 ze starych adresów, prawdziwe 404 i blokadę katalogów prywatnych. Po włączeniu indeksacji mapa zawierała 1176 unikatowych adresów.
+- Chromium przy szerokościach 320, 360, 390, 720, 768, 1024 i 1440 px. Sprawdzono brak poziomego przewijania na reprezentatywnych podstronach, pustym i wypełnionym jadłospisie oraz w panelu. Porównano zrzuty szablonu i CMS przy 390 i 1440 px. Zweryfikowano menu bez JavaScript, obsługę dotyku oraz fokus po naciśnięciu Escape.
+- Potwierdzono logowanie, weryfikację tokenu formularza, publikację podstrony ze zdjęciem, zapis ważnych informacji oraz niezależną widoczność posiłku i godziny. Dane testowe usunięto z lokalnej instalacji po zakończeniu.
+- Lighthouse 13.8 w warunkach lokalnych. Strona główna mobilnie uzyskała 100/100, LCP 1,5 s i CLS 0 po wczesnym ustawieniu stanu menu i nadaniu wymiarów ilustracji. Wyjściowy szablon osiągnął 84/100 i CLS 0,323. Próby strony głównej i kontaktu w trybie desktop oraz galerii w trybie mobilnym uzyskały 100/100. Wyniki są pomiarami laboratoryjnymi, bez ruchu produkcyjnego.

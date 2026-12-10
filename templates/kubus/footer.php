@@ -1,0 +1,22 @@
+<footer class="sec sec--site-footer" data-section="site-footer" id="site-footer">
+<!-- LAYERS:site-footer:bg --><!-- /LAYERS:site-footer:bg -->
+<!-- LAYERS:site-footer:back --><!-- /LAYERS:site-footer:back -->
+<div class="wrap sec__content">
+<div class="footer-grid"><a aria-label="Przedszkole Publiczne Kubuś Puchatek – strona główna" class="brand" href="/"><span aria-hidden="true" class="brand__mark"><span></span><span></span><span></span><span></span></span><span class="brand__type"><strong>Przedszkole Publiczne<br/><span>Kubuś Puchatek</span></strong><span>Grodzisk Mazowiecki</span></span></a>
+<?php require __DIR__ . "/footer-menu.php"; ?>
+<?php
+$footerAddress = $settings[$home ? 'home_address' : 'address'] ?? '';
+$footerPhone = $settings[$home ? 'home_phone' : 'phone'] ?? '';
+$footerEmail = $settings[$home ? 'home_email' : 'email'] ?? '';
+?>
+<?php if ($footerAddress || $footerPhone || $footerEmail): ?>
+<address class="contact" id="kontakt">
+    <span class="footer-heading">Kontakt</span>
+    <?php if ($footerAddress): ?><p><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg><span><?= nl2br(e($footerAddress)) ?></span></p><?php endif ?>
+    <?php if ($footerPhone): ?><p><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg><a href="tel:<?= e(preg_replace('/[^+0-9]/', '', $footerPhone)) ?>"><?= e($footerPhone) ?></a></p><?php endif ?>
+    <?php if ($footerEmail): ?><p><svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg><a href="mailto:<?= e($footerEmail) ?>"><?= e($footerEmail) ?></a></p><?php endif ?>
+</address>
+<?php endif ?></div><div class="footer-credit"><small>© <?= date("Y") ?> Przedszkole Kubuś Puchatek</small><span>Projekt i wykonanie <?php if ($home): ?><a href="https://weo.pl/" title="Strony na abonament"><img alt="WEO" height="24" src="/utils/images/weo.svg" width="72"/></a><?php else: ?><img alt="WEO" height="24" src="/utils/images/weo.svg" width="72"/><?php endif ?></span></div>
+</div>
+<!-- LAYERS:site-footer:front --><!-- /LAYERS:site-footer:front -->
+</footer>

@@ -1,0 +1,13 @@
+/* WYGENEROWANE przez wf.py build — NIE EDYTUJ RĘCZNIE (zmiany rób w plan.json lub style.css) */
+/* makieta: 1199×1312 px, obszar x 40–1178, 1 px makiety = 1.6872 j. */
+.sec--site-header{min-height:calc(168.7 * var(--u));background-color:#fefefe}
+.sec--hero{min-height:calc(708.6 * var(--u));background-color:#fefefe}
+#ly-hero-bg{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;z-index:0}
+#ly-hero-grass-back{right:calc(0 * var(--u));top:calc(472.4 * var(--u));width:calc(1111.8 * var(--u));height:calc(229.5 * var(--u));z-index:10}
+#ly-hero-bear{left:calc(1180.5 * var(--u));top:calc(6.7 * var(--u));width:calc(695.8 * var(--u));height:calc(669.8 * var(--u));z-index:30}
+#ly-hero-bee{left:calc(1071.4 * var(--u));top:calc(66.1 * var(--u));width:calc(106.3 * var(--u));height:calc(103.9 * var(--u));z-index:10}
+#ly-hero-bee-trail{left:calc(1110.2 * var(--u));top:calc(170.4 * var(--u));width:calc(204.1 * var(--u));height:calc(145.1 * var(--u));z-index:10}
+#ly-hero-grass-front{right:calc(0 * var(--u));top:auto;bottom:calc(0 * var(--u));width:calc(1108.5 * var(--u));height:auto;z-index:40}
+.sec--main-content{min-height:calc(978.6 * var(--u));background-color:#fefefe}
+.sec--site-footer{min-height:calc(357.7 * var(--u));background-color:#faf8f3}
+@media (max-width:767px){.sec--site-header{min-height:0}.sec--hero{min-height:0}.sec--main-content{min-height:0}.sec--site-footer{min-height:0}}

@@ -1,0 +1,22 @@
+Options -Indexes
+DirectoryIndex index.php
+RewriteEngine On
+RewriteRule ^(?:CLASS|LIB|Smarty|templates|templates_c)(?:/|$) - [F,L,NC]
+RewriteRule (?:^|/)\. - [F,L]
+<FilesMatch "(?i)^(?:env(?:\.example)?\.php|setup\.php)$">
+    Require all denied
+</FilesMatch>
+# Assets, captcha and guarded AJAX scripts have their own file handlers.
+# Never interpret this namespace as controller/action/record route segments,
+# including when a deployment is missing a file (that must remain a 404).
+RewriteRule ^utils(?:/|$) - [L]
+# Each route rule must skip existing static files and directories separately.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^([a-zA-Z0-9_.-]+)$ /admin/index.php?par1=$1 [QSA,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^([a-zA-Z0-9_.-]+)/([a-zA-Z0-9_,.-]+)$ /admin/index.php?par1=$1&par2=$2 [QSA,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^([a-zA-Z0-9_.-]+)/([a-zA-Z0-9_,.-]+)/([a-zA-Z0-9_,.-]+)$ /admin/index.php?par1=$1&par2=$2&par3=$3 [QSA,L]

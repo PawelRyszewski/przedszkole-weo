@@ -1,0 +1,6 @@
+<article class="about" id="o-przedszkolu">
+<h2><?= e($settings['about_title']) ?></h2>
+<p><?= e($settings['about_summary']) ?></p>
+<div class="recruitment" id="zapisy"><svg aria-hidden="true" class="icon" focusable="false" viewbox="0 0 24 24"><use href="#i-calendar"></use></svg><strong><?= e($settings['recruitment']) ?></strong></div>
+<a class="under-link" href="/przedszkole">Dowiedz się więcej o nas <svg aria-hidden="true" class="icon" focusable="false" viewbox="0 0 24 24"><use href="#i-arrow"></use></svg></a>
+</article>

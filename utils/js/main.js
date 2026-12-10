@@ -1,0 +1,68 @@
+/* Progressive enhancement: anchor fallbacks and native details work without JS. */
+(() => {
+  const root = document.documentElement;
+  const nav = document.getElementById('nav');
+  const toggle = document.querySelector('.nav-toggle');
+  const menus = [...document.querySelectorAll('.nav-details')];
+  const compact = matchMedia('(max-width: 72rem)');
+  const visible = el => !!el && el.getClientRects().length > 0;
+  const closeMenu = () => {
+    toggle.setAttribute('aria-expanded','false');
+    nav.classList.remove('is-open');
+    menus.forEach(menu => { menu.open = false; });
+  };
+  toggle.addEventListener('click', () => {
+    if (toggle.getAttribute('aria-expanded') === 'true') closeMenu();
+    else { toggle.setAttribute('aria-expanded','true'); nav.classList.add('is-open'); }
+  });
+  menus.forEach(menu => menu.addEventListener('toggle', () => {
+    if (menu.open) menus.filter(other => other !== menu).forEach(other => { other.open = false; });
+  }));
+  compact.addEventListener('change', () => {
+    const hadFocus = nav.contains(document.activeElement);
+    closeMenu();
+    if (compact.matches && hadFocus) toggle.focus();
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.header-inner')) closeMenu();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+    const active = menus.find(menu => menu.open);
+    if (active) { active.open = false; active.querySelector('summary').focus(); }
+    else if (toggle.getAttribute('aria-expanded') === 'true') { closeMenu(); toggle.focus(); }
+  });
+  document.querySelectorAll('[data-dialog]').forEach(trigger => {
+    const dialog = document.getElementById(trigger.dataset.dialog);
+    if (!dialog || typeof dialog.showModal !== 'function') return;
+    trigger.setAttribute('aria-haspopup','dialog');
+    trigger.addEventListener('click', e => {
+      e.preventDefault();
+      const summary = trigger.closest('.nav-details')?.querySelector('summary');
+      closeMenu();
+      dialog.returnTarget = visible(trigger) ? trigger : visible(summary) ? summary : toggle;
+      if (!dialog.open) dialog.showModal();
+    });
+  });
+  nav.addEventListener('click', e => {
+    const link = e.target.closest('a');
+    if (!link || link.hasAttribute('data-dialog')) return;
+    closeMenu();
+    const dest = document.getElementById(link.hash.slice(1));
+    if (dest) {
+      if (!dest.hasAttribute('tabindex')) dest.setAttribute('tabindex','-1');
+      dest.focus({preventScroll:true});
+    }
+  });
+  document.querySelectorAll('dialog').forEach(dialog => {
+    dialog.addEventListener('close', () => {
+      if (visible(dialog.returnTarget)) dialog.returnTarget.focus({preventScroll:true});
+    });
+    dialog.addEventListener('click', e => {
+      if (e.target !== dialog) return;
+      const r = dialog.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+    });
+  });
+  root.classList.add('js');
+})();
