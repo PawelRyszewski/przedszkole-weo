@@ -42,3 +42,8 @@ Wgraj `utils/css/site.css` i `utils/js/main.js`, a następnie `templates/kubus/h
 ## Uzupełnienia po audycie treści
 
 W istniejącej instalacji wgraj katalog `uploads/import/uzupelnienie/` oraz `index.php`. Po wykonaniu kopii bazy zaimportuj w phpMyAdmin `database/aktualizacje/20261210-audyt-tresci.sql`. Skrypt porównuje stan rekordów z wersją bazową. Jeśli zwróci komunikat o różnicy stanu wejściowego, uzgodnij aktualizację zmienionych rekordów względem bieżących treści. Nowa instalacja z pełnego pakietu zawiera już te uzupełnienia.
+
+
+## Etykieta przycisku jadłospisu
+
+Wgraj `templates/kubus/meal-card.php`. Zmiana nie wymaga importu SQL ani zmiany konfiguracji.

@@ -2,6 +2,8 @@
 
 ## 2026-12-10
 
+- Przycisk otwierający jadłospis na stronie głównej ma etykietę „Zobacz aktualny jadłospis”.
+
 - Po porównaniu ze źródłem uzupełniono wpis z marca 2026, 54 pliki graficzne, podpisy albumu, dawne odnośniki do miniatur i odnośnik do dni otwartych. Podstrona Kontakt prowadzi do wyznaczania trasy w Mapach Google.
 
 - Zmieniono podpis marki w nagłówku na „Prywatne Przedszkole Publiczne” i zmniejszono typografię. Menu pozostaje przy górnej krawędzi podczas przewijania. Na telefonie rozwija się pod nagłówkiem.

@@ -20,7 +20,7 @@
                     </p>
                 <?php endforeach ?>
             <?php endif ?>
-            <a class="meal-link" href="/jadlospis" data-dialog="meal-dialog">Zobacz jadłospis tygodnia <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+            <a class="meal-link" href="/jadlospis" data-dialog="meal-dialog">Zobacz aktualny jadłospis <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
         </div>
     </details>
 </aside>
