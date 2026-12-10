@@ -101,3 +101,12 @@ Ilustrację Oferty wygenerowano w ImageGen 10.12.2026. Przedstawia stolik z drew
 |---|---:|---|
 | `utils/images/oferta/zajecia-1200.webp` | 1200 × 800 | `95f1bd30bc1dd0c7d797ebd7e36a54c5b15a8352d178dc7f21853e0adaac0a8f` |
 | `utils/images/oferta/zajecia-640.webp` | 640 × 427 | `207150864aed7c399493763ae525c6253dfbc067d3f0ce4478c1165796f5dfd8` |
+
+Kontakt na `/kontakt` pokazuje dane z „Strona główna → Teksty i kontakt”. Starsza wersja może uzupełnić brakujące ustawienia z zapisanej treści podstrony. Numer konta pozostaje w treści CMS. Gdy adres w ustawieniach różni się od importowanego, trasa jest obliczana dla bieżącego adresu, chyba że podano osobny odnośnik do mapy. Zdjęcie ustawione w CMS zastępuje domyślną ilustrację.
+
+Ilustrację Kontaktu wygenerowano w ImageGen 10.12.2026. Przedstawia przykładową szatnię z drewnianą ławką i otwartymi drzwiami, w naturalnym świetle z brzoskwiniowymi akcentami.
+
+| Plik | Wymiary | SHA-256 |
+|---|---:|---|
+| `utils/images/kontakt/powitanie-1200.webp` | 1200 × 800 | `88b993182d96390b1135a3d0181d6692a6eaab9050587b2d6e3239fa6d9ffaa3` |
+| `utils/images/kontakt/powitanie-640.webp` | 640 × 427 | `071eb78870f8440f0bde69967ee3e100570c8fb03eb70a939894ddbb7152d989` |

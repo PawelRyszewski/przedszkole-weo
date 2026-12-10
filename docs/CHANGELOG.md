@@ -94,3 +94,7 @@
 ### Podstrona „Oferta”
 
 - Wyróżniono dojście do planu i podstron zajęć. Program został podzielony na czytelne sekcje, a podglądy zajęć na responsywne karty. Nagłówek korzysta z ilustracji poglądowej w dwóch rozmiarach WebP.
+
+### Podstrona „Kontakt”
+
+- Wyróżniono telefony i e-mail oraz oddzielono dane dojazdu od danych do płatności. Nowy układ korzysta z publicznych ustawień kontaktowych CMS i zachowuje pozostałą treść strony. Nagłówek ma ilustrację poglądową w dwóch rozmiarach WebP.
