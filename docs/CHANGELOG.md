@@ -21,3 +21,42 @@
 - Do nowej bazy zaimportowano 1175 podstron, archiwa i albumy. Zaktualizowano odnośniki i dodano przekierowania dla starych adresów.
 - Dodano edycję i przełączniki ważnych informacji, bloków strony głównej, posiłków i godzin.
 - Przygotowano pakiet instalacyjny bez poprzednich danych i kont. Przetestowano instalację oraz podstawowe ścieżki publiczne i edycyjne lokalnie.
+
+### Pełny pakiet instalacyjny po audycie
+
+- Zapisano stan po audycie wprost w pełnym eksporcie SQL i GZIP. Na MariaDB 10.3.39 odtworzono błąd 1064, a następnie sprawdzono pełny import oraz ponowienie aktualizacji na MariaDB 10.3.39 i MySQL 8.0.46.
+
+### Kategorie biblioteki mediów
+
+- Panel pozwala dodawać i zmieniać kategorie, filtrować pliki, przełączać siatkę i listę oraz przenosić grupę zaznaczonych plików. Ustawienie kategorii działa też przy wgrywaniu mediów z edytora i przy wyborze grafiki jadłospisu.
+- Biblioteka jadłospisu domyślnie pokazuje kategorię „Jadłospisy”. Najnowsza grafika z importu jest w tej kategorii, 99 starszych jest w archiwum. Edytor podstron pozwala wstawić link do obrazu z biblioteki.
+
+### Szablony tabeli jadłospisu
+
+- Panel wczytuje trzy szablony przepisane z październikowych grafik, wraz z oznaczeniami alergenów. Daty ustawia się dla aktualnej publikacji.
+- Zakres pod nagłówkiem jadłospisu jest pogrubiony i zaczyna się od „od”, a daty oddziela łącznik.
+
+### Edycja kart „Ważne informacje”
+
+- Dodano prosty edytor formatowania, podgląd ikon Lucide i cztery szablony wyglądu. Akcje edytowania, ukrywania i usuwania mają odrębne kolory. Strona główna dopasowuje układ do widocznych kart i wybranego szablonu.
+
+### Grupy podstron
+
+- Edytor podstron pozwala przypisać istniejącą grupę, utworzyć nową albo usunąć przypisanie. Lista podstron pokazuje grupy i pozwala użyć ich jako filtra.
+
+### Statystyki na Pulpicie
+
+- Pulpit pokazuje liczbę opublikowanych i ukrytych podstron, plików i kategorii mediów oraz dzienne odsłony i ranking stron z ostatnich siedmiu dni.
+
+### Wygląd publicznych podstron
+
+- Treść podstron zajmuje szerokość głównego kontenera. Poprawiono typografię nagłówków, akapitów, linków, list i tabel. Paginacja pokazuje numery i oznacza bieżącą stronę.
+
+### Podgląd zdjęć
+
+- Albumy i zdjęcia w treści podstron otwierają się w PhotoSwipe. Podgląd pokazuje pełny obraz, obsługuje strzałki, gesty, powiększenie i powrót fokusu po zamknięciu.
+- Podgląd zdjęć zachowuje odstęp między treścią podstrony a listą jej podstron.
+
+### Podpisy grafik jadłospisów
+
+- Nadano grafikom jadłospisów podpisy z opublikowanych wpisów. Na telefonie przycisk zamykania biblioteki mieści się przy tytule, a wyniki układają się od góry.

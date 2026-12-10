@@ -56,3 +56,55 @@ Jeżeli import zakończył się błędem 1267 (niezgodne reguły sortowania) alb
 Poprawione `database/instalacja.sql` oraz `database/instalacja.sql.gz` służą do importu do nowej, pustej bazy. Jeżeli import zakończył się wcześniej i brakuje podstawowych tabel lub danych, odtwórz instalację w nowej, pustej bazie z pełnego pakietu.
 
 Poprawka błędu 1064 zmienia wyłącznie `database/aktualizacje/20261210-audyt-tresci.sql`, `database/instalacja.sql` i `database/instalacja.sql.gz`. Pliki bazy nie są wgrywane przez FTP, tylko importowane w phpMyAdmin. Poprawka nie wymaga wgrywania plików aplikacji ani zmian konfiguracji. Wersję serwera bazy sprawdzisz na stronie głównej phpMyAdmin, w polu **Wersja serwera**. Aplikacja wymaga MySQL 8 lub MariaDB 10.3+.
+
+Pełny pakiet zawiera gotowy stan po audycie jako zwykłe instrukcje INSERT. Do wznowienia przerwanego importu użyj aktualizacji opisanej wyżej. Oba warianty sprawdzono na czystych instancjach MariaDB 10.3.39 i MySQL 8.0.46.
+
+## Kategorie mediów i wybór odnośnika w edytorze
+
+1. Po zapisaniu kopii bazy zaimportuj `database/aktualizacje/20261210-kategorie-mediow.sql`. Przy nowej instalacji wystarczy pełny pakiet.
+2. Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/media.php`, `media-field.php`, `media-picker.php`, `meals.php` i `page-editor.php` z tego samego katalogu oraz `admin/utils/panel.css` i `admin/utils/panel.js`.
+3. Otwórz Media i sprawdź oba widoki oraz filtr. W edytorze treści wybierz wstawianie łącza, a następnie przycisk obok pola URL. Grafiki powiązane z historycznymi wpisami są w kategorii „Archiwalne jadłospisy”, a najnowsza grafika z importu jest w kategorii „Jadłospisy”.
+
+## Szablony i daty jadłospisu
+
+Wgraj `admin/templates/panel/meal-templates.php`, `admin/templates/panel/meals.php`, `admin/utils/panel.js`, `CLASS/CmsAdmin.class.php` oraz `templates/kubus/meal-range.php`. W panelu Jadłospis wybierz Tabelę posiłków, wczytaj jeden z szablonów i sprawdź pola. Zmiana nie wymaga osobnego importu SQL.
+
+## Edytor sekcji Ważne informacje
+
+1. Po zapisaniu kopii bazy zaimportuj `database/aktualizacje/20261210-wazne-informacje.sql`.
+2. Wgraj `utils/vendor/lucide/` i `utils/css/site.css`, następnie `CLASS/CmsAdmin.class.php`, `CLASS/KubusHome.class.php`, `admin/utils/panel.css`, `admin/utils/panel.js`, `admin/templates/panel/layout.php`, `admin/templates/panel/home-notices.php`, `admin/templates/panel/notice-fields.php`, `templates/kubus/layout.php` i `templates/kubus/notices.php`.
+3. Otwórz Stronę główną w panelu. Edytor uruchamia się po otwarciu formularza karty. Ustawienie domyślne zachowuje wygląd istniejących kart.
+
+## Grupy podstron
+
+Po zapisaniu kopii bazy zaimportuj `database/aktualizacje/20261210-grupy-podstron.sql`. Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/pages.php`, `admin/templates/panel/page-editor.php` i `admin/utils/panel.css`. Grupy można ustawić przy dodawaniu lub edycji podstrony, a następnie wybrać na liście podstron.
+
+## Statystyki na Pulpicie
+
+Po zapisaniu kopii bazy zaimportuj `database/aktualizacje/20261210-statystyki.sql`. Wgraj `CLASS/CmsPageStats.class.php`, następnie `bootstrap.php`, `index.php`, `CLASS/CmsAdmin.class.php`, `admin/templates/panel/dashboard.php` i `admin/utils/panel.css`. Odsłony naliczają się od momentu wdrożenia. Sprawdź Pulpit po otwarciu publicznej podstrony.
+
+## Wygląd podstron i paginacja
+
+Wgraj `utils/css/site.css`, następnie `templates/kubus/layout.php` i `templates/kubus/page.php`. Sprawdź podstronę z treścią i drugą stronę listy galerii. Zmiana nie wymaga SQL.
+
+## Podgląd zdjęć na podstronach
+
+Wgraj `utils/vendor/photoswipe/`, `utils/js/photo-gallery.js`, `utils/css/site.css` i `CLASS/CmsPageImages.class.php`, następnie `bootstrap.php`, `templates/kubus/layout.php` i `templates/kubus/page.php`. Otwórz album i sprawdź podgląd zdjęcia, strzałki oraz zamknięcie klawiszem Esc. Zmiana nie wymaga SQL.
+
+Korekta odstępu między zdjęciami a listą podstron znajduje się w `templates/kubus/page.php`. Pliki `utils/vendor/photoswipe/LICENSE` i `utils/vendor/photoswipe/photoswipe.css` mają ujednolicone zakończenia linii. Zmiana nie wymaga SQL.
+
+## Podpisy grafik jadłospisów
+
+Po aktualizacji kategorii zaimportuj `database/aktualizacje/20261210-podpisy-jadlospisow.sql`. Skrypt uzupełnia puste nazwy grafik tytułami źródłowymi. Wgraj `CLASS/CmsAdmin.class.php` i `admin/utils/panel.css`, a w bibliotece Jadłospisy sprawdź nazwę i wyszukiwanie po dacie.
+
+### Kolejność aktualizacji istniejącej instalacji
+
+W phpMyAdmin wykonaj kopię bazy. Jeżeli wcześniejszy import urwał się na błędzie 1064, dokończ najpierw aktualizację audytu treści według opisanej procedury. Następnie wczytaj pliki z `database/aktualizacje/` w kolejności:
+
+1. `20261210-kategorie-mediow.sql`
+2. `20261210-wazne-informacje.sql`
+3. `20261210-grupy-podstron.sql`
+4. `20261210-statystyki.sql`
+5. `20261210-podpisy-jadlospisow.sql`
+
+Po zmianach bazy wgraj pliki aplikacji i publiczne zasoby wymienione w sekcjach powyżej. Dla nowej, pustej bazy wystarczy `database/instalacja.sql.gz` lub odpowiadający mu plik SQL.

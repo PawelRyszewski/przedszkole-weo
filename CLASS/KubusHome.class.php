@@ -24,6 +24,17 @@ final class KubusHome
         5 => 'Piątek',
     ];
 
+    public const NOTICE_ICONS = [
+        'auto' => 'Domyślna', 'none' => 'Bez ikony',
+        'megaphone' => 'Ogłoszenie', 'calendar-days' => 'Kalendarz', 'camera' => 'Aparat',
+        'music' => 'Muzyka', 'heart-pulse' => 'Zdrowie', 'message-circle' => 'Rozmowa',
+        'tablet' => 'Tablet', 'shield-check' => 'Bezpieczeństwo', 'info' => 'Informacja', 'utensils' => 'Posiłki',
+    ];
+    public const NOTICE_LAYOUTS = [
+        'auto' => 'Domyślny', 'card' => 'Karta standardowa',
+        'highlight' => 'Karta wyróżniona', 'wide' => 'Karta na całą szerokość', 'banner' => 'Pasek informacyjny',
+    ];
+
     public static function enabled(array $settings, string $key): bool
     {
         return ($settings['home_' . $key] ?? '1') === '1';
@@ -31,7 +42,12 @@ final class KubusHome
 
     public static function notices(): array
     {
-        return CmsContent::query('SELECT * FROM home_notices ORDER BY sort_order,id');
+        try {
+            return CmsContent::query('SELECT n.*,s.icon AS selected_icon,s.layout FROM home_notices n LEFT JOIN home_notice_styles s ON s.notice_id=n.id ORDER BY n.sort_order,n.id');
+        } catch (PDOException $error) {
+            if ($error->getCode() !== '42S02') { throw $error; }
+            return CmsContent::query('SELECT * FROM home_notices ORDER BY sort_order,id');
+        }
     }
 
     public static function menuData(array $settings): array

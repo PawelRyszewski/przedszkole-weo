@@ -299,16 +299,18 @@ if (window.tinymce && document.querySelector(".cms-editor")) {
     automatic_uploads: true,
     paste_data_images: true,
     images_file_types: "jpg,jpeg,png,webp,avif,svg",
-    // "Browse" next to the image address opens the media library.
-    file_picker_types: "image",
-    file_picker_callback: (callback) => {
-      openMediaPicker({ kind: "image", title: "Wstaw obraz z biblioteki" }).then((items) => {
-        if (items) callback(items[0].url, { alt: items[0].title });
+    // The browse button in the image and link dialogs opens the media library.
+    file_picker_types: "image file",
+    file_picker_callback: (callback, _value, meta) => {
+      const isLink = meta.filetype === "file";
+      openMediaPicker({ kind: "image", title: isLink ? "Wybierz obraz do podlinkowania" : "Wstaw obraz z biblioteki" }).then((items) => {
+        if (items) callback(items[0].url, isLink ? { text: items[0].title || items[0].file } : { alt: items[0].title });
       });
     },
     images_upload_handler: (blobInfo, success, failure) => {
       const body = new FormData();
       body.append("action", "editor_image");
+      body.append("media_category", document.querySelector("#editor-upload-category").value);
       body.append("file", blobInfo.blob(), blobInfo.filename());
       postInBackground(body)
         .then((data) => success(data.location))
@@ -591,6 +593,9 @@ if (mediaForm && window.FormData && window.fetch) {
     submit.disabled = true;
     input.disabled = true;
     const items = Array.from(list.children);
+    const category = mediaForm.elements.media_category.value;
+    mediaForm.elements.media_category.disabled = true;
+    const addedUrl = (count) => `/admin/cms?section=media&added=${count}${category === "0" ? "" : `&category=${category}`}`;
     let added = 0;
     const failures = [];
     for (let index = 0; index < files.length; index += 1) {
@@ -600,6 +605,7 @@ if (mediaForm && window.FormData && window.fetch) {
       const body = new FormData();
       body.append("action", "media_upload");
       body.append("files[]", files[index], files[index].name);
+      body.append("media_category", category);
       try {
         await postInBackground(body);
         added += 1;
@@ -612,14 +618,14 @@ if (mediaForm && window.FormData && window.fetch) {
       }
     }
     if (!failures.length) {
-      location.assign(`/admin/cms?section=media&added=${added}`);
+      location.assign(addedUrl(added));
       return;
     }
     error.hidden = false;
     error.textContent = `${failures.join(" ")} ${added ? `Pozostałe pliki (${added}) są już w bibliotece.` : ""}`;
     const reload = document.createElement("a");
     reload.className = "pt-button";
-    reload.href = added ? `/admin/cms?section=media&added=${added}` : location.href;
+    reload.href = added ? addedUrl(added) : location.href;
     reload.textContent = added ? "Pokaż bibliotekę" : "Spróbuj ponownie";
     submit.replaceWith(reload);
     reload.focus();
@@ -662,6 +668,7 @@ const openMediaPicker = (() => {
   if (!dialog || typeof dialog.showModal !== "function") return () => Promise.resolve(null);
   const grid = dialog.querySelector("[data-picker-grid]");
   const search = dialog.querySelector("[data-picker-search]");
+  const category = dialog.querySelector("[data-picker-category]");
   const status = dialog.querySelector("[data-picker-status]");
   const more = dialog.querySelector("[data-picker-more]");
   const choose = dialog.querySelector("[data-picker-choose]");
@@ -746,6 +753,7 @@ const openMediaPicker = (() => {
     }
     status.textContent = "Wczytywanie…";
     const query = new URLSearchParams({ section: "media", format: "json", type: options.kind, page: String(page) });
+    if (category.value !== "") query.set("category", category.value);
     if (search.value.trim()) query.set("q", search.value.trim());
     try {
       const response = await fetch(`/admin/cms?${query}`, { credentials: "same-origin", headers: { Accept: "application/json" } });
@@ -766,6 +774,10 @@ const openMediaPicker = (() => {
       if (ticket === request) status.textContent = "Nie udało się wczytać biblioteki. Sprawdź połączenie i spróbuj ponownie.";
     }
   };
+  category.addEventListener("change", () => {
+    clearTimeout(timer);
+    load(true);
+  });
   search.addEventListener("input", () => {
     clearTimeout(timer);
     timer = setTimeout(() => load(true), 250);
@@ -787,11 +799,14 @@ const openMediaPicker = (() => {
     if (!files.length) return;
     const added = [];
     const failures = [];
+    const targetCategory = category.value || "0";
+    category.disabled = true;
     for (let index = 0; index < files.length; index += 1) {
       status.textContent = `Wysyłanie ${index + 1} z ${files.length}: ${files[index].name}…`;
       const body = new FormData();
       body.append("action", "media_upload");
       body.append("kind", options.kind);
+      body.append("media_category", targetCategory);
       body.append("files[]", files[index], files[index].name);
       try {
         const data = await postInBackground(body, "/admin/cms?section=media");
@@ -800,6 +815,7 @@ const openMediaPicker = (() => {
         failures.push(problem.message);
       }
     }
+    category.disabled = false;
     search.value = "";
     await load(true);
     const usable = added.filter(fits);
@@ -822,6 +838,7 @@ const openMediaPicker = (() => {
       upload.accept = options.kind === "audio" ? (options.format ? `.${options.format}` : "audio/mpeg,audio/ogg,.mp3,.opus") : "image/svg+xml,image/png,image/jpeg,image/webp,image/avif,.svg,.png,.jpg,.jpeg,.webp,.avif";
       selected = new Map();
       search.value = "";
+      category.value = options.category || "";
       refresh();
       dialog.showModal();
       search.focus();
@@ -844,7 +861,7 @@ document.querySelectorAll("[data-media-field]").forEach((field) => {
   field.querySelector("[data-media-or]").hidden = false;
   const changed = (item) => field.dispatchEvent(new CustomEvent("media-change", { bubbles: true, detail: item }));
   pick.addEventListener("click", async () => {
-    const items = await openMediaPicker({ kind, format: field.dataset.format || "", current: value.value, title: label ? `${label.textContent}: wybierz z biblioteki` : "" });
+    const items = await openMediaPicker({ kind, category: Number(field.dataset.category) ? field.dataset.category : "", format: field.dataset.format || "", current: value.value, title: label ? `${label.textContent}: wybierz z biblioteki` : "" });
     pick.focus();
     if (!items || !items.length) return;
     const item = items[0];
@@ -988,3 +1005,91 @@ if (mealEditor) {
   });
   updateMealMode();
 }
+
+const mediaBulk = document.querySelector("#media-bulk");
+if (mediaBulk) {
+  const all = mediaBulk.querySelector("[data-media-select-all]");
+  const update = mediaBulk.querySelector("[data-media-selected]");
+  const boxes = Array.from(document.querySelectorAll('input[form="media-bulk"]'));
+  mediaBulk.querySelector("[data-media-select-all-label]").hidden = false;
+  const refreshSelection = () => {
+    const checked = boxes.filter((box) => box.checked).length;
+    all.checked = checked === boxes.length;
+    all.indeterminate = checked > 0 && checked < boxes.length;
+    update.textContent = checked ? `Zaznaczono: ${checked}` : "";
+  };
+  all.addEventListener("change", () => {
+    boxes.forEach((box) => { box.checked = all.checked; });
+    refreshSelection();
+  });
+  boxes.forEach((box) => box.addEventListener("change", refreshSelection));
+  refreshSelection();
+}
+
+if (mealEditor) {
+  const template = mealEditor.querySelector("[data-meal-template]");
+  const loadTemplate = mealEditor.querySelector("[data-load-meal-template]");
+  const templates = JSON.parse(mealEditor.querySelector("[data-meal-templates]").textContent);
+  const elements = mealEditor.elements;
+  const types = ["breakfast", "lunch", "snack", "dinner"];
+  const allergenLegend = "Alergeny i ich oznaczenie numeryczne: 1. Zboża zawierające gluten. 2. Skorupiaki i produkty pochodne. 3. Jaja i produkty pochodne. 4. Ryby i produkty pochodne. 5. Orzeszki ziemne (arachidowe). 6. Soja i produkty pochodne. 7. Mleko i produkty pochodne. 8. Orzechy. 9. Seler i produkty pochodne. 10. Gorczyca i produkty pochodne. 11. Nasiona sezamu i produkty pochodne. 12. Dwutlenek siarki. 13. Łubin. 14. Mięczaki. Zgodnie z informacjami od producentów użyte produkty gotowe (np. kakao, herbata, dżem, keczup, koncentrat pomidorowy, produkty z mięsa, pieczywo wieloziarniste, płatki kukurydziane, wafle ryżowe) mogą zawierać śladowe ilości alergenów: glutenu, mleka łącznie z laktozą, jaj, soi, orzechów, selera i gorczycy, sezamu, orzechów ziemnych.";
+  template.addEventListener("change", () => { loadTemplate.disabled = template.value === ""; });
+  loadTemplate.addEventListener("click", () => {
+    const days = templates[template.value];
+    if (!days) return;
+    const dayFields = mealEditor.querySelectorAll('textarea[name^="meals["]');
+    if ((elements.allergens.value || Array.from(dayFields).some((field) => field.value)) &&
+        !window.confirm("Zastąpić treść posiłków i informację o alergenach w formularzu?")) return;
+    types.forEach((type, column) => {
+      elements[`meals[${type}][enabled]`].checked = type !== "dinner";
+      days.forEach((row, day) => {
+        const text = column === 0 ? `${row[column]}\nOwoce.` : row[column] || "";
+        elements[`meals[${type}][days][${day + 1}]`].value = text;
+      });
+    });
+    elements.allergens.value = allergenLegend;
+    mealEditor.querySelector("[data-meal-template-status]").textContent =
+      "Szablon wczytany. Sprawdź posiłki i alergeny przed zapisaniem.";
+  });
+}
+
+document.querySelectorAll("[data-notice-editor]").forEach((area) => {
+  const form = area.form;
+  const details = form.closest("details");
+  const icon = form.querySelector("[data-notice-icon]");
+  const preview = form.querySelector("[data-notice-icon-preview]");
+  icon.addEventListener("change", () => {
+    preview.hidden = ["auto", "none"].includes(icon.value);
+    if (!preview.hidden) preview.src = `/utils/vendor/lucide/${icon.value}.svg`;
+  });
+
+  if (!window.tinymce) return;
+  const start = () => {
+    if (!details.open) return;
+    details.removeEventListener("toggle", start);
+    window.tinymce.init({
+      target: area,
+      language: "pl",
+      menubar: false,
+      branding: false,
+      elementpath: false,
+      height: 240,
+      toolbar_mode: "wrap",
+      plugins: "lists link paste",
+      toolbar: "undo redo | bold italic | bullist numlist | link unlink | removeformat",
+      paste_as_text: true,
+      convert_urls: false,
+      setup(editor) {
+        editor.on("init", () => {
+          const initial = editor.getContent();
+          form.addEventListener("submit", () => {
+            form.elements.notice_content_edited.value = editor.getContent() === initial ? "0" : "1";
+            editor.save();
+          }, {capture: true});
+        });
+      },
+    });
+  };
+  details.addEventListener("toggle", start);
+  start();
+});

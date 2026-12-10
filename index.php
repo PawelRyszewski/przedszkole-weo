@@ -94,6 +94,9 @@ try {
         $page = null;
         $home = false;
     }
+    if ($page) {
+        CmsPageStats::track((int) $page['id']);
+    }
     require __DIR__ . '/templates/kubus/layout.php';
 } catch (Throwable $exception) {
     error_log('CMS: ' . $exception->getMessage());

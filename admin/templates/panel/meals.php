@@ -32,12 +32,31 @@ $imagePost = $post && $mode === 'image';
     </fieldset>
     <fieldset class="pt-panel kubus-fieldset" data-meal-mode="image">
         <legend>Grafika jadłospisu</legend>
-        <?php $this->mediaField('meal_image', $imagePost && is_string($_POST['meal_image'] ?? null) ? $_POST['meal_image'] : $menu['image'], 'Grafika jadłospisu', 'image', '', ['fallback' => '']); ?>
+        <?php $this->mediaField('meal_image', $imagePost && is_string($_POST['meal_image'] ?? null) ? $_POST['meal_image'] : $menu['image'], 'Grafika jadłospisu', 'image', '', ['fallback' => '', 'category' => $this->mealCategory()]); ?>
         <label for="meal-image-alt">Opis alternatywny grafiki <span class="pt-muted">(opcjonalnie)</span></label>
         <textarea id="meal-image-alt" name="image_alt" rows="2" maxlength="350"><?= $this->e($imagePost ? ($_POST['image_alt'] ?? '') : $menu['image_alt']) ?></textarea>
     </fieldset>
     <fieldset class="kubus-editor kubus-meal-fields" data-meal-mode="table">
         <legend class="pt-sr">Tabela posiłków</legend>
+        <?php $templates = array_slice(require __DIR__ . '/meal-templates.php', 0, 10, true); ?>
+        <section class="pt-panel" aria-labelledby="meal-templates-heading">
+            <h2 id="meal-templates-heading">Szablony jadłospisu</h2>
+            <div class="pt-category-row">
+                <div>
+                    <label for="meal-template">Wybierz szablon</label>
+                    <select id="meal-template" data-meal-template>
+                        <option value="">Wybierz z listy</option>
+                        <?php foreach (array_keys($templates) as $index => $label): ?>
+                        <option value="<?= $index ?>"><?= $this->e($label) ?></option>
+                        <?php endforeach ?>
+                    </select>
+                </div>
+                <button class="pt-button" type="button" data-load-meal-template disabled>Wczytaj szablon</button>
+            </div>
+            <p class="pt-help">Szablon uzupełni posiłki i informację o alergenach. Sprawdź je przed zapisaniem i ustaw daty obowiązywania.</p>
+            <p role="status" data-meal-template-status></p>
+            <script type="application/json" data-meal-templates><?= json_encode(array_values($templates), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) ?></script>
+        </section>
         <?php foreach (KubusHome::MEALS as $key => $label): ?>
             <?php $meal = $tablePost ? ($post['meals'][$key] ?? []) : ($menu['meals'][$key] ?? []); ?>
             <fieldset class="pt-panel kubus-fieldset">

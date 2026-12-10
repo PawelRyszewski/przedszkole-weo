@@ -47,3 +47,25 @@ Nagłówek zweryfikowano w Chromium przy 320, 360, 390, 720, 768, 1024 i 1440 px
 Porównanie treści i multimediów wykazało pominięcia w 12 istniejących rekordach. Wgrano 54 pliki WebP, uzupełniono podpisy albumu, odnośnik do „Dni otwartych” oraz odnośnik do wyznaczania trasy w Mapach Google. Trzy fotografie z albumu miały niedostępne pełne wersje. Użyto miniatur dostępnych u źródła. Archiwalny dokument `/images/newsy/9a5f833db07316ae5719aa5fe5e6b7ec.docx` nadal zwraca 404 u źródła.
 
 Lokalny Apache zwrócił 200 dla wszystkich 1177 stron i 9613 różnych adresów zasobów. Sprawdzono adresy uzupełnionych obrazów, pełne treści wpisów, odnośniki oraz migrację na czystej instalacji. Ponowny import pominął już wykonaną migrację, a test ze zmienioną treścią wejściową pozostawił ją bez zmian.
+
+Pełny import po audycie sprawdzono na MariaDB 10.3.39 i MySQL 8.0.46. Porównanie z aktualizacją ukończonego etapu podstawowego potwierdziło 1177 podstron, 4955 obrazów i 9845 przekierowań plików.
+
+Biblioteka mediów grupuje zdjęcia i pliki dźwiękowe bez zmiany ich adresów. Wydzielono 100 grafik jadłospisów z importu. Najnowsza trafiła do kategorii wybieranej przez panel przy dodaniu jadłospisu, a 99 historycznych do odrębnej kategorii. Publiczne wpisy i przekierowania zachowały odwołania do tych plików.
+
+Trzy szablony tabeli odtwarzają tygodnie 12-16, 19-23 i 26-30 października 2026 z publicznych grafik. Wczytanie szablonu uzupełnia formularz, a publikacja następuje przy zwykłym zapisie.
+
+Edycja kart na stronie głównej korzysta z istniejącego TinyMCE z uproszczonym paskiem. Dodatkowe ikony dostarcza Lucide 0.468.0 (licencja w `utils/vendor/lucide/`). Treść nieedytowanej karty zachowuje oryginalny HTML, również przy zmianie samego układu lub ikony.
+
+Grupa podstrony jest filtrem organizacyjnym panelu. Strona nadrzędna oraz publiczny adres pozostają niezależnymi ustawieniami.
+
+Statystyki zapisują wyłącznie dzienne sumy odsłon stron CMS, w strefie Europe/Warsaw. Pierwsze otwarcia wliczają się po instalacji tabeli. Licznik nie korzysta z danych użytkownika, cookies ani zewnętrznych usług.
+
+Publiczne podstrony korzystają z pełnej szerokości głównego kontenera. Paginacja zachowuje adres listy i używa dotychczasowego parametru `strona`.
+
+Albumy korzystają z lokalnego PhotoSwipe 5.4.4 (licencja MIT). Widok listy używa istniejących miniatur, a pełne pliki są pobierane przy otwarciu podglądu. Bibliotekę ładuje tylko podstrona ze zdjęciami do powiększenia.
+
+Pomiar rozmiaru obrazów objął 9612 WebP po imporcie. Mediana to 29 205 B, a największy plik ma 338 742 B. Porównano 33 oryginały albumów o wielkości co najmniej 192 KiB. Ponowny zapis testowanych plików przy zachowaniu rozdzielczości nie dał zarazem co najmniej 15% oszczędności i PSNR co najmniej 36 dB. Zachowano pliki i 4657 istniejących miniatur.
+
+Dane rozmiarów dla podglądu znajdują się wewnątrz artykułu, dzięki czemu po artykule zachowany jest odstęp przed listą podstron.
+
+Grafiki jadłospisów otrzymały tytuły z ogłoszeń źródłowych. Aktualizacja zapisuje podpis, gdy pole biblioteki jest puste, więc zachowuje nazwy właściciela.

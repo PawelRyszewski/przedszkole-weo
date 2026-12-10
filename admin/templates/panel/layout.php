@@ -23,7 +23,7 @@ $primaryActions = [
 <?php if (in_array($this->section, ['menu'], true) && !$this->editing): ?><script src="/admin/utils/vendor/sortable/Sortable.min.js?v=1.15.6" defer></script>
 <?php endif ?>
 <script src="/admin/utils/panel.js?v=<?= self::VERSION ?>" defer></script>
-<?php if ($this->section === 'pages'): ?>
+<?php if (in_array($this->section, ['pages', 'settings'], true)): ?>
 <script src="/admin/utils/tinymice/tinymce.min.js"></script>
 <script src="/admin/utils/tinymice/pl.js"></script>
 <?php endif ?>

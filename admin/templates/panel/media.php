@@ -16,11 +16,42 @@ $filters = ['all' => 'Wszystkie', 'image' => 'Obrazy', 'audio' => 'Muzyka', 'unu
   <span>albo kliknij, żeby wybrać z dysku. Obrazy SVG, PNG, JPG, WebP, AVIF i muzyka MP3 lub Opus, do 25 plików naraz.</span>
   <input id="media-files" type="file" name="files[]" multiple accept="<?= $accept ?>" required data-media-input>
  </label>
+  <label for="upload-category">Kategoria wgrywanych plików</label>
+ <select id="upload-category" name="media_category">
+  <option value="0">Bez kategorii</option>
+  <?php $this->categoryOptions($media['category']); ?>
+ </select>
  <ul class="pt-drop-list pt-upload-list" data-media-list hidden aria-label="Wybrane pliki"></ul>
  <p class="pt-alert pt-alert-error" data-media-error hidden></p>
  <button class="pt-button pt-primary" data-media-submit>Wgraj do biblioteki</button>
  <p class="pt-help">JPG i PNG zapisujemy jako WebP; obrazy szersze niż 1920 px zmniejszamy, węższe tylko zmieniają format. SVG czyścimy z elementów, które mogłyby uruchomić skrypt. AVIF, MP3 i Opus zostają w swoim formacie. Obraz do <?= intdiv(CmsMedia::MAX_IMAGE_BYTES, 1048576) ?> MB, muzyka do <?= intdiv(CmsMedia::MAX_AUDIO_BYTES, 1048576) ?> MB, ale nie więcej niż pozwala serwer (<?= $this->e($this->serverUploadLimit()) ?> na plik).</p>
 </form>
+
+<details class="pt-panel pt-media-categories" id="media-categories"<?= in_array($_POST['action'] ?? '', ['media_category_save', 'media_category_remove'], true) ? ' open' : '' ?>>
+ <summary>Zarządzaj kategoriami</summary>
+ <form method="post" class="pt-category-row">
+  <?php $this->csrf() ?><input type="hidden" name="action" value="media_category_save">
+  <div><label for="category-new">Nazwa nowej kategorii</label><input id="category-new" name="category_name" maxlength="100" required></div>
+  <button class="pt-button pt-primary">Dodaj kategorię</button>
+ </form>
+ <?php foreach ($this->mediaCategories() as $category): $cid = (int) $category['id']; ?>
+  <?php if ($category['system_key'] !== null): ?>
+   <p><?= $this->e($category['name']) ?> <span class="pt-muted">(kategoria systemowa)</span></p>
+  <?php else: ?>
+   <div class="pt-category-row">
+    <form method="post" class="pt-category-row">
+     <?php $this->csrf() ?><input type="hidden" name="action" value="media_category_save"><input type="hidden" name="id" value="<?= $cid ?>">
+     <div><label for="category-<?= $cid ?>">Nazwa kategorii</label><input id="category-<?= $cid ?>" name="category_name" value="<?= $this->e($category['name']) ?>" maxlength="100" required></div>
+     <button class="pt-button">Zapisz nazwę</button>
+    </form>
+    <form method="post" data-confirm="Usunąć kategorię „<?= $this->e($category['name']) ?>”? Pliki pozostaną w bibliotece.">
+     <?php $this->csrf() ?><input type="hidden" name="action" value="media_category_remove"><input type="hidden" name="id" value="<?= $cid ?>">
+     <button class="pt-button pt-danger" aria-label="Usuń kategorię <?= $this->e($category['name']) ?>">Usuń</button>
+    </form>
+   </div>
+  <?php endif ?>
+ <?php endforeach ?>
+</details>
 
 <section class="pt-panel" aria-labelledby="media-title">
  <div class="pt-panel-heading">
@@ -33,12 +64,24 @@ $filters = ['all' => 'Wszystkie', 'image' => 'Obrazy', 'audio' => 'Muzyka', 'unu
     <a href="<?= $this->e($this->mediaQuery(['type' => $key === 'all' ? null : $key, 'page' => null])) ?>"<?= $media['filter'] === $key ? ' aria-current="page"' : '' ?>><?= $label ?> <span class="pt-count"><?= $media['counts'][$key] ?></span></a>
    <?php endforeach ?>
   </nav>
+  <nav class="pt-segments" aria-label="Widok plików">
+   <?php foreach (['grid' => 'Siatka', 'list' => 'Lista'] as $view => $label): ?>
+    <a href="<?= $this->e($this->mediaQuery(['view' => $view === 'grid' ? null : $view])) ?>"<?= $media['view'] === $view ? ' aria-current="page"' : '' ?>><?= $label ?></a>
+   <?php endforeach ?>
+  </nav>
   <form class="pt-media-search" method="get" action="/admin/cms" role="search">
    <input type="hidden" name="section" value="media">
    <?php if ($media['filter'] !== 'all'): ?><input type="hidden" name="type" value="<?= $this->e($media['filter']) ?>"><?php endif ?>
+   <?php if ($media['view'] === 'list'): ?><input type="hidden" name="view" value="list"><?php endif ?>
+   <label class="pt-sr" for="media-category-filter">Filtruj według kategorii</label>
+   <select id="media-category-filter" name="category">
+    <option value="">Wszystkie kategorie</option>
+    <option value="0"<?= $media['category'] === '0' ? ' selected' : '' ?>>Bez kategorii</option>
+    <?php $this->categoryOptions($media['category']); ?>
+   </select>
    <label class="pt-sr" for="media-q">Szukaj w nazwach plików</label>
    <input id="media-q" type="search" name="q" value="<?= $this->e($media['q']) ?>" maxlength="100" placeholder="Szukaj po nazwie">
-   <button class="pt-button"><?= $this->icon('search') ?> Szukaj</button>
+   <button class="pt-button"><?= $this->icon('search') ?> Filtruj</button>
    <?php if ($media['q'] !== ''): ?><a class="pt-button pt-ghost" href="<?= $this->e($this->mediaQuery(['q' => null, 'page' => null])) ?>">Wyczyść</a><?php endif ?>
   </form>
  </div>
@@ -48,9 +91,21 @@ $filters = ['all' => 'Wszystkie', 'image' => 'Obrazy', 'audio' => 'Muzyka', 'unu
  <?php elseif (!$media['items']): ?>
   <p class="pt-empty"><?= $media['q'] !== '' ? 'Żaden plik nie pasuje do „' . $this->e($media['q']) . '”.' : ($media['filter'] === 'unused' ? 'Wszystkie pliki są gdzieś używane.' : 'Brak plików tego rodzaju.') ?></p>
  <?php else: ?>
-  <?php if ($media['q'] !== '' || $media['filter'] !== 'all'): ?><p class="pt-muted" role="status">Znaleziono: <?= $this->plural($media['found'], 'plik', 'pliki', 'plików') ?>.</p><?php endif ?>
+  <?php if ($media['q'] !== '' || $media['filter'] !== 'all' || $media['category'] !== ''): ?><p class="pt-muted" role="status">Znaleziono: <?= $this->plural($media['found'], 'plik', 'pliki', 'plików') ?>.</p><?php endif ?>
   <p class="pt-help">Plik używany na stronie nie ma przycisku „Usuń”: najpierw wybierz inny plik w miejscach z listy „Użyte w”. Zmiana plakatu, tła czy zdjęcia w galerii nie kasuje pliku z biblioteki.</p>
-  <div class="pt-media-grid">
+  <form class="pt-category-row pt-bulk-media" id="media-bulk" method="post" action="<?= $this->e($this->mediaQuery()) ?>">
+   <?php $this->csrf() ?><input type="hidden" name="action" value="media_assign">
+   <label data-media-select-all-label hidden><input type="checkbox" data-media-select-all> Zaznacz pliki na tej stronie</label>
+   <div><label for="media-bulk-category">Kategoria zaznaczonych plików</label>
+    <select name="media_category" id="media-bulk-category" required>
+     <option value="">Wybierz kategorię</option><option value="0">Bez kategorii</option>
+     <?php $this->categoryOptions(); ?>
+    </select>
+   </div>
+   <button class="pt-button pt-primary">Przenieś zaznaczone</button>
+   <span role="status" data-media-selected></span>
+  </form>
+  <div class="pt-media-grid<?= $media['view'] === 'list' ? ' pt-media-list-view' : '' ?>">
    <?php foreach ($media['items'] as $item): $id = $item['id']; $name = $item['title'] !== '' ? $item['title'] : $item['file']; ?>
     <article class="pt-media-card" id="media-<?= $id ?>">
      <div class="pt-media-preview pt-media-<?= $item['kind'] ?>">
@@ -63,7 +118,9 @@ $filters = ['all' => 'Wszystkie', 'image' => 'Obrazy', 'audio' => 'Muzyka', 'unu
       <?php endif ?>
      </div>
      <?php if ($item['exists'] && $item['kind'] === 'audio'): ?><audio class="pt-media-player" controls preload="none" src="<?= $this->e($item['url']) ?>" aria-label="Odsłuchaj: <?= $this->e($name) ?>"></audio><?php endif ?>
+     <label class="pt-media-check"><input type="checkbox" name="media_ids[]" value="<?= $id ?>" form="media-bulk" aria-label="Zaznacz <?= $this->e($name) ?>"> Zaznacz</label>
      <p class="pt-media-meta"><span class="pt-badge"><?= $this->e($item['label']) ?></span><?= $item['width'] ? ' ' . $item['width'] . '×' . $item['height'] . ' px ·' : '' ?> <?= $item['exists'] ? $this->fileSize($item['bytes']) : '' ?></p>
+     <p class="pt-media-category"><?= $this->e($item['category'] ?: 'Bez kategorii') ?></p>
      <form method="post" action="<?= $this->e($this->mediaQuery()) ?>" class="pt-media-name">
       <?php $this->csrf() ?><input type="hidden" name="action" value="media_title"><input type="hidden" name="id" value="<?= $id ?>">
       <label for="media-name-<?= $id ?>">Nazwa</label>
