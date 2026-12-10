@@ -109,3 +109,32 @@ html { scroll-padding-block-start:calc(var(--site-header-height, 6rem) + var(--s
 .week-table time { display:block; font-size:var(--text-sm); }
 .week-allergens { max-width:52rem; margin-top:var(--s4); padding:var(--s3) var(--s4); border-radius:var(--r-sm); background:#fff4d1; overflow-wrap:anywhere; }
 .week-allergens strong { display:block; }
+
+.parents-grid > .pcard--wide {
+  flex-basis: 100%;
+}
+.pcard--highlight {
+  --bg: #fff4cc;
+  --edge: #e7cb70;
+  --tone: #624700;
+}
+.pcard__tag--icon {
+  padding: .55rem;
+  background: var(--green-soft);
+}
+.pcard__tag .icon, .parents-strip .icon {
+  flex: none;
+  object-fit: contain;
+}
+.parents-strip h3 {
+  color: #1f3b19;
+  font-size: 1.1rem;
+  margin: 0 0 .35rem;
+}
+.notice-copy :is(ul,ol):not(.activity-list,.chip-list) {
+  padding-inline-start: 1.45em;
+}
+.notice-copy a {
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}

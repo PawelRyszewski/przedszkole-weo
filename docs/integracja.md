@@ -53,3 +53,5 @@ Pełny import po audycie sprawdzono na MariaDB 10.3.39 i MySQL 8.0.46. Porównan
 Biblioteka mediów grupuje zdjęcia i pliki dźwiękowe bez zmiany ich adresów. Wydzielono 100 grafik jadłospisów z importu. Najnowsza trafiła do kategorii wybieranej przez panel przy dodaniu jadłospisu, a 99 historycznych do odrębnej kategorii. Publiczne wpisy i przekierowania zachowały odwołania do tych plików.
 
 Trzy szablony tabeli odtwarzają tygodnie 12-16, 19-23 i 26-30 października 2026 z publicznych grafik. Wczytanie szablonu uzupełnia formularz, a publikacja następuje przy zwykłym zapisie.
+
+Edycja kart na stronie głównej korzysta z istniejącego TinyMCE z uproszczonym paskiem. Dodatkowe ikony dostarcza Lucide 0.468.0 (licencja w `utils/vendor/lucide/`). Treść nieedytowanej karty zachowuje oryginalny HTML, również przy zmianie samego układu lub ikony.

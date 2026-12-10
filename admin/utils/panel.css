@@ -2843,3 +2843,57 @@ button.pt-eye:disabled {
     margin-right: 12px;
   }
 }
+
+.kubus-note .pt-button {
+  padding: .5rem .75rem;
+}
+.kubus-note .pt-button::-webkit-details-marker {
+  display: none;
+}
+.kubus-notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: .5rem;
+  margin-top: .5rem;
+}
+.kubus-notice-actions > .kubus-notice-delete {
+  margin: 0;
+}
+.kubus-notice-delete form {
+  margin-block: .5rem;
+}
+.pt-warning {
+  color: #382800;
+  background: #ffe28a;
+  border-color: #bd8800;
+}
+.pt-warning:hover {
+  color: #382800;
+  background: #ffda68;
+  border-color: #996f00;
+}
+.pt-notice-icon-picker {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.pt-notice-icon-picker select {
+  min-width: 0;
+}
+.pt-notice-icon-preview {
+  background: #fff;
+  border-radius: .3rem;
+  padding: .2rem;
+  box-sizing: content-box;
+}
+.kubus-notice-delete .pt-danger {
+  color: #fff;
+  background: #a32d32;
+  border-color: #a32d32;
+}
+.kubus-notice-delete .pt-danger:hover {
+  color: #fff;
+  background: #862328;
+  border-color: #862328;
+}

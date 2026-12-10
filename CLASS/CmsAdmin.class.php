@@ -30,7 +30,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261210-szablony';
+    public const VERSION = '20261210-edytor-kart';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
     public $section;
@@ -907,23 +907,35 @@ class CmsAdmin
         $title = $this->text('notice_title', 160);
         $submittedContent = $this->text('notice_content', 22000);
         // Keep the original markup of imported cards when only their titles change.
-        $content = $notice && $submittedContent === trim($notice['content']) ? $notice['content'] : self::cleanHtml($submittedContent);
+        $contentUntouched = $notice && (($submittedContent === trim($notice['content'])) || ($_POST['notice_content_edited'] ?? '') === '0');
+        $content = $contentUntouched ? $notice['content'] : self::cleanHtml($submittedContent);
         if ($title === '' && $content === '') {
             throw new InvalidArgumentException('Wpisz tytuł lub treść karty.');
         }
 
         if ($notice) {
             $this->execute('UPDATE home_notices SET title=?,content=? WHERE id=?', [$title, $content, $id]);
-            $this->message = 'Karta została zapisana.';
-            return;
+        } else {
+            $sortOrder = (int) $this->execute('SELECT COALESCE(MAX(sort_order),0)+1 FROM home_notices')->fetchColumn();
+            $this->execute(
+                "INSERT INTO home_notices (block_key,title,content,icon,sort_order,is_visible) VALUES (?,?,?,'',?,?)",
+                ['notice-' . bin2hex(random_bytes(16)), $title, $content, $sortOrder, $this->checked('notice_visible')]
+            );
+            $id = (int) $this->pdo->lastInsertId();
         }
 
-        $sortOrder = (int) $this->execute('SELECT COALESCE(MAX(sort_order),0)+1 FROM home_notices')->fetchColumn();
-        $this->execute(
-            "INSERT INTO home_notices (block_key,title,content,icon,sort_order,is_visible) VALUES (?,?,?,'',?,?)",
-            ['notice-' . bin2hex(random_bytes(16)), $title, $content, $sortOrder, $this->checked('notice_visible')]
-        );
-        $this->message = 'Karta została dodana.';
+        if (isset($_POST['notice_icon'], $_POST['notice_layout'])) {
+            $icon = $this->text('notice_icon', 32);
+            $layout = $this->text('notice_layout', 16);
+            if (!isset(KubusHome::NOTICE_ICONS[$icon], KubusHome::NOTICE_LAYOUTS[$layout])) {
+                throw new InvalidArgumentException('Wybierz ikonę i szablon z listy.');
+            }
+            $this->execute(
+                'INSERT INTO home_notice_styles (notice_id,icon,layout) VALUES (?,?,?) ON DUPLICATE KEY UPDATE icon=?,layout=?',
+                [$id, $icon, $layout, $icon, $layout]
+            );
+        }
+        $this->message = $notice ? 'Karta została zapisana.' : 'Karta została dodana.';
     }
 
     private function newPassword()

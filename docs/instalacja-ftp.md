@@ -68,3 +68,9 @@ Pełny pakiet zawiera gotowy stan po audycie jako zwykłe instrukcje INSERT. Do 
 ## Szablony i daty jadłospisu
 
 Wgraj `admin/templates/panel/meal-templates.php`, `admin/templates/panel/meals.php`, `admin/utils/panel.js`, `CLASS/CmsAdmin.class.php` oraz `templates/kubus/meal-range.php`. W panelu Jadłospis wybierz Tabelę posiłków, wczytaj jeden z szablonów i sprawdź pola. Zmiana nie wymaga osobnego importu SQL.
+
+## Edytor sekcji Ważne informacje
+
+1. Po zapisaniu kopii bazy zaimportuj `database/aktualizacje/20261210-wazne-informacje.sql`.
+2. Wgraj `utils/vendor/lucide/` i `utils/css/site.css`, następnie `CLASS/CmsAdmin.class.php`, `CLASS/KubusHome.class.php`, `admin/utils/panel.css`, `admin/utils/panel.js`, `admin/templates/panel/layout.php`, `admin/templates/panel/home-notices.php`, `admin/templates/panel/notice-fields.php`, `templates/kubus/layout.php` i `templates/kubus/notices.php`.
+3. Otwórz Stronę główną w panelu. Edytor uruchamia się po otwarciu formularza karty. Ustawienie domyślne zachowuje wygląd istniejących kart.

@@ -1052,3 +1052,44 @@ if (mealEditor) {
       "Szablon wczytany. Sprawdź posiłki i alergeny przed zapisaniem.";
   });
 }
+
+document.querySelectorAll("[data-notice-editor]").forEach((area) => {
+  const form = area.form;
+  const details = form.closest("details");
+  const icon = form.querySelector("[data-notice-icon]");
+  const preview = form.querySelector("[data-notice-icon-preview]");
+  icon.addEventListener("change", () => {
+    preview.hidden = ["auto", "none"].includes(icon.value);
+    if (!preview.hidden) preview.src = `/utils/vendor/lucide/${icon.value}.svg`;
+  });
+
+  if (!window.tinymce) return;
+  const start = () => {
+    if (!details.open) return;
+    details.removeEventListener("toggle", start);
+    window.tinymce.init({
+      target: area,
+      language: "pl",
+      menubar: false,
+      branding: false,
+      elementpath: false,
+      height: 240,
+      toolbar_mode: "wrap",
+      plugins: "lists link paste",
+      toolbar: "undo redo | bold italic | bullist numlist | link unlink | removeformat",
+      paste_as_text: true,
+      convert_urls: false,
+      setup(editor) {
+        editor.on("init", () => {
+          const initial = editor.getContent();
+          form.addEventListener("submit", () => {
+            form.elements.notice_content_edited.value = editor.getContent() === initial ? "0" : "1";
+            editor.save();
+          }, {capture: true});
+        });
+      },
+    });
+  };
+  details.addEventListener("toggle", start);
+  start();
+});

@@ -10,7 +10,7 @@
 <?php if (!$indexable): ?><meta name="robots" content="noindex,follow"><?php endif ?>
 <link rel="icon" href="/utils/images/favicon.svg" type="image/svg+xml">
 <?php foreach (['base','layers','style','wow','site'] as $stylesheet): ?>
-<link rel="stylesheet" href="/utils/css/<?= $stylesheet ?>.css?v=<?= $stylesheet === 'site' ? '4' : ($stylesheet === 'style' ? '3' : '1') ?>">
+<link rel="stylesheet" href="/utils/css/<?= $stylesheet ?>.css?v=<?= $stylesheet === 'site' ? '5' : ($stylesheet === 'style' ? '3' : '1') ?>">
 <?php endforeach ?>
 <script defer src="/utils/js/main.js?v=2"></script>
 <script defer src="/utils/js/wow.js?v=1"></script>

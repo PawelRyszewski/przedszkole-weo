@@ -35,3 +35,7 @@
 
 - Panel wczytuje trzy szablony przepisane z październikowych grafik, wraz z oznaczeniami alergenów. Daty ustawia się dla aktualnej publikacji.
 - Zakres pod nagłówkiem jadłospisu jest pogrubiony i zaczyna się od „od”, a daty oddziela łącznik.
+
+### Edycja kart „Ważne informacje”
+
+- Dodano prosty edytor formatowania, podgląd ikon Lucide i cztery szablony wyglądu. Akcje edytowania, ukrywania i usuwania mają odrębne kolory. Strona główna dopasowuje układ do widocznych kart i wybranego szablonu.
