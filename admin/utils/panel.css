@@ -2764,3 +2764,9 @@ button.pt-eye:disabled {
 .kubus-meal-fields { border:0; padding:0; margin:0; min-width:0; }
 .kubus-check input[type=radio] { width:1.2rem; height:1.2rem; margin:0; flex:none; accent-color:var(--accent); }
 [data-meal-editor] .pt-media-field { margin-bottom:1rem; }
+
+.kubus-notices { display:grid; gap:1rem; margin-top:1rem; }
+.kubus-notices h2, .kubus-notice-heading h3 { margin:0; overflow-wrap:anywhere; }
+.kubus-notice-heading { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; margin-bottom:.75rem; }
+.kubus-note-form { margin-top:.5rem; }
+.kubus-notice-delete { margin-top:1rem; }

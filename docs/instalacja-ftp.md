@@ -23,3 +23,12 @@ Po skonfigurowaniu bazy i zmiennych z `env.example.php` uruchom z katalogu repoz
 5. Sprawdź kontakt w stopce, obie opcje jadłospisu, zakres dat pod tytułem i link do pełnej grafiki. W razie cofnięcia przywróć poprzednią wersję plików oraz poprzednią kopię bazy do osobnej bazy i przełącz konfigurację.
 
 Pliki `database/instalacja.sql` i `database/instalacja.sql.gz` są pełnymi pakietami dla nowych instalacji. Zawierają 1176 stron publicznych, 4901 obrazów w bibliotece i pustą tabelę kont.
+
+
+## Aktualizacja kart ważnych informacji
+
+1. Wgraj `admin/utils/panel.css`, `utils/css/style.css` i `utils/css/site.css`.
+2. Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/settings.php`, `admin/templates/panel/home-notices.php`, `templates/kubus/layout.php` i `templates/kubus/notices.php`.
+3. Otwórz **Strona główna → Ważne informacje**. Dodaj kartę, sprawdź jej widoczność, a po weryfikacji usuń kartę testową.
+
+Aktualizacja korzysta z istniejącej tabeli `home_notices` i nie wymaga importu SQL ani zmiany konfiguracji.

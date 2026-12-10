@@ -2,6 +2,8 @@
 
 ## 2026-12-10
 
+- W panelu można dodawać i trwale usuwać karty ważnych informacji oraz zmieniać ich widoczność niezależnie od innych ustawień. Po zmianie liczby widocznych kart układ dopasowuje szerokość ostatniego rzędu.
+
 - Ujednolicono kontakt w stopce według opublikowanych danych przedszkola. Dodano numer komórkowy i wspólne pola kontaktowe w panelu.
 - Jadłospis otwiera się w oknie na stronie głównej. W panelu można wybrać grafikę lub tabelę z informacją o alergenach oraz podać zakres dat obowiązywania.
 

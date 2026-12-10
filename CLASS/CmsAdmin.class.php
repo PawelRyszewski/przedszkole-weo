@@ -16,6 +16,7 @@ class CmsAdmin
     ];
     // Human names for fields in validation messages.
     private const FIELD_LABELS = [
+        'notice_title' => 'Tytuł karty', 'notice_content' => 'Treść karty',
         'title' => 'Nazwa', 'slug' => 'Adres strony', 'starts_at' => 'Data i godzina', 'lineup' => 'Lineup',
         'description_pl' => 'Opis po polsku', 'description_en' => 'Opis po angielsku', 'ticket_url' => 'Link do biletów', 'poster' => 'Plakat',
         'question_pl' => 'Pytanie po polsku', 'answer_pl' => 'Odpowiedź po polsku', 'question_en' => 'Pytanie po angielsku', 'answer_en' => 'Odpowiedź po angielsku',
@@ -29,7 +30,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261210-jadlospis';
+    public const VERSION = '20261210-karty';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
     public $section;
@@ -562,6 +563,8 @@ class CmsAdmin
         $id = $this->id($_POST['id'] ?? '0');
         if ($action === 'settings' && $this->section === 'settings') {
             $this->saveHomeSettings();
+        } elseif ($this->section === 'settings' && in_array($action, ['notice_save', 'notice_visibility', 'notice_delete'], true)) {
+            $this->manageNotice($action, $id);
         } elseif ($action === 'meal_menu' && $this->section === 'meals') {
             $this->lockWeeklyMenu();
             $data = KubusHome::validateMenu($_POST, KubusHome::menuData($this->settings));
@@ -788,16 +791,50 @@ class CmsAdmin
             $this->text('seo_title_pl', 255), $this->text('seo_description_pl', 500),
         ]);
 
-        foreach (KubusHome::notices() as $notice) {
-            $id = (int) $notice['id'];
-            $title = $this->text('notice_title_' . $id, 160);
-            $submittedContent = $this->text('notice_content_' . $id, 22000);
-            // Preserve trusted, preloaded template markup when the editor only changes visibility or title.
-            $content = $submittedContent === trim($notice['content']) ? $notice['content'] : self::cleanHtml($submittedContent);
-            $this->execute('UPDATE home_notices SET title=?,content=?,is_visible=? WHERE id=?',
-                [$title, $content, $this->checked('notice_visible_' . $id), $id]);
-        }
         $this->message = 'Strona główna została zapisana.';
+    }
+
+    private function manageNotice(string $action, int $id): void
+    {
+        $notice = $id || $action !== 'notice_save' ? $this->existing('home_notices', $id, ' FOR UPDATE') : null;
+        $this->redirect = '/admin/cms?section=settings#notices-heading';
+
+        if ($action === 'notice_delete') {
+            $this->execute('DELETE FROM home_notices WHERE id=?', [$id]);
+            $this->message = 'Karta została usunięta.';
+            return;
+        }
+
+        if ($action === 'notice_visibility') {
+            $visible = $_POST['notice_visible'] ?? null;
+            if (!in_array($visible, ['0', '1'], true)) {
+                throw new InvalidArgumentException('Wybierz prawidłowy stan widoczności karty.');
+            }
+            $this->execute('UPDATE home_notices SET is_visible=? WHERE id=?', [(int) $visible, $id]);
+            $this->message = $visible === '1' ? 'Karta jest widoczna na stronie.' : 'Karta została ukryta.';
+            return;
+        }
+
+        $title = $this->text('notice_title', 160);
+        $submittedContent = $this->text('notice_content', 22000);
+        // Keep the original markup of imported cards when only their titles change.
+        $content = $notice && $submittedContent === trim($notice['content']) ? $notice['content'] : self::cleanHtml($submittedContent);
+        if ($title === '' && $content === '') {
+            throw new InvalidArgumentException('Wpisz tytuł lub treść karty.');
+        }
+
+        if ($notice) {
+            $this->execute('UPDATE home_notices SET title=?,content=? WHERE id=?', [$title, $content, $id]);
+            $this->message = 'Karta została zapisana.';
+            return;
+        }
+
+        $sortOrder = (int) $this->execute('SELECT COALESCE(MAX(sort_order),0)+1 FROM home_notices')->fetchColumn();
+        $this->execute(
+            "INSERT INTO home_notices (block_key,title,content,icon,sort_order,is_visible) VALUES (?,?,?,'',?,?)",
+            ['notice-' . bin2hex(random_bytes(16)), $title, $content, $sortOrder, $this->checked('notice_visible')]
+        );
+        $this->message = 'Karta została dodana.';
     }
 
     private function newPassword()

@@ -8,6 +8,7 @@ $fields = [
 ];
 $post = $this->error && ($_POST['action'] ?? '') === 'settings';
 ?>
+<p><a href="#notices-heading">Przejdź do kart ważnych informacji</a></p>
 <form method="post" class="kubus-editor">
     <?php $this->csrf() ?>
     <input type="hidden" name="action" value="settings">
@@ -34,21 +35,6 @@ $post = $this->error && ($_POST['action'] ?? '') === 'settings';
             <?php endforeach ?>
         </div>
     </fieldset>
-    <section class="pt-panel" aria-labelledby="notices-heading">
-        <h2 id="notices-heading">Ważne informacje</h2>
-        <div class="kubus-notice-fields">
-        <?php foreach (KubusHome::notices() as $notice): $id = (int) $notice['id']; ?>
-            <details class="kubus-note">
-                <summary><?= $this->e($notice['title'] ?: 'Komunikat ' . $id) ?></summary>
-                <label class="kubus-check"><input type="checkbox" name="notice_visible_<?= $id ?>" value="1" <?= ($post ? isset($_POST['notice_visible_' . $id]) : $notice['is_visible']) ? 'checked' : '' ?>> Pokaż kartę na stronie</label>
-                <label for="notice-title-<?= $id ?>">Tytuł</label>
-                <input id="notice-title-<?= $id ?>" name="notice_title_<?= $id ?>" maxlength="160" value="<?= $this->e($post ? ($_POST['notice_title_' . $id] ?? '') : $notice['title']) ?>">
-                <label for="notice-content-<?= $id ?>">Treść <small>(możesz użyć podstawowego HTML)</small></label>
-                <textarea id="notice-content-<?= $id ?>" name="notice_content_<?= $id ?>" rows="6" maxlength="22000"><?= $this->e($post ? ($_POST['notice_content_' . $id] ?? '') : $notice['content']) ?></textarea>
-            </details>
-        <?php endforeach ?>
-        </div>
-    </section>
     <fieldset class="pt-panel kubus-fieldset" id="seo">
         <legend>Wyszukiwarki</legend>
         <label for="seo-title">Tytuł strony głównej</label>
@@ -59,3 +45,4 @@ $post = $this->error && ($_POST['action'] ?? '') === 'settings';
     </fieldset>
     <div><button class="pt-button pt-primary">Zapisz stronę główną</button></div>
 </form>
+<?php require __DIR__ . '/home-notices.php'; ?>

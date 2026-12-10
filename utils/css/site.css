@@ -10,9 +10,8 @@
 .meal-summary time, .week-table time { color:var(--muted); font-weight:500; white-space:nowrap; }
 .notice-copy > * + * { margin-top:.75em; }
 .notice-copy .activity-list { list-style:none; padding-left:0; }
-.pcard--photo { grid-column:span 2; background:#fff3cb; }
+.pcard--photo { background:#fff3cb; }
 .parents-grid:empty { display:none; }
-@media (max-width:37.5rem) { .pcard--photo { grid-column:1; } }
 .footer-credit { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--s3); padding-block:var(--s4); border-top:1px solid var(--line); color:var(--muted); font-size:.875rem; }
 .footer-credit > span { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s2); }
 .footer-credit img { width:4.5rem; height:1.5rem; object-fit:contain; }
