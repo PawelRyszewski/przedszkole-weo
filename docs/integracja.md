@@ -35,3 +35,6 @@ Aktualizację jadłospisu sprawdzono w Chromium przy 320, 360, 390, 720, 768, 10
 
 
 Zarządzanie kartami sprawdzono w Chromium przy szerokościach 320, 360, 390, 720, 768, 1024 i 1440 px. Sprawdzono dodanie, edycję, pokazanie, ukrycie i usunięcie z potwierdzeniem oraz walidację pustej karty. Porównano zrzuty widoku desktopowego i sprawdzono, że po ukryciu kart rzędy wykorzystują dostępną szerokość. Osobna baza testowa pozwoliła sprawdzić również stan bez widocznych kart.
+
+
+Nagłówek zweryfikowano w Chromium przy 320, 360, 390, 720, 768, 1024 i 1440 px. Sprawdzono przewijanie w dół i w górę, rozwijanie menu na niskim ekranie, obsługę dotykiem i klawiaturą, odnośnik pomijający menu oraz układ bez JavaScript. Porównano zrzuty nagłówka przed zmianą i po niej.

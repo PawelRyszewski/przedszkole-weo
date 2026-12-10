@@ -2,6 +2,8 @@
 
 ## 2026-12-10
 
+- Zmieniono podpis marki w nagłówku na „Prywatne Przedszkole Publiczne” i zmniejszono typografię. Menu pozostaje przy górnej krawędzi podczas przewijania. Na telefonie rozwija się pod nagłówkiem.
+
 - W panelu można dodawać i trwale usuwać karty ważnych informacji oraz zmieniać ich widoczność niezależnie od innych ustawień. Po zmianie liczby widocznych kart układ dopasowuje szerokość ostatniego rzędu.
 
 - Ujednolicono kontakt w stopce według opublikowanych danych przedszkola. Dodano numer komórkowy i wspólne pola kontaktowe w panelu.

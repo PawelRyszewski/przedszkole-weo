@@ -4,7 +4,13 @@
 <!-- LAYERS:site-header:back --><!-- /LAYERS:site-header:back -->
 <div class="wrap sec__content">
 <div class="header-inner">
-<a aria-label="Przedszkole Publiczne Kubuś Puchatek – strona główna" class="brand" href="/"><span aria-hidden="true" class="brand__mark"><span></span><span></span><span></span><span></span></span><span class="brand__type"><strong>Przedszkole Publiczne<br/><span>Kubuś Puchatek</span></strong><span>Grodzisk Mazowiecki</span></span></a>
+<a aria-label="Prywatne Przedszkole Publiczne Kubuś Puchatek, strona główna" class="brand" href="/">
+    <span aria-hidden="true" class="brand__mark"><span></span><span></span><span></span><span></span></span>
+    <span class="brand__type">
+        <strong><span class="brand__category">Prywatne Przedszkole Publiczne</span><span class="brand__name">Kubuś Puchatek</span></strong>
+        <span>Grodzisk Mazowiecki</span>
+    </span>
+</a>
 <button aria-controls="nav" aria-expanded="false" class="nav-toggle" type="button"><svg aria-hidden="true" class="icon icon--open" focusable="false" viewbox="0 0 24 24"><use href="#i-menu"></use></svg><svg aria-hidden="true" class="icon icon--close" focusable="false" viewbox="0 0 24 24"><use href="#i-close"></use></svg><span>Menu</span></button>
 <nav aria-label="Nawigacja główna" class="navigation" id="nav">
 <?php require __DIR__ . "/menu.php"; ?></nav></div>

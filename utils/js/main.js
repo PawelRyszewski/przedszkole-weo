@@ -1,7 +1,13 @@
 /* Progressive enhancement: anchor fallbacks and native details work without JS. */
 (() => {
   const root = document.documentElement;
+  const header = document.getElementById('site-header');
   const nav = document.getElementById('nav');
+  if (header && 'ResizeObserver' in window) {
+    new ResizeObserver(() => {
+      root.style.setProperty('--site-header-height', `${header.offsetHeight}px`);
+    }).observe(header);
+  }
   const toggle = document.querySelector('.nav-toggle');
   const menus = [...document.querySelectorAll('.nav-details')];
   const compact = matchMedia('(max-width: 72rem)');

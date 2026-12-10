@@ -32,3 +32,8 @@ Pliki `database/instalacja.sql` i `database/instalacja.sql.gz` są pełnymi paki
 3. Otwórz **Strona główna → Ważne informacje**. Dodaj kartę, sprawdź jej widoczność, a po weryfikacji usuń kartę testową.
 
 Aktualizacja korzysta z istniejącej tabeli `home_notices` i nie wymaga importu SQL ani zmiany konfiguracji.
+
+
+## Aktualizacja pływającego menu
+
+Wgraj `utils/css/site.css` i `utils/js/main.js`, a następnie `templates/kubus/header.php` i `templates/kubus/layout.php`. Sprawdź podpis „Prywatne Przedszkole Publiczne”, przewijanie strony i rozwijanie menu mobilnego. Zmiana nie wymaga importu SQL ani zmiany konfiguracji.
