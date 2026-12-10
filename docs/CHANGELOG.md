@@ -2,6 +2,8 @@
 
 ## 2026-12-10
 
+- Poprawiono zgodność importu SQL przy różnych regułach sortowania UTF-8. Dodano instrukcję wznowienia po błędzie 1267.
+
 - Przycisk otwierający jadłospis na stronie głównej ma etykietę „Zobacz aktualny jadłospis”.
 
 - Po porównaniu ze źródłem uzupełniono wpis z marca 2026, 54 pliki graficzne, podpisy albumu, dawne odnośniki do miniatur i odnośnik do dni otwartych. Podstrona Kontakt prowadzi do wyznaczania trasy w Mapach Google.

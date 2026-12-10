@@ -47,3 +47,10 @@ W istniejącej instalacji wgraj katalog `uploads/import/uzupelnienie/` oraz `ind
 ## Etykieta przycisku jadłospisu
 
 Wgraj `templates/kubus/meal-card.php`. Zmiana nie wymaga importu SQL ani zmiany konfiguracji.
+
+
+### Wznowienie importu po błędzie MySQL 1267
+
+Jeżeli import zakończył się błędem przy `SET @already_applied := EXISTS(...)`, poprzednia część pełnego pliku zatwierdziła już podstawowe tabele i dane. Zrób kopię tej bazy i do tej samej bazy zaimportuj tylko poprawiony plik `database/aktualizacje/20261210-audyt-tresci.sql`. Wynik `Zastosowano` potwierdza wgranie uzupełnień, a `Już zastosowano` oznacza, że baza już je zawiera. W instalacji bez własnych zmian po poprawnym imporcie powinno być 1177 publicznych stron i 4955 obrazów w bibliotece.
+
+Poprawione `database/instalacja.sql` oraz `database/instalacja.sql.gz` służą do importu do nowej, pustej bazy. Jeżeli import zakończył się wcześniej i brakuje podstawowych tabel lub danych, odtwórz instalację w nowej, pustej bazie z pełnego pakietu.
