@@ -22,7 +22,7 @@ Po skonfigurowaniu bazy i zmiennych z `env.example.php` uruchom z katalogu repoz
 4. Wgraj `templates/kubus/footer.php`, `layout.php`, `meal-card.php`, `meal-range.php`, `page.php` i `weekly-menu.php` z tego samego katalogu. Zmiana korzysta z istniejącej konfiguracji.
 5. Sprawdź kontakt w stopce, obie opcje jadłospisu, zakres dat pod tytułem i link do pełnej grafiki. W razie cofnięcia przywróć poprzednią wersję plików oraz poprzednią kopię bazy do osobnej bazy i przełącz konfigurację.
 
-Pliki `database/instalacja.sql` i `database/instalacja.sql.gz` są pełnymi pakietami dla nowych instalacji. Zawierają 1176 stron publicznych, 4901 obrazów w bibliotece i pustą tabelę kont.
+Pliki `database/instalacja.sql` i `database/instalacja.sql.gz` są pełnymi pakietami dla nowych instalacji. Zawierają 1177 stron publicznych, 4955 obrazów w bibliotece i pustą tabelę kont.
 
 
 ## Aktualizacja kart ważnych informacji
@@ -37,3 +37,8 @@ Aktualizacja korzysta z istniejącej tabeli `home_notices` i nie wymaga importu 
 ## Aktualizacja pływającego menu
 
 Wgraj `utils/css/site.css` i `utils/js/main.js`, a następnie `templates/kubus/header.php` i `templates/kubus/layout.php`. Sprawdź podpis „Prywatne Przedszkole Publiczne”, przewijanie strony i rozwijanie menu mobilnego. Zmiana nie wymaga importu SQL ani zmiany konfiguracji.
+
+
+## Uzupełnienia po audycie treści
+
+W istniejącej instalacji wgraj katalog `uploads/import/uzupelnienie/` oraz `index.php`. Po wykonaniu kopii bazy zaimportuj w phpMyAdmin `database/aktualizacje/20261210-audyt-tresci.sql`. Skrypt porównuje stan rekordów z wersją bazową. Jeśli zwróci komunikat o różnicy stanu wejściowego, uzgodnij aktualizację zmienionych rekordów względem bieżących treści. Nowa instalacja z pełnego pakietu zawiera już te uzupełnienia.

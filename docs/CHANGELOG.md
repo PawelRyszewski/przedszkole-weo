@@ -2,6 +2,8 @@
 
 ## 2026-12-10
 
+- Po porównaniu ze źródłem uzupełniono wpis z marca 2026, 54 pliki graficzne, podpisy albumu, dawne odnośniki do miniatur i odnośnik do dni otwartych. Podstrona Kontakt prowadzi do wyznaczania trasy w Mapach Google.
+
 - Zmieniono podpis marki w nagłówku na „Prywatne Przedszkole Publiczne” i zmniejszono typografię. Menu pozostaje przy górnej krawędzi podczas przewijania. Na telefonie rozwija się pod nagłówkiem.
 
 - W panelu można dodawać i trwale usuwać karty ważnych informacji oraz zmieniać ich widoczność niezależnie od innych ustawień. Po zmianie liczby widocznych kart układ dopasowuje szerokość ostatniego rzędu.

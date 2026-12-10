@@ -35,7 +35,7 @@ try {
         }
     }
 
-    if (!$blocked && preg_match('~^/(?:images|dokumenty|filmy)/[^?]{1,235}$~D', $requestPath)) {
+    if (!$blocked && preg_match('~^/(?:images|dokumenty|filmy|userfiles/images)/[^?]{1,235}$~D', $requestPath)) {
         $asset = CmsContent::query('SELECT target_path FROM asset_redirects WHERE source_path=?', [$requestPath])[0]['target_path'] ?? '';
         if ($asset !== '' && is_file(__DIR__ . rawurldecode($asset))) {
             redirectTo($asset);

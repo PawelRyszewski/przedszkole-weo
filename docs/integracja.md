@@ -6,9 +6,9 @@
 
 ## Migracja
 
-- Inwentaryzacja przeszła po odnośnikach z menu, ofert, archiwów, galerii, listy filmów i podstron. Źródło nie udostępniało mapy witryny. Import obejmuje 1175 podstron dostępnych z tych odnośników, w tym 698 wpisów dla rodziców, 418 albumów, 15 profili kadry, 13 wpisów kroniki i 11 stron filmów. Strona główna pochodzi z szablonu.
+- Inwentaryzacja przeszła po odnośnikach z menu, ofert, archiwów, galerii, listy filmów i podstron. Źródło nie udostępniało mapy witryny. Import obejmuje 1176 podstron dostępnych z tych odnośników, w tym 699 wpisów dla rodziców, 418 albumów, 15 profili kadry, 13 wpisów kroniki i 11 stron filmów. Strona główna pochodzi z szablonu.
 - Archiwalne jadłospisy pozostają przy swoich wpisach. Nowy jadłospis startuje bez daty i opisów dań. Kolacja jest domyślnie ukryta. Podwieczorek z szablonu ma własne ustawienia.
-- 4901 zdjęć i obrazów zapisano jako WebP. Podstrony dokumentów zachowują trzy pliki źródłowe. Dwa z nich były obrazami mimo rozszerzeń `.php` i `.docx`, więc dostają poprawny typ i rozszerzenie. Filmy odtwarzają się przez osadzenia oryginalnych materiałów YouTube.
+- 4955 zdjęć i obrazów zapisano jako WebP. Podstrony dokumentów zachowują trzy pliki źródłowe. Dwa z nich były obrazami mimo rozszerzeń `.php` i `.docx`, więc dostają poprawny typ i rozszerzenie. Filmy odtwarzają się przez osadzenia oryginalnych materiałów YouTube.
 - Stare adresy pięciu stron z końcówką `.php` przekierowują kodem 301 na odpowiedniki bez rozszerzenia. Stare odnośniki albumów `/galeria.php?id=…` prowadzą do `/galeria/…`. Zachowano pozostałe poprawne adresy archiwum, a zmienione ścieżki filmów, dokumentów i obrazów mają odpowiedniki. Przekierowania zachowują parametry kampanii.
 - CMS korzysta z mechanizmu logowania, panelu, biblioteki mediów, menu i dostępu do danych ze wzorca. Dane i pliki poprzedniego klienta nie trafiły do instalacji. Katalogi źródłowe zachowano w repozytorium i zweryfikowano ich sumy SHA-256 po pracy.
 
@@ -38,3 +38,12 @@ Zarządzanie kartami sprawdzono w Chromium przy szerokościach 320, 360, 390, 72
 
 
 Nagłówek zweryfikowano w Chromium przy 320, 360, 390, 720, 768, 1024 i 1440 px. Sprawdzono przewijanie w dół i w górę, rozwijanie menu na niskim ekranie, obsługę dotykiem i klawiaturą, odnośnik pomijający menu oraz układ bez JavaScript. Porównano zrzuty nagłówka przed zmianą i po niej.
+
+
+## Ponowny audyt źródła
+
+10.12.2026 ponownie pobrano 1176 stron osiągalnych z menu, list i treści, łącznie ze stroną główną. Jeden dodatkowy wpis odnaleziono po zakodowaniu znaku zapytania obecnego w jego odnośniku. Poprawiona instalacja zawiera 1176 podstron oraz stronę główną z szablonu. Źródłowe `sitemap.xml` i `robots.txt` odpowiadają kodem 404, więc zakres ustalono z publicznych odnośników.
+
+Porównanie treści i multimediów wykazało pominięcia w 12 istniejących rekordach. Wgrano 54 pliki WebP, uzupełniono podpisy albumu, odnośnik do „Dni otwartych” oraz odnośnik do wyznaczania trasy w Mapach Google. Trzy fotografie z albumu miały niedostępne pełne wersje. Użyto miniatur dostępnych u źródła. Archiwalny dokument `/images/newsy/9a5f833db07316ae5719aa5fe5e6b7ec.docx` nadal zwraca 404 u źródła.
+
+Lokalny Apache zwrócił 200 dla wszystkich 1177 stron i 9613 różnych adresów zasobów. Sprawdzono adresy uzupełnionych obrazów, pełne treści wpisów, odnośniki oraz migrację na czystej instalacji. Ponowny import pominął już wykonaną migrację, a test ze zmienioną treścią wejściową pozostawił ją bez zmian.
