@@ -1,0 +1,22 @@
+Options -Indexes
+DirectoryIndex index.php
+RewriteEngine On
+
+# Authorization applies even where a nested source directory has its own rewrite rules.
+<If "%{REQUEST_URI} =~ m#(?i)^/(?:szablon|wzorzec|stopka|CLASS|templates|scripts|database|docs|tests|phpmailer)(?:/|$)|^/admin/(?:CLASS|LIB|Smarty|templates|templates_c|cache|utils/php)(?:/|$)#">
+    Require all denied
+</If>
+RewriteRule (?:^|/)\. - [F,END]
+RewriteRule (?:^|/)(?:env(?:\.example)?\.php|bootstrap\.php|setup\.php)$ - [F,END,NC]
+RewriteRule \.(?:sql(?:\.gz)?|md|json|jsonl)$ - [F,END,NC]
+
+RewriteRule ^admin$ admin/index.php [END]
+RewriteRule ^admin/ - [L]
+RewriteRule ^(?:index\.php)?$ index.php [END]
+RewriteRule ^(?:galeria|filmy|dokumenty|przedszkole|kontakt)\.php$ index.php [END]
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [END]
+RewriteRule ^ index.php [END]
+
+ErrorDocument 403 /index.php
+ErrorDocument 404 /index.php

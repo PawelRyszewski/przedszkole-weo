@@ -1,0 +1,1 @@
+<header class="pt-auth-brand"><a class="pt-brand" href="/"><img src="/utils/images/favicon.svg" alt="" width="40" height="37"><span><strong>KUBUŚ PUCHATEK</strong><small>Panel strony</small></span></a></header>

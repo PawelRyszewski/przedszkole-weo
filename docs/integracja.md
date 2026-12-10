@@ -1,0 +1,49 @@
+# Integracja CMS przedszkola
+
+## Ustalenia startowe
+
+10.12.2026 właściciel potwierdził import treści i zdjęć podstron z publicznej witryny https://kubuspuchatek-grodzisk.pl/. Strona główna zachowuje treść z katalogu `szablon/`. Metadane podstron są tworzone z aktualnych tytułów i treści CMS. Ilustracja nawigacyjna może być wygenerowana dla widoków bez zdjęcia. Albumy zachowują zdjęcia ze źródła.
+
+## Migracja
+
+- Inwentaryzacja przeszła po odnośnikach z menu, ofert, archiwów, galerii, listy filmów i podstron. Źródło nie udostępniało mapy witryny. Import obejmuje 1176 podstron dostępnych z tych odnośników, w tym 699 wpisów dla rodziców, 418 albumów, 15 profili kadry, 13 wpisów kroniki i 11 stron filmów. Strona główna pochodzi z szablonu.
+- Archiwalne jadłospisy pozostają przy swoich wpisach. Nowy jadłospis startuje bez daty i opisów dań. Kolacja jest domyślnie ukryta. Podwieczorek z szablonu ma własne ustawienia.
+- 4955 zdjęć i obrazów zapisano jako WebP. Podstrony dokumentów zachowują trzy pliki źródłowe. Dwa z nich były obrazami mimo rozszerzeń `.php` i `.docx`, więc dostają poprawny typ i rozszerzenie. Filmy odtwarzają się przez osadzenia oryginalnych materiałów YouTube.
+- Stare adresy pięciu stron z końcówką `.php` przekierowują kodem 301 na odpowiedniki bez rozszerzenia. Stare odnośniki albumów `/galeria.php?id=…` prowadzą do `/galeria/…`. Zachowano pozostałe poprawne adresy archiwum, a zmienione ścieżki filmów, dokumentów i obrazów mają odpowiedniki. Przekierowania zachowują parametry kampanii.
+- CMS korzysta z mechanizmu logowania, panelu, biblioteki mediów, menu i dostępu do danych ze wzorca. Dane i pliki poprzedniego klienta nie trafiły do instalacji. Katalogi źródłowe zachowano w repozytorium i zweryfikowano ich sumy SHA-256 po pracy.
+
+## Obsługa panelu
+
+- **Strona główna** zawiera przełączniki dla powitania, skrótów, sekcji o przedszkolu, aktualności, jadłospisu i ważnych informacji. W sekcji **Ważne informacje** można dodać, edytować, pokazać, ukryć i trwale usunąć każdą kartę. Treść przyjmuje podstawowe formatowanie HTML. Karty zapisują się niezależnie od ogólnych ustawień strony głównej. Jeżeli wszystkie karty są ukryte lub usunięte, sekcja znika ze strony publicznej.
+- **Jadłospis** pozwala podać zakres dat i wybrać tabelę lub grafikę. Tabelę wypełnia się od poniedziałku do piątku. Każdy posiłek ma osobny przełącznik widoczności i godziny. Pod tabelą można dodać informację o alergenach. Grafikę można wgrać z dysku lub wybrać z biblioteki. Zapis aktywnego formatu zachowuje dane drugiego formatu. Oba warianty otwierają się w oknie dialogowym na stronie głównej. Adres `/jadlospis` pokazuje tę samą treść i działa także bez JavaScript.
+- **Strona główna → Teksty i kontakt** ma jeden zestaw pól używany w stopce całej witryny. Dane początkowe potwierdzono ponownie 10.12.2026 na stronie [Kontakt](https://kubuspuchatek-grodzisk.pl/kontakt.php).
+- **Podstrony** umożliwiają wyszukanie wpisów, edycję treści, zmianę publikacji i edycję SEO. Importowane adresy są stałe. **Menu** i **Media** służą do obsługi odnośników oraz zdjęć.
+
+## Obrazy
+
+- `uploads/import/` zawiera zoptymalizowane kopie publicznych zasobów witryny źródłowej. Powiązania starych URL-i z nowymi zapisano w tabeli `asset_redirects` w pakiecie instalacji SQL.
+- `utils/images/klocki.webp`, 800 × 533 px, SHA-256 `31090d5a4f3c9e0d625b5bebe06736899b61bd09109f8270b13a77f585758a8f`. Ilustracja z ImageGen z 10.12.2026. Drewniane klocki, książka i kredki w palecie szablonu. Używana dekoracyjnie z pustym ALT w nagłówkach list bez własnej fotografii.
+
+## Weryfikacja lokalna
+
+- Apache i PHP 8.4 z MariaDB 11.8. Sprawdzono czystą instalację z SQL i SQL.gz, odpowiedzi 200 oraz canonical dla 1176 stron, odpowiedzi 301 ze starych adresów, prawdziwe 404 i blokadę katalogów prywatnych. Po włączeniu indeksacji mapa zawierała 1176 unikatowych adresów.
+- Chromium przy szerokościach 320, 360, 390, 720, 768, 1024 i 1440 px. Sprawdzono brak poziomego przewijania na reprezentatywnych podstronach, pustym i wypełnionym jadłospisie oraz w panelu. Porównano zrzuty szablonu i CMS przy 390 i 1440 px. Zweryfikowano menu bez JavaScript, obsługę dotyku oraz fokus po naciśnięciu Escape.
+- Potwierdzono logowanie, weryfikację tokenu formularza, publikację podstrony ze zdjęciem, zapis ważnych informacji oraz niezależną widoczność posiłku i godziny. Dane testowe usunięto z lokalnej instalacji po zakończeniu.
+- Lighthouse 13.8 w warunkach lokalnych. Strona główna mobilnie uzyskała 100/100, LCP 1,5 s i CLS 0 po wczesnym ustawieniu stanu menu i nadaniu wymiarów ilustracji. Wyjściowy szablon osiągnął 84/100 i CLS 0,323. Próby strony głównej i kontaktu w trybie desktop oraz galerii w trybie mobilnym uzyskały 100/100. Wyniki są pomiarami laboratoryjnymi, bez ruchu produkcyjnego.
+
+Aktualizację jadłospisu sprawdzono w Chromium przy 320, 360, 390, 720, 768, 1024 i 1440 px. Sprawdzono poprzedni zapis „tydzień od poniedziałku”, walidację dat, zachowanie danych po zmianie formatu, wgranie pliku, wybór z biblioteki, przewijanie tabeli, zamknięcie i powrót fokusu oraz przejście na `/jadlospis` bez JavaScript. Porównano zrzuty widoku mobilnego przed zmianą i po zmianie. Oddzielny import potwierdził czystą instalację i powtarzalność migracji kontaktu.
+
+
+Zarządzanie kartami sprawdzono w Chromium przy szerokościach 320, 360, 390, 720, 768, 1024 i 1440 px. Sprawdzono dodanie, edycję, pokazanie, ukrycie i usunięcie z potwierdzeniem oraz walidację pustej karty. Porównano zrzuty widoku desktopowego i sprawdzono, że po ukryciu kart rzędy wykorzystują dostępną szerokość. Osobna baza testowa pozwoliła sprawdzić również stan bez widocznych kart.
+
+
+Nagłówek zweryfikowano w Chromium przy 320, 360, 390, 720, 768, 1024 i 1440 px. Sprawdzono przewijanie w dół i w górę, rozwijanie menu na niskim ekranie, obsługę dotykiem i klawiaturą, odnośnik pomijający menu oraz układ bez JavaScript. Porównano zrzuty nagłówka przed zmianą i po niej.
+
+
+## Ponowny audyt źródła
+
+10.12.2026 ponownie pobrano 1176 stron osiągalnych z menu, list i treści, łącznie ze stroną główną. Jeden dodatkowy wpis odnaleziono po zakodowaniu znaku zapytania obecnego w jego odnośniku. Poprawiona instalacja zawiera 1176 podstron oraz stronę główną z szablonu. Źródłowe `sitemap.xml` i `robots.txt` odpowiadają kodem 404, więc zakres ustalono z publicznych odnośników.
+
+Porównanie treści i multimediów wykazało pominięcia w 12 istniejących rekordach. Wgrano 54 pliki WebP, uzupełniono podpisy albumu, odnośnik do „Dni otwartych” oraz odnośnik do wyznaczania trasy w Mapach Google. Trzy fotografie z albumu miały niedostępne pełne wersje. Użyto miniatur dostępnych u źródła. Archiwalny dokument `/images/newsy/9a5f833db07316ae5719aa5fe5e6b7ec.docx` nadal zwraca 404 u źródła.
+
+Lokalny Apache zwrócił 200 dla wszystkich 1177 stron i 9613 różnych adresów zasobów. Sprawdzono adresy uzupełnionych obrazów, pełne treści wpisów, odnośniki oraz migrację na czystej instalacji. Ponowny import pominął już wykonaną migrację, a test ze zmienioną treścią wejściową pozostawił ją bez zmian.

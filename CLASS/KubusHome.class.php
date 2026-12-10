@@ -1,0 +1,121 @@
+<?php
+
+final class KubusHome
+{
+    public const BLOCKS = [
+        'hero' => 'Powitanie',
+        'links' => 'Skróty',
+        'about' => 'O przedszkolu i zapisy',
+        'news' => 'Aktualności',
+        'meal' => 'Jadłospis',
+        'announcements' => 'Ważne informacje',
+    ];
+    public const MEALS = [
+        'breakfast' => 'Śniadanie',
+        'lunch' => 'Obiad',
+        'snack' => 'Podwieczorek',
+        'dinner' => 'Kolacja',
+    ];
+    public const DAYS = [
+        1 => 'Poniedziałek',
+        2 => 'Wtorek',
+        3 => 'Środa',
+        4 => 'Czwartek',
+        5 => 'Piątek',
+    ];
+
+    public static function enabled(array $settings, string $key): bool
+    {
+        return ($settings['home_' . $key] ?? '1') === '1';
+    }
+
+    public static function notices(): array
+    {
+        return CmsContent::query('SELECT * FROM home_notices ORDER BY sort_order,id');
+    }
+
+    public static function menuData(array $settings): array
+    {
+        $data = json_decode($settings['weekly_menu'] ?? '', true);
+        $data = is_array($data) ? $data : [];
+        $week = self::menuDate($data['week'] ?? '');
+        return [
+            'mode' => ($data['mode'] ?? '') === 'image' ? 'image' : 'table',
+            'date_from' => $data['date_from'] ?? ($week ? $week->format('Y-m-d') : ''),
+            'date_to' => $data['date_to'] ?? ($week ? $week->modify('+4 days')->format('Y-m-d') : ''),
+            'image' => $data['image'] ?? '',
+            'image_alt' => $data['image_alt'] ?? '',
+            'allergens' => $data['allergens'] ?? '',
+            'meals' => is_array($data['meals'] ?? null) ? $data['meals'] : [],
+        ];
+    }
+
+    private static function menuDate($value): ?DateTimeImmutable
+    {
+        if (!is_string($value) || !preg_match('/^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}$/D', $value)) {
+            return null;
+        }
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+        return $date && $date->format('Y-m-d') === $value ? $date : null;
+    }
+
+    public static function validateMenu(array $input, array $current): array
+    {
+        $mode = $input['mode'] ?? '';
+        if (!in_array($mode, ['table', 'image'], true)) {
+            throw new InvalidArgumentException('Wybierz format jadłospisu.');
+        }
+
+        $from = $input['date_from'] ?? '';
+        $to = $input['date_to'] ?? '';
+        if ($from !== '' || $to !== '') {
+            $start = self::menuDate($from);
+            $end = self::menuDate($to);
+            if (!$start || !$end || $end < $start) {
+                throw new InvalidArgumentException('Wpisz poprawny zakres dat. Data końcowa musi być taka sama lub późniejsza niż początkowa.');
+            }
+        }
+
+        $result = array_replace($current, ['mode' => $mode, 'date_from' => $from, 'date_to' => $to]);
+        if ($mode === 'image') {
+            return $result;
+        }
+        $result['allergens'] = self::menuText($input['allergens'] ?? '', 2000, 'Informacja o alergenach');
+        if (!is_array($input['meals'] ?? [])) {
+            throw new InvalidArgumentException('Nieprawidłowe dane posiłków.');
+        }
+
+        foreach (self::MEALS as $key => $label) {
+            $meal = $input['meals'][$key] ?? [];
+            if (!is_array($meal)) {
+                throw new InvalidArgumentException('Nieprawidłowe dane posiłku.');
+            }
+            $time = $meal['time'] ?? '';
+            if (!is_string($time) || ($time !== '' && !preg_match('/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/D', $time))) {
+                throw new InvalidArgumentException('Podaj poprawną godzinę dla posiłku „' . $label . '”.');
+            }
+            if (!is_array($meal['days'] ?? [])) {
+                throw new InvalidArgumentException('Nieprawidłowe opisy posiłków.');
+            }
+            $days = [];
+            foreach (self::DAYS as $day => $name) {
+                $days[$day] = self::menuText($meal['days'][$day] ?? '', 1600, 'Opis posiłku');
+            }
+            $result['meals'][$key] = [
+                'enabled' => ($meal['enabled'] ?? '') === '1',
+                'show_time' => ($meal['show_time'] ?? '') === '1',
+                'time' => $time,
+                'days' => $days,
+            ];
+        }
+        return $result;
+    }
+
+    private static function menuText($value, int $maxLength, string $label): string
+    {
+        if (!is_string($value) || !mb_check_encoding($value, 'UTF-8') || mb_strlen($value) > $maxLength) {
+            throw new InvalidArgumentException($label . ': wpisz maksymalnie ' . $maxLength . ' znaków.');
+        }
+        return trim($value);
+    }
+}

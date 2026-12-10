@@ -1,0 +1,60 @@
+<?php
+$isNew = empty($this->record['id']);
+$id = (int) ($this->record['id'] ?? 0);
+$fixedPath = $this->record['public_path'] ?? '';
+$checked = fn($name, $value) => $this->error ? isset($_POST[$name]) : !empty($value);
+?>
+<form method="post" enctype="multipart/form-data" class="kubus-editor" id="editor" data-live-form>
+    <?php $this->csrf() ?>
+    <input type="hidden" name="action" value="page">
+    <input type="hidden" name="id" value="<?= $id ?>">
+    <input type="hidden" name="noindex_fields" value="1">
+    <section class="pt-panel">
+        <h2><?= $isNew ? 'Nowa podstrona' : $this->e($this->record['title']) ?></h2>
+        <div class="pt-columns">
+            <div><label for="title">Tytuł</label><input id="title" name="title" maxlength="255" value="<?= $this->field('title') ?>" <?= $isNew ? 'data-slug-source' : '' ?> required></div>
+            <div>
+                <label for="url">Adres</label>
+                <?php if ($fixedPath): ?>
+                    <input id="url" value="<?= $this->e($fixedPath) ?>" readonly>
+                    <p class="pt-help">Adres zachowany z poprzedniej witryny.</p>
+                <?php else: ?>
+                    <input id="url" name="url" maxlength="160" value="<?= $this->field('url') ?>" pattern="[a-z0-9]+(-[a-z0-9]+)*" data-slug-target required>
+                <?php endif ?>
+            </div>
+            <div>
+                <label for="parent-id">Strona nadrzędna</label>
+                <select id="parent-id" name="parent_id">
+                    <option value="0">Bez strony nadrzędnej</option>
+                    <?php foreach ($this->records as $parent): if ((int) $parent['id'] === $id || $this->isHiddenPage($parent)) continue; ?>
+                    <option value="<?= (int) $parent['id'] ?>" <?= (int) ($this->record['parent_id'] ?? 0) === (int) $parent['id'] ? 'selected' : '' ?>><?= $this->e($parent['title']) ?></option>
+                    <?php endforeach ?>
+                </select>
+            </div>
+        </div>
+        <label for="content-short">Krótki opis na liście</label>
+        <textarea id="content-short" name="content_short" rows="2" maxlength="400"><?= $this->field('content_short') ?></textarea>
+    </section>
+    <section class="pt-panel">
+        <h2>Treść strony</h2>
+        <label for="content">Treść</label>
+        <textarea id="content" name="content" class="cms-editor" rows="14"><?= $this->field('content') ?></textarea>
+        <div class="pt-columns">
+            <?php $this->mediaField('page_image', $this->record['img'] ?? '', 'Zdjęcie lub miniatura podstrony'); ?>
+            <div><label for="page-image-alt">Tekst alternatywny zdjęcia</label><input id="page-image-alt" name="page_image_alt" maxlength="255" value="<?= $this->field('img_title') ?>"></div>
+        </div>
+    </section>
+    <section class="pt-panel">
+        <h2>Publikacja i wyszukiwarki</h2>
+        <label class="kubus-check"><input type="checkbox" name="is_published" value="1" <?= $checked('is_published', $this->record['is_published'] ?? false) ? 'checked' : '' ?>> Pokaż na stronie</label>
+        <label class="kubus-check"><input type="checkbox" name="noindex" value="1" <?= $checked('noindex', $this->record['is_hide'] ?? false) ? 'checked' : '' ?>> Wyłącz indeksację podstrony</label>
+        <label for="title-seo">Tytuł SEO</label>
+        <input id="title-seo" name="title_seo" maxlength="255" value="<?= $this->field('title_seo') ?>">
+        <label for="description">Opis SEO</label>
+        <textarea id="description" name="description" rows="3" maxlength="1500"><?= $this->field('description') ?></textarea>
+    </section>
+    <div class="pt-row-actions">
+        <button class="pt-button pt-primary">Zapisz podstronę</button>
+        <a class="pt-button pt-ghost" href="/admin/cms?section=pages">Wróć do listy</a>
+    </div>
+</form>

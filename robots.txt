@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin
+Disallow: /database/
+Disallow: /docs/
+Disallow: /szablon/
+Disallow: /wzorzec/
+Sitemap: https://kubuspuchatek-grodzisk.pl/sitemap.xml

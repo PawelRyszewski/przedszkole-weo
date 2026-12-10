@@ -1,0 +1,19 @@
+# Zmiany
+
+## 2026-12-10
+
+- Przycisk otwierający jadłospis na stronie głównej ma etykietę „Zobacz aktualny jadłospis”.
+
+- Po porównaniu ze źródłem uzupełniono wpis z marca 2026, 54 pliki graficzne, podpisy albumu, dawne odnośniki do miniatur i odnośnik do dni otwartych. Podstrona Kontakt prowadzi do wyznaczania trasy w Mapach Google.
+
+- Zmieniono podpis marki w nagłówku na „Prywatne Przedszkole Publiczne” i zmniejszono typografię. Menu pozostaje przy górnej krawędzi podczas przewijania. Na telefonie rozwija się pod nagłówkiem.
+
+- W panelu można dodawać i trwale usuwać karty ważnych informacji oraz zmieniać ich widoczność niezależnie od innych ustawień. Po zmianie liczby widocznych kart układ dopasowuje szerokość ostatniego rzędu.
+
+- Ujednolicono kontakt w stopce według opublikowanych danych przedszkola. Dodano numer komórkowy i wspólne pola kontaktowe w panelu.
+- Jadłospis otwiera się w oknie na stronie głównej. W panelu można wybrać grafikę lub tabelę z informacją o alergenach oraz podać zakres dat obowiązywania.
+
+- Zintegrowano wygląd i treść strony głównej z szablonu z panelem PHP i MariaDB.
+- Do nowej bazy zaimportowano 1175 podstron, archiwa i albumy. Zaktualizowano odnośniki i dodano przekierowania dla starych adresów.
+- Dodano edycję i przełączniki ważnych informacji, bloków strony głównej, posiłków i godzin.
+- Przygotowano pakiet instalacyjny bez poprzednich danych i kont. Przetestowano instalację oraz podstawowe ścieżki publiczne i edycyjne lokalnie.
