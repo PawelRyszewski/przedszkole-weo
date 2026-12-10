@@ -2906,3 +2906,45 @@ button.pt-eye:disabled {
 .pt-page-group-new[open] summary {
   margin-bottom: .5rem;
 }
+
+.pt-dashboard-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .75rem;
+  margin: 0;
+}
+.pt-dashboard-counts > div {
+  padding: .8rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.pt-dashboard-counts dd {
+  margin: .25rem 0 0;
+  font-size: 1.65rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.pt-traffic-chart, .pt-traffic-top {
+  padding: 0;
+  list-style: none;
+}
+.pt-traffic-chart li, .pt-traffic-top li {
+  display: grid;
+  align-items: center;
+  gap: .65rem;
+  padding: .35rem 0;
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+}
+.pt-traffic-chart meter {
+  width: 100%;
+  height: 1rem;
+  accent-color: var(--accent);
+}
+.pt-traffic-top li {
+  grid-template-columns: minmax(0, 1fr) auto;
+  border-bottom: 1px solid var(--line);
+}
+.pt-traffic-top a {
+  overflow-wrap: anywhere;
+}

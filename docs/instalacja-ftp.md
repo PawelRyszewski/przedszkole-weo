@@ -78,3 +78,7 @@ Wgraj `admin/templates/panel/meal-templates.php`, `admin/templates/panel/meals.p
 ## Grupy podstron
 
 Po zapisaniu kopii bazy zaimportuj `database/aktualizacje/20261210-grupy-podstron.sql`. Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/pages.php`, `admin/templates/panel/page-editor.php` i `admin/utils/panel.css`. Grupy można ustawić przy dodawaniu lub edycji podstrony, a następnie wybrać na liście podstron.
+
+## Statystyki na Pulpicie
+
+Po zapisaniu kopii bazy zaimportuj `database/aktualizacje/20261210-statystyki.sql`. Wgraj `CLASS/CmsPageStats.class.php`, następnie `bootstrap.php`, `index.php`, `CLASS/CmsAdmin.class.php`, `admin/templates/panel/dashboard.php` i `admin/utils/panel.css`. Odsłony naliczają się od momentu wdrożenia. Sprawdź Pulpit po otwarciu publicznej podstrony.

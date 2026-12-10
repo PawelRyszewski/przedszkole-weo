@@ -30,7 +30,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261210-grupy';
+    public const VERSION = '20261210-statystyki';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
     public $section;
@@ -152,7 +152,10 @@ class CmsAdmin
         }
         if ($this->section === 'dashboard') {
             $this->stats['pages'] = $this->countRows("SELECT COUNT(*) FROM pages WHERE type='subpage' AND is_published=1");
-            $this->stats['photos'] = $this->countRows('SELECT COUNT(*) FROM images');
+            $this->stats['drafts'] = $this->countRows("SELECT COUNT(*) FROM pages WHERE type='subpage' AND is_published=0 AND COALESCE(url,'')<>'biblioteka-mediow'");
+            $this->stats['photos'] = $this->countRows('SELECT COUNT(*) FROM images WHERE id_gallery=?', [CmsMedia::galleryId($this->pdo)]);
+            $this->stats['categories'] = $this->countRows('SELECT COUNT(*) FROM media_categories');
+            $this->stats['traffic'] = CmsPageStats::dashboard();
         } elseif ($this->section === 'pages') {
             $this->pageGroups = $this->execute('SELECT id,name FROM page_groups ORDER BY name')->fetchAll(PDO::FETCH_KEY_PAIR);
             $this->records = CmsContent::query("SELECT p.*,a.group_id AS page_group_id FROM pages p LEFT JOIN page_group_assignments a ON a.page_id=p.id WHERE p.type='subpage' ORDER BY p.category,p.id");

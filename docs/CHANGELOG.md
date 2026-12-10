@@ -43,3 +43,7 @@
 ### Grupy podstron
 
 - Edytor podstron pozwala przypisać istniejącą grupę, utworzyć nową albo usunąć przypisanie. Lista podstron pokazuje grupy i pozwala użyć ich jako filtra.
+
+### Statystyki na Pulpicie
+
+- Pulpit pokazuje liczbę opublikowanych i ukrytych podstron, plików i kategorii mediów oraz dzienne odsłony i ranking stron z ostatnich siedmiu dni.

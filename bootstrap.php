@@ -11,3 +11,4 @@ require_once __DIR__ . '/CLASS/DatabaseManager.class.php';
 require_once __DIR__ . '/CLASS/CmsContent.class.php';
 require_once __DIR__ . '/CLASS/CmsSite.class.php';
 require_once __DIR__ . '/CLASS/KubusHome.class.php';
+require_once __DIR__ . '/CLASS/CmsPageStats.class.php';
