@@ -3,9 +3,8 @@ $homePage = CmsContent::query("SELECT title_seo,description FROM pages WHERE rou
 $fields = [
     'brand_name' => ['Nazwa placówki', 1], 'hero_title' => ['Nagłówek powitania', 1], 'hero_lead' => ['Opis powitania', 2],
     'about_title' => ['Nagłówek „O przedszkolu”', 1], 'about_summary' => ['Opis przedszkola', 3], 'recruitment' => ['Informacja o zapisach', 2],
-    'home_address' => ['Adres w stopce strony głównej', 2], 'home_phone' => ['Telefon w stopce strony głównej', 1],
-    'home_email' => ['E-mail w stopce strony głównej', 1], 'address' => ['Adres w stopce podstron', 2],
-    'phone' => ['Telefon w stopce podstron', 1], 'email' => ['E-mail w stopce podstron', 1],
+    'address' => ['Adres przedszkola', 2], 'phone' => ['Telefon stacjonarny', 1],
+    'mobile_phone' => ['Telefon komórkowy', 1], 'email' => ['E-mail przedszkola', 1],
 ];
 $post = $this->error && ($_POST['action'] ?? '') === 'settings';
 ?>

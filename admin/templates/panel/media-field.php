@@ -16,7 +16,7 @@ $id = $this->e($name);
    <audio controls preload="none" data-media-preview<?= $preview !== '' ? ' src="' . $this->e($preview) . '"' : ' hidden' ?> aria-label="Odsłuchaj: <?= $this->e($label) ?>"></audio>
   </div>
  <?php else: ?>
-  <img class="<?= $this->e($options['previewClass'] ?? 'pt-preview') ?>" src="<?= $this->e($preview) ?>" alt="Obecny plik: <?= $this->e($label) ?>" data-media-preview data-preview-target="<?= $id ?>_file">
+  <img class="<?= $this->e($options['previewClass'] ?? 'pt-preview') ?>" <?= $preview !== '' ? 'src="' . $this->e($preview) . '"' : 'hidden' ?> alt="Obecny plik: <?= $this->e($label) ?>" data-media-preview data-preview-target="<?= $id ?>_file">
  <?php endif ?>
  <p class="pt-media-field-file" data-media-file aria-live="polite"><?= $fileName !== '' ? $this->e($fileName) : 'Nie wybrano pliku.' ?></p>
  <input type="hidden" name="<?= $id ?>" value="<?= $this->e((string) $value) ?>" data-media-value>

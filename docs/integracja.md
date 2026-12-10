@@ -15,7 +15,8 @@
 ## Obsługa panelu
 
 - **Strona główna** zawiera przełączniki dla powitania, skrótów, sekcji o przedszkolu, aktualności, jadłospisu i ważnych informacji. Każda karta ważnych informacji ma oddzielną widoczność oraz edytowalny tytuł i treść. Treść przyjmuje podstawowe formatowanie HTML.
-- **Jadłospis** zawiera pole daty poniedziałku, opis każdego posiłku od poniedziałku do piątku, godzinę, przełącznik posiłku i niezależny przełącznik godziny. Ukrycie zachowuje dane do ponownego użycia. Pełny plan jest pod `/jadlospis`. Przełącznik bloku zarządza jego widocznością na stronie głównej.
+- **Jadłospis** pozwala podać zakres dat i wybrać tabelę lub grafikę. Tabelę wypełnia się od poniedziałku do piątku. Każdy posiłek ma osobny przełącznik widoczności i godziny. Pod tabelą można dodać informację o alergenach. Grafikę można wgrać z dysku lub wybrać z biblioteki. Zapis aktywnego formatu zachowuje dane drugiego formatu. Oba warianty otwierają się w oknie dialogowym na stronie głównej. Adres `/jadlospis` pokazuje tę samą treść i działa także bez JavaScript.
+- **Strona główna → Teksty i kontakt** ma jeden zestaw pól używany w stopce całej witryny. Dane początkowe potwierdzono ponownie 10.12.2026 na stronie [Kontakt](https://kubuspuchatek-grodzisk.pl/kontakt.php).
 - **Podstrony** umożliwiają wyszukanie wpisów, edycję treści, zmianę publikacji i edycję SEO. Importowane adresy są stałe. **Menu** i **Media** służą do obsługi odnośników oraz zdjęć.
 
 ## Obrazy
@@ -29,3 +30,5 @@
 - Chromium przy szerokościach 320, 360, 390, 720, 768, 1024 i 1440 px. Sprawdzono brak poziomego przewijania na reprezentatywnych podstronach, pustym i wypełnionym jadłospisie oraz w panelu. Porównano zrzuty szablonu i CMS przy 390 i 1440 px. Zweryfikowano menu bez JavaScript, obsługę dotyku oraz fokus po naciśnięciu Escape.
 - Potwierdzono logowanie, weryfikację tokenu formularza, publikację podstrony ze zdjęciem, zapis ważnych informacji oraz niezależną widoczność posiłku i godziny. Dane testowe usunięto z lokalnej instalacji po zakończeniu.
 - Lighthouse 13.8 w warunkach lokalnych. Strona główna mobilnie uzyskała 100/100, LCP 1,5 s i CLS 0 po wczesnym ustawieniu stanu menu i nadaniu wymiarów ilustracji. Wyjściowy szablon osiągnął 84/100 i CLS 0,323. Próby strony głównej i kontaktu w trybie desktop oraz galerii w trybie mobilnym uzyskały 100/100. Wyniki są pomiarami laboratoryjnymi, bez ruchu produkcyjnego.
+
+Aktualizację jadłospisu sprawdzono w Chromium przy 320, 360, 390, 720, 768, 1024 i 1440 px. Sprawdzono poprzedni zapis „tydzień od poniedziałku”, walidację dat, zachowanie danych po zmianie formatu, wgranie pliku, wybór z biblioteki, przewijanie tabeli, zamknięcie i powrót fokusu oraz przejście na `/jadlospis` bez JavaScript. Porównano zrzuty widoku mobilnego przed zmianą i po zmianie. Oddzielny import potwierdził czystą instalację i powtarzalność migracji kontaktu.

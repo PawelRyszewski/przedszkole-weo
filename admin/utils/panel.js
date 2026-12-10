@@ -860,10 +860,8 @@ document.querySelectorAll("[data-media-field]").forEach((field) => {
     const file = fileInput.files && fileInput.files[0];
     if (!file) return;
     fileText.textContent = `${file.name} - trafi do biblioteki po zapisaniu.`;
-    if (kind === "audio") {
-      preview.src = URL.createObjectURL(file);
-      preview.hidden = false;
-    }
+    if (kind === "audio") preview.src = URL.createObjectURL(file);
+    preview.hidden = false;
     if (clear) clear.hidden = false;
   });
   if (clear) {
@@ -973,4 +971,20 @@ if (menuTarget && menuLink) {
     if (menuTarget.value === "link") linkInput.focus();
   });
   sync();
+}
+
+const mealEditor = document.querySelector("[data-meal-editor]");
+if (mealEditor) {
+  const updateMealMode = () => {
+    const mode = mealEditor.elements.mode.value;
+    mealEditor.querySelectorAll("[data-meal-mode]").forEach((section) => {
+      const inactive = section.dataset.mealMode !== mode;
+      section.hidden = inactive;
+      section.disabled = inactive;
+    });
+  };
+  mealEditor.addEventListener("change", (event) => {
+    if (event.target.name === "mode") updateMealMode();
+  });
+  updateMealMode();
 }

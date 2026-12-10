@@ -64,7 +64,7 @@ $primaryActions = [
   <?php if ($this->error): ?><div class="pt-alert pt-alert-error" role="alert"><?= $this->e($this->error) ?></div><?php endif ?>
   <?php require __DIR__ . '/' . $this->section . '.php'; ?>
  </main>
- <?php if (in_array($this->section, ['pages'], true) && CmsMedia::galleryId(CmsContent::db())) { require __DIR__ . '/media-picker.php'; } ?>
+ <?php if (in_array($this->section, ['pages', 'meals'], true) && CmsMedia::galleryId(CmsContent::db())) { require __DIR__ . '/media-picker.php'; } ?>
 </div>
 </body>
 </html>

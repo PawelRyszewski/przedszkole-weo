@@ -8,7 +8,7 @@ class CmsAdmin
     public const SECTIONS = [
         'dashboard' => ['Pulpit', 'Zarządzaj stroną przedszkola.'],
         'settings' => ['Strona główna', 'Zmieniaj powitanie, ważne informacje i widoczność poszczególnych bloków.'],
-        'meals' => ['Jadłospis', 'Ustaw plan tygodnia i wybierz, które posiłki oraz godziny są widoczne.'],
+        'meals' => ['Jadłospis', 'Wybierz grafikę lub tabelę i ustaw daty obowiązywania.'],
         'pages' => ['Podstrony', 'Treść, publikacja oraz metadane podstron.'],
         'media' => ['Media', 'Zdjęcia i grafiki dostępne w edytorze oraz na podstronach.'],
         'menu' => ['Menu', 'Ustaw kolejność i widoczność odnośników w nawigacji i stopce.'],
@@ -29,7 +29,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261210-kubus';
+    public const VERSION = '20261210-jadlospis';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
     public $section;
@@ -379,6 +379,7 @@ class CmsAdmin
         if ($this->mediaUsage !== null) { return $this->mediaUsage; }
         $usage = [];
         $add = function ($url, $label, $link) use (&$usage) { if (is_string($url) && $url !== '') { $usage[$url][] = [$label, $link]; } };
+        $add(KubusHome::menuData($this->settings)['image'], 'Grafika jadłospisu', '/admin/cms?section=meals');
         foreach ($this->execute("SELECT id,title,img FROM pages WHERE img<>''")->fetchAll(PDO::FETCH_ASSOC) as $pageImage) { $add($pageImage['img'], 'Zdjęcie strony „' . $pageImage['title'] . '”', '/admin/cms?section=pages&id=' . (int)$pageImage['id']); }
         $library = CmsMedia::galleryId($this->pdo);
         if ($library) {
@@ -562,8 +563,18 @@ class CmsAdmin
         if ($action === 'settings' && $this->section === 'settings') {
             $this->saveHomeSettings();
         } elseif ($action === 'meal_menu' && $this->section === 'meals') {
-            $data = KubusHome::validateMenu($_POST);
-            $this->setting('weekly_menu', json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
+            $this->lockWeeklyMenu();
+            $data = KubusHome::validateMenu($_POST, KubusHome::menuData($this->settings));
+            if ($data['mode'] === 'image') {
+                $imageAlt = $this->text('image_alt', 350);
+                $image = $this->optionalUpload('meal_image_file', $this->text('meal_image', 255));
+                if (CmsMedia::localFile($image, ['image']) === '') {
+                    throw new InvalidArgumentException('Wgraj grafikę jadłospisu albo wybierz ją z biblioteki.');
+                }
+                $data['image'] = $image;
+                $data['image_alt'] = $imageAlt;
+            }
+            $this->setting('weekly_menu', json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
             $this->message = 'Jadłospis został zapisany.';
         } elseif ($action === 'page' && $this->section === 'pages') {
             $existing = $id ? $this->existing('pages', $id, " AND type='subpage'") : null;
@@ -728,6 +739,7 @@ class CmsAdmin
             $this->media = $this->loadMediaFilter();
             $this->redirect = $this->mediaQuery() . '#media-' . $id;
         } elseif ($action === 'media_delete' && $this->section === 'media') {
+            $this->lockWeeklyMenu();
             $row = $this->existing('images', $id, ' AND id_gallery=' . (int) CmsMedia::galleryId($this->pdo));
             $url = CmsMedia::url($row['name']);
             $usage = $this->mediaUsage()[$url] ?? [];
@@ -742,6 +754,13 @@ class CmsAdmin
         }
     }
 
+    private function lockWeeklyMenu(): void
+    {
+        $this->settings['weekly_menu'] = (string) $this->execute(
+            "SELECT value FROM settings WHERE setting_key='weekly_menu' FOR UPDATE"
+        )->fetchColumn();
+    }
+
     private function setting(string $key, string $value): void
     {
         $this->execute('INSERT INTO settings (setting_key,value) VALUES (?,?) ON DUPLICATE KEY UPDATE value=?', [$key, $value, $value]);
@@ -752,14 +771,14 @@ class CmsAdmin
         foreach (KubusHome::BLOCKS as $key => $label) {
             $this->setting('home_' . $key, (string) $this->checked('home_' . $key));
         }
-        foreach (['brand_name','hero_title','hero_lead','about_title','about_summary','recruitment','home_address','home_phone','home_email','address','phone','email'] as $key) {
+        foreach (['brand_name','hero_title','hero_lead','about_title','about_summary','recruitment','address','phone','mobile_phone','email'] as $key) {
             $value = in_array($key, ['brand_name','hero_title'], true)
                 ? $this->required($key, 2000) : $this->text($key, 2000);
-            if (in_array($key, ['home_phone','phone'], true) && $value !== ''
+            if (in_array($key, ['phone','mobile_phone'], true) && $value !== ''
                 && !preg_match('/^\+?[0-9 ()-]{7,24}$/D', $value)) {
                 throw new InvalidArgumentException('Podaj poprawny numer telefonu.');
             }
-            if (in_array($key, ['home_email','email'], true) && $value !== '' && !filter_var($value, FILTER_VALIDATE_EMAIL)) {
+            if ($key === 'email' && $value !== '' && !filter_var($value, FILTER_VALIDATE_EMAIL)) {
                 throw new InvalidArgumentException('Podaj poprawny adres e-mail.');
             }
             $this->setting($key, $value);

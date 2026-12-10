@@ -37,22 +37,52 @@ final class KubusHome
     public static function menuData(array $settings): array
     {
         $data = json_decode($settings['weekly_menu'] ?? '', true);
-        return is_array($data) ? $data : [];
+        $data = is_array($data) ? $data : [];
+        $week = self::menuDate($data['week'] ?? '');
+        return [
+            'mode' => ($data['mode'] ?? '') === 'image' ? 'image' : 'table',
+            'date_from' => $data['date_from'] ?? ($week ? $week->format('Y-m-d') : ''),
+            'date_to' => $data['date_to'] ?? ($week ? $week->modify('+4 days')->format('Y-m-d') : ''),
+            'image' => $data['image'] ?? '',
+            'image_alt' => $data['image_alt'] ?? '',
+            'allergens' => $data['allergens'] ?? '',
+            'meals' => is_array($data['meals'] ?? null) ? $data['meals'] : [],
+        ];
     }
 
-    public static function validateMenu(array $input): array
+    private static function menuDate($value): ?DateTimeImmutable
     {
-        $result = ['week' => '', 'meals' => []];
-        $week = $input['week'] ?? '';
-        if (!is_string($week)) {
-            throw new InvalidArgumentException('Podaj datę poniedziałku.');
+        if (!is_string($value) || !preg_match('/^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}$/D', $value)) {
+            return null;
         }
-        if ($week !== '') {
-            $date = DateTimeImmutable::createFromFormat('!Y-m-d', $week);
-            if (!$date || $date->format('Y-m-d') !== $week || $date->format('N') !== '1') {
-                throw new InvalidArgumentException('Wybierz poniedziałek rozpoczynający tydzień.');
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+        return $date && $date->format('Y-m-d') === $value ? $date : null;
+    }
+
+    public static function validateMenu(array $input, array $current): array
+    {
+        $mode = $input['mode'] ?? '';
+        if (!in_array($mode, ['table', 'image'], true)) {
+            throw new InvalidArgumentException('Wybierz format jadłospisu.');
+        }
+
+        $from = $input['date_from'] ?? '';
+        $to = $input['date_to'] ?? '';
+        if ($from !== '' || $to !== '') {
+            $start = self::menuDate($from);
+            $end = self::menuDate($to);
+            if (!$start || !$end || $end < $start) {
+                throw new InvalidArgumentException('Wpisz poprawny zakres dat. Data końcowa musi być taka sama lub późniejsza niż początkowa.');
             }
-            $result['week'] = $week;
+        }
+
+        $result = array_replace($current, ['mode' => $mode, 'date_from' => $from, 'date_to' => $to]);
+        if ($mode === 'image') {
+            return $result;
+        }
+        $result['allergens'] = self::menuText($input['allergens'] ?? '', 2000, 'Informacja o alergenach');
+        if (!is_array($input['meals'] ?? [])) {
+            throw new InvalidArgumentException('Nieprawidłowe dane posiłków.');
         }
 
         foreach (self::MEALS as $key => $label) {
@@ -64,13 +94,12 @@ final class KubusHome
             if (!is_string($time) || ($time !== '' && !preg_match('/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/D', $time))) {
                 throw new InvalidArgumentException('Podaj poprawną godzinę dla posiłku „' . $label . '”.');
             }
+            if (!is_array($meal['days'] ?? [])) {
+                throw new InvalidArgumentException('Nieprawidłowe opisy posiłków.');
+            }
             $days = [];
             foreach (self::DAYS as $day => $name) {
-                $value = $meal['days'][$day] ?? '';
-                if (!is_string($value) || !mb_check_encoding($value, 'UTF-8') || mb_strlen($value) > 1600) {
-                    throw new InvalidArgumentException('Opis posiłku może mieć maksymalnie 1600 znaków.');
-                }
-                $days[$day] = trim($value);
+                $days[$day] = self::menuText($meal['days'][$day] ?? '', 1600, 'Opis posiłku');
             }
             $result['meals'][$key] = [
                 'enabled' => ($meal['enabled'] ?? '') === '1',
@@ -80,5 +109,13 @@ final class KubusHome
             ];
         }
         return $result;
+    }
+
+    private static function menuText($value, int $maxLength, string $label): string
+    {
+        if (!is_string($value) || !mb_check_encoding($value, 'UTF-8') || mb_strlen($value) > $maxLength) {
+            throw new InvalidArgumentException($label . ': wpisz maksymalnie ' . $maxLength . ' znaków.');
+        }
+        return trim($value);
     }
 }

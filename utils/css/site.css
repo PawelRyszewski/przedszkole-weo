@@ -7,7 +7,7 @@
 .main-grid:has(> :only-child), .information-grid:has(> :only-child) { grid-template-columns:minmax(0,1fr); }
 .main-grid > .meal-card:only-child { max-width:32rem; }
 .meal-summary { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s2); margin:0; padding:var(--s3) 0; border-bottom:1px solid var(--line); }
-.meal-summary time, .week-day time { color:var(--muted); font-weight:500; white-space:nowrap; }
+.meal-summary time, .week-table time { color:var(--muted); font-weight:500; white-space:nowrap; }
 .notice-copy > * + * { margin-top:.75em; }
 .notice-copy .activity-list { list-style:none; padding-left:0; }
 .pcard--photo { grid-column:span 2; background:#fff3cb; }
@@ -38,19 +38,15 @@
 .page-copy.album { max-width:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:var(--s4); align-items:start; }
 .page-copy.album > * { margin:0; }
 .page-copy.album img { width:100%; aspect-ratio:4/3; object-fit:cover; }
-.page-cards, .week-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:var(--s4); list-style:none; padding:0; }
+.page-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:var(--s4); list-style:none; padding:0; }
 .page-copy + .page-cards { margin-top:var(--s8); }
-.page-card, .week-day { display:block; height:100%; border:1px solid var(--line); border-radius:var(--r-md); background:#fff; overflow:hidden; }
+.page-card { display:block; height:100%; border:1px solid var(--line); border-radius:var(--r-md); background:#fff; overflow:hidden; }
 .page-card img { width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; }
 .page-card:hover, .page-card:focus-visible { background:#fff6d8; }
 .page-card-copy { display:grid; gap:.4rem; padding:var(--s4); overflow-wrap:anywhere; }
 .page-card-copy time, .page-card-copy > span, .week-range { color:var(--muted); }
 .pagination { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s5); padding-top:var(--s6); }
 .week-range { margin-bottom:var(--s4); }
-.week-day { padding:var(--s5); }
-.week-day h2 { font-size:1.3rem; }
-.week-day dt { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.4rem; font-weight:750; }
-.week-day dd { margin:0 0 .75rem; overflow-wrap:anywhere; }
 .not-found { display:grid; justify-items:start; gap:var(--s4); }
 @media (min-width:48rem) {
   .page-banner-with-image { grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr); align-items:center; }
@@ -61,3 +57,26 @@
 
 .meal-summary time { margin-left:auto; }
 .meal-summary .icon { color:var(--green); }
+
+.meal-dialog { width:min(52rem,calc(100% - 1.5rem)); }
+.meal-dialog[open] { display:flex; flex-direction:column; overflow:hidden; }
+.meal-dialog .dialog-header { margin-bottom:var(--s4); flex:none; }
+.meal-dialog .dialog-body { overflow:auto; min-height:0; overscroll-behavior:contain; }
+.meal-dialog .dialog-body:focus-visible { outline-offset:-3px; }
+.meal-dialog h2 { margin-bottom:0; }
+.meal-dialog .week-range, .page-banner .week-range { margin-top:var(--s2); margin-bottom:0; }
+.page-banner .week-range time { display:inline; margin:0; }
+.meal-dialog .dialog-header > div { min-width:0; }
+.meal-dialog .dialog-header form { flex:none; }
+.meal-dialog .dialog-close:hover { background:#ffdf73; }
+.week-image { margin:0; max-width:52rem; }
+.week-image img { display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:var(--r-sm); }
+.week-image figcaption { margin-top:var(--s2); }
+.week-table { width:100%; max-width:52rem; border-collapse:collapse; table-layout:fixed; }
+.week-table :is(th,td) { text-align:left; vertical-align:top; border:1px solid var(--line); padding:var(--s2) clamp(.5rem,2vw,1rem); overflow-wrap:anywhere; }
+.week-table thead th:first-child { width:clamp(8.15rem,30%,12rem); }
+.week-table thead th { background:var(--green); color:var(--white); }
+.week-table .week-table-day th { background:var(--green-soft); }
+.week-table time { display:block; font-size:var(--text-sm); }
+.week-allergens { max-width:52rem; margin-top:var(--s4); padding:var(--s3) var(--s4); border-radius:var(--r-sm); background:#fff4d1; overflow-wrap:anywhere; }
+.week-allergens strong { display:block; }

@@ -6,9 +6,20 @@ Wymagania obejmują PHP 8.1 lub nowszy z PDO MySQL, DOM, mbstring i GD z WebP, b
 2. Do katalogu domeny wgraj `.htaccess`, `index.php`, `bootstrap.php`, `robots.txt`, `CLASS/`, `admin/`, `phpmailer/`, `templates/`, `utils/` i `uploads/`. Dołącz ukryte pliki `.htaccess` z `admin/` i `uploads/`. Katalog `uploads/import/` ma około 394 MiB. Pomiń źródłowe `wzorzec/`, `szablon/`, `stopka/` oraz `database/`, `docs/`, `scripts/`, katalogi Git i pliki agenta. Zachowaj istniejące dyrektywy hostingu dotyczące wersji PHP i certyfikatów.
 3. Na podstawie `env.example.php` utwórz prywatny `env.php` z danymi nowej bazy i adresem HTTPS witryny. Użytkownik PHP musi mieć prawo do zapisu w `admin/templates_c/`, `admin/cache/` oraz `uploads/` i podkatalogach zapisu zdjęć. W razie potrzeby utwórz dwa katalogi cache.
 4. Utwórz konto administratora poleceniem `php scripts/create-admin.php adres@example.org` na maszynie z dostępem do bazy. Polecenie czyta pierwszą linię ze standardowego wejścia. Przy samym FTP wygeneruj lokalnie hash metodą PHP `password_hash($password, PASSWORD_DEFAULT)`, a następnie w phpMyAdmin dodaj wiersz do `users` z adresem e-mail w polu `login` i hashem w polu `password`. W ustawieniach kont używaj adresów e-mail. Odzyskiwanie hasła przez e-mail wymaga konfiguracji `CMS_SMTP_HOST`, `CMS_SMTP_USERNAME`, `CMS_SMTP_PASSWORD`, `CMS_SMTP_FROM`, `CMS_RESET_BASE_URL` i opcjonalnie `CMS_SMTP_PORT`.
-5. Otwórz panel pod `/admin/` i sprawdź różnice w danych kontaktowych. Startowa stopka strony głównej ma dane z szablonu, a `/kontakt` i stopka podstron mają dane przeniesione z istniejącej witryny. Pola stopki są edytowalne w sekcji **Strona główna**. Na `/kontakt` dostępne są telefon i e-mail. Stary formularz kontaktowy nie jest częścią nowej instalacji.
+5. Otwórz panel pod `/admin/` i sprawdź stopkę oraz `/kontakt`. Stopka wszystkich stron korzysta z jednego zestawu danych z serwisu źródłowego. W panelu można go zmienić w sekcji **Strona główna**. Na `/kontakt` dostępne są dane kontaktowe i odnośniki. Formularz kontaktowy ze starego serwisu pozostaje poza pakietem.
 6. Sprawdź najważniejsze podstrony, archiwum, dokumenty, zdjęcia oraz 301 ze starych URL-i. Wgraj nową instalację w oddzielnym katalogu domeny lub wykonaj przełączenie po odbiorze. Jeśli przy wdrożeniu nadpisujesz dotychczasowy katalog, po potwierdzeniu nowego działania usuń konflikujące pliki `galeria.php`, `filmy.php`, `dokumenty.php`, `przedszkole.php` i `kontakt.php` oraz ewentualne stare katalogi, które przechwytują trasy. Indeksację włącz z ustawień strony głównej po potwierdzeniu danych.
 
 ## Lokalnie
 
 Po skonfigurowaniu bazy i zmiennych z `env.example.php` uruchom z katalogu repozytorium `php -S 127.0.0.1:3000 scripts/dev-router.php`. Apache używa dołączonych konfiguracji `.htaccess`.
+
+
+## Aktualizacja kontaktu i jadłospisu
+
+1. Wyeksportuj kopię istniejącej bazy. W phpMyAdmin wykonaj `database/aktualizacje/20261210-kontakt.sql`. Skrypt dodaje zweryfikowany numer komórkowy i wpis wersji w tabeli `settings`. Ponowny import zachowuje wartość już zapisaną w panelu. Dotychczasowy jadłospis z datą poniedziałku działa w trybie tabeli i pokazuje zakres od poniedziałku do piątku.
+2. Wgraj `utils/css/site.css`, `admin/utils/panel.css` i `admin/utils/panel.js`.
+3. Wgraj `CLASS/CmsAdmin.class.php`, `CLASS/KubusHome.class.php` oraz `admin/templates/panel/layout.php`, `meals.php`, `media-field.php`, `settings.php` z tego samego katalogu.
+4. Wgraj `templates/kubus/footer.php`, `layout.php`, `meal-card.php`, `meal-range.php`, `page.php` i `weekly-menu.php` z tego samego katalogu. Zmiana korzysta z istniejącej konfiguracji.
+5. Sprawdź kontakt w stopce, obie opcje jadłospisu, zakres dat pod tytułem i link do pełnej grafiki. W razie cofnięcia przywróć poprzednią wersję plików oraz poprzednią kopię bazy do osobnej bazy i przełącz konfigurację.
+
+Pliki `database/instalacja.sql` i `database/instalacja.sql.gz` są pełnymi pakietami dla nowych instalacji. Zawierają 1176 stron publicznych, 4901 obrazów w bibliotece i pustą tabelę kont.

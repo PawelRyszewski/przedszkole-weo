@@ -2,6 +2,9 @@
 
 ## 2026-12-10
 
+- Ujednolicono kontakt w stopce według opublikowanych danych przedszkola. Dodano numer komórkowy i wspólne pola kontaktowe w panelu.
+- Jadłospis otwiera się w oknie na stronie głównej. W panelu można wybrać grafikę lub tabelę z informacją o alergenach oraz podać zakres dat obowiązywania.
+
 - Zintegrowano wygląd i treść strony głównej z szablonu z panelem PHP i MariaDB.
 - Do nowej bazy zaimportowano 1175 podstron, archiwa i albumy. Zaktualizowano odnośniki i dodano przekierowania dla starych adresów.
 - Dodano edycję i przełączniki ważnych informacji, bloków strony głównej, posiłków i godzin.

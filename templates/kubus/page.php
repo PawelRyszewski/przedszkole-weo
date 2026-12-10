@@ -8,6 +8,7 @@ $decoration = $hero === '' && ($mealPage || $childCount > 0) ? CmsContent::image
         <div>
             <nav class="crumbs" aria-label="Ścieżka nawigacji"><a href="/">Strona główna</a><span aria-hidden="true">/</span><span aria-current="page"><?= e($heading) ?></span></nav>
             <h1><?= e($heading) ?></h1>
+            <?php if ($mealPage) require __DIR__ . '/meal-range.php'; ?>
             <?php if (!empty($page['event_date'])): ?><time datetime="<?= e($page['event_date']) ?>"><?= e($page['event_date']) ?></time><?php endif ?>
         </div>
         <?php if ($hero || $decoration): ?>
