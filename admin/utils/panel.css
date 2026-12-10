@@ -2897,3 +2897,12 @@ button.pt-eye:disabled {
   background: #862328;
   border-color: #862328;
 }
+
+.pt-page-group-new summary {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+.pt-page-group-new[open] summary {
+  margin-bottom: .5rem;
+}

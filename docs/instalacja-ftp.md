@@ -74,3 +74,7 @@ Wgraj `admin/templates/panel/meal-templates.php`, `admin/templates/panel/meals.p
 1. Po zapisaniu kopii bazy zaimportuj `database/aktualizacje/20261210-wazne-informacje.sql`.
 2. Wgraj `utils/vendor/lucide/` i `utils/css/site.css`, następnie `CLASS/CmsAdmin.class.php`, `CLASS/KubusHome.class.php`, `admin/utils/panel.css`, `admin/utils/panel.js`, `admin/templates/panel/layout.php`, `admin/templates/panel/home-notices.php`, `admin/templates/panel/notice-fields.php`, `templates/kubus/layout.php` i `templates/kubus/notices.php`.
 3. Otwórz Stronę główną w panelu. Edytor uruchamia się po otwarciu formularza karty. Ustawienie domyślne zachowuje wygląd istniejących kart.
+
+## Grupy podstron
+
+Po zapisaniu kopii bazy zaimportuj `database/aktualizacje/20261210-grupy-podstron.sql`. Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/pages.php`, `admin/templates/panel/page-editor.php` i `admin/utils/panel.css`. Grupy można ustawić przy dodawaniu lub edycji podstrony, a następnie wybrać na liście podstron.

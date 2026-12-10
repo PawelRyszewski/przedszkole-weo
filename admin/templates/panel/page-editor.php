@@ -31,6 +31,21 @@ $checked = fn($name, $value) => $this->error ? isset($_POST[$name]) : !empty($va
                     <?php endforeach ?>
                 </select>
             </div>
+            <div>
+                <label for="page-group-id">Grupa w panelu</label>
+                <select id="page-group-id" name="page_group_id">
+                    <option value="0">Bez grupy</option>
+                    <?php foreach ($this->pageGroups as $groupId => $groupName): ?>
+                    <option value="<?= (int) $groupId ?>"<?= (int) ($this->record['page_group_id'] ?? 0) === (int) $groupId ? ' selected' : '' ?>><?= $this->e($groupName) ?></option>
+                    <?php endforeach ?>
+                </select>
+                <details class="pt-page-group-new"<?= $this->field('page_group_new') !== '' ? ' open' : '' ?>>
+                    <summary>Utwórz grupę</summary>
+                    <label class="pt-sr" for="page-group-new">Nazwa nowej grupy</label>
+                    <input id="page-group-new" name="page_group_new" maxlength="100" placeholder="Nazwa nowej grupy" value="<?= $this->field('page_group_new') ?>">
+                    <p class="pt-help">Zapisanie strony przypisze ją do wpisanej grupy.</p>
+                </details>
+            </div>
         </div>
         <label for="content-short">Krótki opis na liście</label>
         <textarea id="content-short" name="content_short" rows="2" maxlength="400"><?= $this->field('content_short') ?></textarea>

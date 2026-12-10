@@ -16,7 +16,7 @@ class CmsAdmin
     ];
     // Human names for fields in validation messages.
     private const FIELD_LABELS = [
-        'category_name' => 'Nazwa kategorii', 'notice_title' => 'Tytuł karty', 'notice_content' => 'Treść karty',
+        'category_name' => 'Nazwa kategorii', 'page_group_new' => 'Nazwa grupy', 'notice_title' => 'Tytuł karty', 'notice_content' => 'Treść karty',
         'title' => 'Nazwa', 'slug' => 'Adres strony', 'starts_at' => 'Data i godzina', 'lineup' => 'Lineup',
         'description_pl' => 'Opis po polsku', 'description_en' => 'Opis po angielsku', 'ticket_url' => 'Link do biletów', 'poster' => 'Plakat',
         'question_pl' => 'Pytanie po polsku', 'answer_pl' => 'Odpowiedź po polsku', 'question_en' => 'Pytanie po angielsku', 'answer_en' => 'Odpowiedź po angielsku',
@@ -30,7 +30,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261210-edytor-kart';
+    public const VERSION = '20261210-grupy';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
     public $section;
@@ -45,6 +45,7 @@ class CmsAdmin
     public $records = [];
     // The list of own subpages: one page of rows, the chosen group, search and counts.
     public $pageList = [];
+    public array $pageGroups = [];
     private const PAGES_PER_PAGE = 40;
     public const PAGE_GROUPS = ['all' => 'Wszystkie', 'offer' => 'Oferta edukacyjna', 'articles' => 'Aktualności i kronika', 'albums' => 'Albumy galerii', 'other' => 'Pozostałe'];
     // The media library view: files on this page, filter, search and counts.
@@ -153,7 +154,8 @@ class CmsAdmin
             $this->stats['pages'] = $this->countRows("SELECT COUNT(*) FROM pages WHERE type='subpage' AND is_published=1");
             $this->stats['photos'] = $this->countRows('SELECT COUNT(*) FROM images');
         } elseif ($this->section === 'pages') {
-            $this->records = CmsContent::query("SELECT * FROM pages WHERE type='subpage' ORDER BY category,id");
+            $this->pageGroups = $this->execute('SELECT id,name FROM page_groups ORDER BY name')->fetchAll(PDO::FETCH_KEY_PAIR);
+            $this->records = CmsContent::query("SELECT p.*,a.group_id AS page_group_id FROM pages p LEFT JOIN page_group_assignments a ON a.page_id=p.id WHERE p.type='subpage' ORDER BY p.category,p.id");
             $this->record = $id ? ($this->pageById($id) ?? []) : [];
             if (!$this->editing) { $this->pageList = $this->loadPageList(); }
             if ($this->record && $this->isHiddenPage($this->record)) { $hiddenRoute = $this->record['route'] ?? 'retired'; $this->record = []; }
@@ -227,10 +229,13 @@ class CmsAdmin
             };
         };
         $group = is_string($_GET['group'] ?? null) && isset(self::PAGE_GROUPS[$_GET['group']]) ? $_GET['group'] : 'all';
+        $customGroup = filter_var($_GET['page_group'] ?? null, FILTER_VALIDATE_INT);
+        $customGroup = isset($this->pageGroups[$customGroup]) ? $customGroup : 0;
         $search = is_string($_GET['q'] ?? null) ? trim(mb_substr($_GET['q'], 0, 100)) : '';
         $counts = array_fill_keys(array_keys(self::PAGE_GROUPS), 0);
         $found = [];
         foreach ($rows as $row) {
+            if ($customGroup && (int) $row['page_group_id'] !== $customGroup) { continue; }
             if ($search !== '' && mb_stripos($row['title'] . ' ' . $row['url'] . ' ' . ($row['public_path'] ?? ''), $search) === false) { continue; }
             $key = $groupOf($row);
             $counts['all']++; $counts[$key]++;
@@ -238,13 +243,13 @@ class CmsAdmin
         }
         $pages = max(1, (int) ceil(count($found) / self::PAGES_PER_PAGE));
         $page = min($pages, filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1);
-        return ['rows' => array_slice($found, ($page - 1) * self::PAGES_PER_PAGE, self::PAGES_PER_PAGE), 'group' => $group, 'q' => $search, 'counts' => $counts, 'found' => count($found), 'total' => count($rows), 'page' => $page, 'pages' => $pages];
+        return ['rows' => array_slice($found, ($page - 1) * self::PAGES_PER_PAGE, self::PAGES_PER_PAGE), 'group' => $group, 'page_group' => $customGroup, 'q' => $search, 'counts' => $counts, 'found' => count($found), 'total' => count($rows), 'page' => $page, 'pages' => $pages];
     }
     // Address of the subpage list with the current group, search and page, changed as given.
     public function pageListQuery(array $change = [])
     {
         $list = $this->pageList;
-        $query = array_filter(['section' => 'pages', 'group' => $list['group'] ?? 'all', 'q' => $list['q'] ?? '', 'page' => $list['page'] ?? 1], fn($value, $key) => !($key === 'group' && $value === 'all') && $value !== '' && !($key === 'page' && (int) $value === 1), ARRAY_FILTER_USE_BOTH);
+        $query = array_filter(['section' => 'pages', 'group' => $list['group'] ?? 'all', 'page_group' => ($list['page_group'] ?? 0) ?: '', 'q' => $list['q'] ?? '', 'page' => $list['page'] ?? 1], fn($value, $key) => !($key === 'group' && $value === 'all') && $value !== '' && !($key === 'page' && (int) $value === 1), ARRAY_FILTER_USE_BOTH);
         $query = array_filter(array_replace($query, $change), fn($value) => $value !== null && $value !== '');
         return '/admin/cms?' . http_build_query($query);
     }
@@ -687,6 +692,7 @@ class CmsAdmin
             if ($id) { $values[] = $id; $this->execute("UPDATE pages SET title=?,title_seo=?,content=?,url=?,description=?,keywords=?,is_published=?,category=? WHERE id=? AND type='subpage'", $values); }
             else { $this->execute("INSERT INTO pages (title,title_seo,content,url,description,keywords,is_published,category,show_in_menu,who_fill,type) VALUES (?,?,?,?,?,?,?,?,0,1,'subpage')", $values); }
             $pageId = $id ?: (int) $this->pdo->lastInsertId();
+            $this->savePageGroup($pageId);
             if ($existing && !$existing['public_path'] && $existing['url'] !== $url) {
                 $this->execute('INSERT INTO url_aliases (source_path,target_page_id,fragment) VALUES (?,?,?)',
                     ['/' . $existing['url'], $pageId, '']);
@@ -843,6 +849,25 @@ class CmsAdmin
             $this->redirect = $this->mediaQuery();
         } else {
             throw new InvalidArgumentException('Nieznana operacja.');
+        }
+    }
+
+    private function savePageGroup(int $pageId): void
+    {
+        if (!isset($_POST['page_group_id'])) { return; }
+        $group = $this->id($_POST['page_group_id']);
+        $newGroup = $this->text('page_group_new', 100);
+        if ($newGroup !== '') {
+            $this->execute('INSERT INTO page_groups (name) VALUES (?) ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)', [$newGroup]);
+            $group = (int) $this->pdo->lastInsertId();
+        } elseif ($group) {
+            $this->existing('page_groups', $group);
+        }
+
+        if ($group) {
+            $this->execute('INSERT INTO page_group_assignments (page_id,group_id) VALUES (?,?) ON DUPLICATE KEY UPDATE group_id=?', [$pageId, $group, $group]);
+        } else {
+            $this->execute('DELETE FROM page_group_assignments WHERE page_id=?', [$pageId]);
         }
     }
 

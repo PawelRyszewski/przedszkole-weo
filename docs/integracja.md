@@ -55,3 +55,5 @@ Biblioteka mediów grupuje zdjęcia i pliki dźwiękowe bez zmiany ich adresów.
 Trzy szablony tabeli odtwarzają tygodnie 12-16, 19-23 i 26-30 października 2026 z publicznych grafik. Wczytanie szablonu uzupełnia formularz, a publikacja następuje przy zwykłym zapisie.
 
 Edycja kart na stronie głównej korzysta z istniejącego TinyMCE z uproszczonym paskiem. Dodatkowe ikony dostarcza Lucide 0.468.0 (licencja w `utils/vendor/lucide/`). Treść nieedytowanej karty zachowuje oryginalny HTML, również przy zmianie samego układu lub ikony.
+
+Grupa podstrony jest filtrem organizacyjnym panelu. Strona nadrzędna oraz publiczny adres pozostają niezależnymi ustawieniami.

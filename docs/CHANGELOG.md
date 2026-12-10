@@ -39,3 +39,7 @@
 ### Edycja kart „Ważne informacje”
 
 - Dodano prosty edytor formatowania, podgląd ikon Lucide i cztery szablony wyglądu. Akcje edytowania, ukrywania i usuwania mają odrębne kolory. Strona główna dopasowuje układ do widocznych kart i wybranego szablonu.
+
+### Grupy podstron
+
+- Edytor podstron pozwala przypisać istniejącą grupę, utworzyć nową albo usunąć przypisanie. Lista podstron pokazuje grupy i pozwala użyć ich jako filtra.
