@@ -1025,3 +1025,30 @@ if (mediaBulk) {
   boxes.forEach((box) => box.addEventListener("change", refreshSelection));
   refreshSelection();
 }
+
+if (mealEditor) {
+  const template = mealEditor.querySelector("[data-meal-template]");
+  const loadTemplate = mealEditor.querySelector("[data-load-meal-template]");
+  const templates = JSON.parse(mealEditor.querySelector("[data-meal-templates]").textContent);
+  const elements = mealEditor.elements;
+  const types = ["breakfast", "lunch", "snack", "dinner"];
+  const allergenLegend = "Alergeny i ich oznaczenie numeryczne: 1. Zboża zawierające gluten. 2. Skorupiaki i produkty pochodne. 3. Jaja i produkty pochodne. 4. Ryby i produkty pochodne. 5. Orzeszki ziemne (arachidowe). 6. Soja i produkty pochodne. 7. Mleko i produkty pochodne. 8. Orzechy. 9. Seler i produkty pochodne. 10. Gorczyca i produkty pochodne. 11. Nasiona sezamu i produkty pochodne. 12. Dwutlenek siarki. 13. Łubin. 14. Mięczaki. Zgodnie z informacjami od producentów użyte produkty gotowe (np. kakao, herbata, dżem, keczup, koncentrat pomidorowy, produkty z mięsa, pieczywo wieloziarniste, płatki kukurydziane, wafle ryżowe) mogą zawierać śladowe ilości alergenów: glutenu, mleka łącznie z laktozą, jaj, soi, orzechów, selera i gorczycy, sezamu, orzechów ziemnych.";
+  template.addEventListener("change", () => { loadTemplate.disabled = template.value === ""; });
+  loadTemplate.addEventListener("click", () => {
+    const days = templates[template.value];
+    if (!days) return;
+    const dayFields = mealEditor.querySelectorAll('textarea[name^="meals["]');
+    if ((elements.allergens.value || Array.from(dayFields).some((field) => field.value)) &&
+        !window.confirm("Zastąpić treść posiłków i informację o alergenach w formularzu?")) return;
+    types.forEach((type, column) => {
+      elements[`meals[${type}][enabled]`].checked = type !== "dinner";
+      days.forEach((row, day) => {
+        const text = column === 0 ? `${row[column]}\nOwoce.` : row[column] || "";
+        elements[`meals[${type}][days][${day + 1}]`].value = text;
+      });
+    });
+    elements.allergens.value = allergenLegend;
+    mealEditor.querySelector("[data-meal-template-status]").textContent =
+      "Szablon wczytany. Sprawdź posiłki i alergeny przed zapisaniem.";
+  });
+}

@@ -1,0 +1,27 @@
+<?php
+
+// Menus transcribed from the published October 2026 graphics in the news archive.
+// Each row holds breakfast, lunch and afternoon snack in that order.
+return [
+    'Tydzień z naleśnikami (26-30.10.2026)' => [
+        ['Pieczywo pszenne z masłem, serem Gouda i pomidorem. Herbata owocowa. (1, 3, 7)', 'Barszcz biały z ziemniakami. Naleśniki z twarożkiem i dżemem. Kompot. (1, 3, 7, 9)', 'Bułeczka maślana z kruszonką. Woda z cytryną. (1, 3, 7)'],
+        ['Pieczywo mieszane z masłem, szynką i papryką. Herbata owocowa. (1, 3, 7)', 'Zupa krem z dyni z grzankami. Sznycel drobiowy z ziemniakami i surówką z kapusty pekińskiej. Kompot. (1, 3, 7, 9)', 'Kisiel truskawkowy. Biszkopty. (1, 3, 7)'],
+        ['Płatki czekoladowe na mleku. Tosty w jajku z keczupem. Herbata owocowa. (1, 3, 7)', 'Barszcz czerwony z ziemniakami. Gulasz z kaszą jęczmienną i ogórkiem kiszonym. Kompot. (1, 3, 7, 9)', 'Galaretka agrestowa. Paluszki kukurydziane. (1, 3, 7)'],
+        ['Pieczywo pszenne z masłem, serem białym i miodem. Herbata owocowa. (1, 3, 7)', 'Krupnik. Makaron z sosem pomidorowym i soczewicą. Kompot. (1, 3, 7, 9)', 'Sok marchewkowo-pomarańczowy. Wafle ryżowe. (1, 3, 7)'],
+        ['Pieczywo pszenne z masłem, jajkiem na twardo i szczypiorkiem. Herbata owocowa. (1, 3, 7, 9)', 'Zupa fasolowa. Kotlet rybny z ziemniakami i surówką z kapusty kiszonej. Kompot. (1, 3, 4, 7, 9, 14)', 'Deser waniliowo-czekoladowy. Herbatniki petitki. (1, 3, 7)'],
+    ],
+    'Tydzień z kluseczkami z dyni (19-23.10.2026)' => [
+        ['Pieczywo pszenne z masłem, kiełbasą krakowską i ogórkiem. Herbata owocowa. (1, 3, 7)', 'Kapuśniak. Makaron z serem i jogurtem. Kompot. (1, 3, 7, 9)', 'Chatka z masłem. Woda z cytryną. (1, 3, 7)'],
+        ['Pieczywo mieszane z masłem, pasztetem i pomidorem. Herbata owocowa. (1, 3, 7)', 'Rosół z makaronem. Kotlet schabowy z ziemniakami i marchewką z groszkiem. Kompot. (1, 3, 7, 9)', 'Galaretka pomarańczowa. Wafle ryżowe. (1, 3, 7)'],
+        ['Kakao. Pieczywo mieszane z masłem, serem Gouda i rzodkiewką. Herbata owocowa. (1, 3, 7)', 'Zupa pomidorowa z ryżem. Karkówka pieczona z ziemniakami i surówką z białej kapusty. Kompot. (1, 3, 7, 9)', 'Ciasto piaskowe. Woda z miętą. (1, 3, 7)'],
+        ['Pieczywo mieszane z masłem, szynką i papryką. Herbata owocowa. (1, 3, 7)', 'Zupa zacierkowa. Kluseczki z dyni, surówka z marchewki. Kompot. (1, 3, 7, 9)', 'Sok marchewkowo-truskawkowy. Woda z cytryną. (1, 3, 7)'],
+        ['Pieczywo pszenne z masłem, pastą rybną i szczypiorkiem. Herbata owocowa. (1, 3, 4, 7, 9, 14)', 'Zupa grochowa. Ryż z truskawkami i jogurtem. Kompot. (1, 3, 7, 9)', 'Deser orzechowo-czekoladowy. Paluszki kukurydziane. (1, 3, 7)'],
+    ],
+    'Tydzień z plackami z jabłkami (12-16.10.2026)' => [
+        ['Pieczywo pszenne z masłem, jajecznica ze szczypiorkiem. Herbata owocowa. (1, 3, 7)', 'Zupa krem z dyni z grzankami. Ryż z jabłkami prażonymi i jogurtem. Kompot. (1, 3, 7, 9)', 'Bułeczka maślana. Woda z cytryną. (1, 3, 7)'],
+        ['Pieczywo mieszane z masłem, szynką drobiową i pomidorem. Herbata owocowa. (1, 3, 7)', 'Zupa koperkowa z kaszą manną. Pieczone udko z kurczaka z ziemniakami i buraczkami. Kompot. (1, 3, 7, 9)', 'Sok marchewkowo-pomarańczowy. Herbatniki petitki. (1, 3, 7)'],
+        ['Płatki owsiane na mleku. Tosty z serem i keczupem. Herbata owocowa. (1, 3, 7)', 'Zupa pomidorowa z makaronem. Bitki w sosie własnym z kaszą jęczmienną i pieczonymi warzywami. Kompot. (1, 3, 7, 9)', 'Deser waniliowy. Biszkopty. (1, 3, 7)'],
+        ['Pieczywo mieszane z masłem, serem białym i miodem. Herbata owocowa. (1, 3, 7)', 'Zupa kalafiorowa z ziemniakami. Placki z jabłkami. Kompot. (1, 3, 7, 9)', 'Ciasto czekoladowe. Woda z cytryną. (1, 3, 7)'],
+        ['Pieczywo pszenne z masłem, jajkiem na twardo i szczypiorkiem. Herbata owocowa. (1, 3, 7, 9)', 'Zupa z soczewicą. Paluszki rybne z ziemniakami i surówką z kapusty kiszonej. Kompot. (1, 3, 4, 7, 9, 14)', 'Galaretka pomarańczowa. Wafle ryżowe. (1, 3, 7)'],
+    ],
+];

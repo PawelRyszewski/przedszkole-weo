@@ -38,6 +38,25 @@ $imagePost = $post && $mode === 'image';
     </fieldset>
     <fieldset class="kubus-editor kubus-meal-fields" data-meal-mode="table">
         <legend class="pt-sr">Tabela posiłków</legend>
+        <?php $templates = array_slice(require __DIR__ . '/meal-templates.php', 0, 10, true); ?>
+        <section class="pt-panel" aria-labelledby="meal-templates-heading">
+            <h2 id="meal-templates-heading">Szablony jadłospisu</h2>
+            <div class="pt-category-row">
+                <div>
+                    <label for="meal-template">Wybierz szablon</label>
+                    <select id="meal-template" data-meal-template>
+                        <option value="">Wybierz z listy</option>
+                        <?php foreach (array_keys($templates) as $index => $label): ?>
+                        <option value="<?= $index ?>"><?= $this->e($label) ?></option>
+                        <?php endforeach ?>
+                    </select>
+                </div>
+                <button class="pt-button" type="button" data-load-meal-template disabled>Wczytaj szablon</button>
+            </div>
+            <p class="pt-help">Szablon uzupełni posiłki i informację o alergenach. Sprawdź je przed zapisaniem i ustaw daty obowiązywania.</p>
+            <p role="status" data-meal-template-status></p>
+            <script type="application/json" data-meal-templates><?= json_encode(array_values($templates), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) ?></script>
+        </section>
         <?php foreach (KubusHome::MEALS as $key => $label): ?>
             <?php $meal = $tablePost ? ($post['meals'][$key] ?? []) : ($menu['meals'][$key] ?? []); ?>
             <fieldset class="pt-panel kubus-fieldset">

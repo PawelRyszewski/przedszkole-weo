@@ -64,3 +64,7 @@ Pełny pakiet zawiera gotowy stan po audycie jako zwykłe instrukcje INSERT. Do 
 1. Po zapisaniu kopii bazy zaimportuj `database/aktualizacje/20261210-kategorie-mediow.sql`. Przy nowej instalacji wystarczy pełny pakiet.
 2. Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/media.php`, `media-field.php`, `media-picker.php`, `meals.php` i `page-editor.php` z tego samego katalogu oraz `admin/utils/panel.css` i `admin/utils/panel.js`.
 3. Otwórz Media i sprawdź oba widoki oraz filtr. W edytorze treści wybierz wstawianie łącza, a następnie przycisk obok pola URL. Grafiki powiązane z historycznymi wpisami są w kategorii „Archiwalne jadłospisy”, a najnowsza grafika z importu jest w kategorii „Jadłospisy”.
+
+## Szablony i daty jadłospisu
+
+Wgraj `admin/templates/panel/meal-templates.php`, `admin/templates/panel/meals.php`, `admin/utils/panel.js`, `CLASS/CmsAdmin.class.php` oraz `templates/kubus/meal-range.php`. W panelu Jadłospis wybierz Tabelę posiłków, wczytaj jeden z szablonów i sprawdź pola. Zmiana nie wymaga osobnego importu SQL.

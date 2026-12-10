@@ -51,3 +51,5 @@ Lokalny Apache zwrócił 200 dla wszystkich 1177 stron i 9613 różnych adresów
 Pełny import po audycie sprawdzono na MariaDB 10.3.39 i MySQL 8.0.46. Porównanie z aktualizacją ukończonego etapu podstawowego potwierdziło 1177 podstron, 4955 obrazów i 9845 przekierowań plików.
 
 Biblioteka mediów grupuje zdjęcia i pliki dźwiękowe bez zmiany ich adresów. Wydzielono 100 grafik jadłospisów z importu. Najnowsza trafiła do kategorii wybieranej przez panel przy dodaniu jadłospisu, a 99 historycznych do odrębnej kategorii. Publiczne wpisy i przekierowania zachowały odwołania do tych plików.
+
+Trzy szablony tabeli odtwarzają tygodnie 12-16, 19-23 i 26-30 października 2026 z publicznych grafik. Wczytanie szablonu uzupełnia formularz, a publikacja następuje przy zwykłym zapisie.

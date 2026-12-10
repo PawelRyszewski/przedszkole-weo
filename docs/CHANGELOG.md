@@ -30,3 +30,8 @@
 
 - Panel pozwala dodawać i zmieniać kategorie, filtrować pliki, przełączać siatkę i listę oraz przenosić grupę zaznaczonych plików. Ustawienie kategorii działa też przy wgrywaniu mediów z edytora i przy wyborze grafiki jadłospisu.
 - Biblioteka jadłospisu domyślnie pokazuje kategorię „Jadłospisy”. Najnowsza grafika z importu jest w tej kategorii, 99 starszych jest w archiwum. Edytor podstron pozwala wstawić link do obrazu z biblioteki.
+
+### Szablony tabeli jadłospisu
+
+- Panel wczytuje trzy szablony przepisane z październikowych grafik, wraz z oznaczeniami alergenów. Daty ustawia się dla aktualnej publikacji.
+- Zakres pod nagłówkiem jadłospisu jest pogrubiony i zaczyna się od „od”, a daty oddziela łącznik.
