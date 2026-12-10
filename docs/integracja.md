@@ -59,3 +59,5 @@ Edycja kart na stronie głównej korzysta z istniejącego TinyMCE z uproszczonym
 Grupa podstrony jest filtrem organizacyjnym panelu. Strona nadrzędna oraz publiczny adres pozostają niezależnymi ustawieniami.
 
 Statystyki zapisują wyłącznie dzienne sumy odsłon stron CMS, w strefie Europe/Warsaw. Pierwsze otwarcia wliczają się po instalacji tabeli. Licznik nie korzysta z danych użytkownika, cookies ani zewnętrznych usług.
+
+Publiczne podstrony korzystają z pełnej szerokości głównego kontenera. Paginacja zachowuje adres listy i używa dotychczasowego parametru `strona`.

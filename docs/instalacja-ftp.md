@@ -82,3 +82,7 @@ Po zapisaniu kopii bazy zaimportuj `database/aktualizacje/20261210-grupy-podstro
 ## Statystyki na Pulpicie
 
 Po zapisaniu kopii bazy zaimportuj `database/aktualizacje/20261210-statystyki.sql`. Wgraj `CLASS/CmsPageStats.class.php`, następnie `bootstrap.php`, `index.php`, `CLASS/CmsAdmin.class.php`, `admin/templates/panel/dashboard.php` i `admin/utils/panel.css`. Odsłony naliczają się od momentu wdrożenia. Sprawdź Pulpit po otwarciu publicznej podstrony.
+
+## Wygląd podstron i paginacja
+
+Wgraj `utils/css/site.css`, następnie `templates/kubus/layout.php` i `templates/kubus/page.php`. Sprawdź podstronę z treścią i drugą stronę listy galerii. Zmiana nie wymaga SQL.

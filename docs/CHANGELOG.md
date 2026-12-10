@@ -47,3 +47,7 @@
 ### Statystyki na Pulpicie
 
 - Pulpit pokazuje liczbę opublikowanych i ukrytych podstron, plików i kategorii mediów oraz dzienne odsłony i ranking stron z ostatnich siedmiu dni.
+
+### Wygląd publicznych podstron
+
+- Treść podstron zajmuje szerokość głównego kontenera. Poprawiono typografię nagłówków, akapitów, linków, list i tabel. Paginacja pokazuje numery i oznacza bieżącą stronę.

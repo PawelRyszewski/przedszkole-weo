@@ -21,7 +21,12 @@ $decoration = $hero === '' && ($mealPage || $childCount > 0) ? CmsContent::image
         <?php require __DIR__ . '/weekly-menu.php' ?>
     <?php else: ?>
         <?php if ($page['content'] !== '' && $pageNumber === 1): ?>
-            <article class="page-copy<?= str_starts_with($canonicalPath, '/galeria/') ? ' album' : '' ?>"><?= $page['content'] ?></article>
+            <?php $copyStyle = match (true) {
+                str_starts_with($canonicalPath, '/galeria/') => ' album',
+                $canonicalPath === '/dokumenty' => ' page-copy--documents',
+                default => '',
+            }; ?>
+            <article class="page-copy<?= $copyStyle ?>"><?= $page['content'] ?></article>
         <?php endif ?>
         <?php if ($children): ?>
             <ul class="page-cards" role="list">
@@ -37,11 +42,26 @@ $decoration = $hero === '' && ($mealPage || $childCount > 0) ? CmsContent::image
                 <?php endforeach ?>
             </ul>
         <?php endif ?>
-        <?php if ($childCount > 25): $last = (int) ceil($childCount / 25); ?>
+        <?php if ($childCount > 25):
+            $last = (int) ceil($childCount / 25);
+            $pageHref = fn($number) => e($canonicalPath . ($number > 1 ? '?strona=' . $number : ''));
+            $visible = array_unique([1, ...range(max(1, $pageNumber - 1), min($last, $pageNumber + 1)), $last]);
+        ?>
             <nav class="pagination" aria-label="Strony listy">
-                <?php if ($pageNumber > 1): ?><a href="<?= e($canonicalPath . ($pageNumber > 2 ? '?strona=' . ($pageNumber - 1) : '')) ?>">Poprzednia</a><?php endif ?>
-                <span>Strona <?= $pageNumber ?> z <?= $last ?></span>
-                <?php if ($pageNumber < $last): ?><a href="<?= e($canonicalPath . '?strona=' . ($pageNumber + 1)) ?>">Następna</a><?php endif ?>
+                <?php if ($pageNumber > 1): ?><a class="pagination__direction" rel="prev" href="<?= $pageHref($pageNumber - 1) ?>"><span aria-hidden="true">←</span> Poprzednia</a><?php endif ?>
+                <ul class="pagination__pages">
+                    <?php $previous = 0; foreach ($visible as $number): ?>
+                        <?php if ($number > $previous + 1): ?><li class="pagination__gap" aria-hidden="true">…</li><?php endif ?>
+                        <li>
+                            <?php if ($number === $pageNumber): ?>
+                                <span aria-current="page" aria-label="Strona <?= $number ?>"><?= $number ?></span>
+                            <?php else: ?>
+                                <a href="<?= $pageHref($number) ?>" aria-label="Strona <?= $number ?>"><?= $number ?></a>
+                            <?php endif ?>
+                        </li>
+                    <?php $previous = $number; endforeach ?>
+                </ul>
+                <?php if ($pageNumber < $last): ?><a class="pagination__direction" rel="next" href="<?= $pageHref($pageNumber + 1) ?>">Następna <span aria-hidden="true">→</span></a><?php endif ?>
             </nav>
         <?php endif ?>
     <?php endif ?>
