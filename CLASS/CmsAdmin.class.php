@@ -16,7 +16,7 @@ class CmsAdmin
     ];
     // Human names for fields in validation messages.
     private const FIELD_LABELS = [
-        'category_name' => 'Nazwa kategorii', 'page_group_new' => 'Nazwa grupy', 'notice_title' => 'Tytuł karty', 'notice_content' => 'Treść karty',
+        'category_name' => 'Nazwa kategorii', 'page_group_new' => 'Nazwa kategorii', 'notice_title' => 'Tytuł karty', 'notice_content' => 'Treść karty',
         'title' => 'Nazwa', 'slug' => 'Adres strony', 'starts_at' => 'Data i godzina', 'lineup' => 'Lineup',
         'description_pl' => 'Opis po polsku', 'description_en' => 'Opis po angielsku', 'ticket_url' => 'Link do biletów', 'poster' => 'Plakat',
         'question_pl' => 'Pytanie po polsku', 'answer_pl' => 'Odpowiedź po polsku', 'question_en' => 'Pytanie po angielsku', 'answer_en' => 'Odpowiedź po angielsku',
@@ -214,6 +214,26 @@ class CmsAdmin
             . $this->icon('eye') . $this->icon('eye-off') . '<span class="pt-eye-text">' . $label . '</span></button></form>';
     }
 
+    public function pageCategoryKey(int $id): string
+    {
+        $name = $this->pageGroups[$id] ?? '';
+        if ($name === '') { return 'auto'; }
+        foreach (array_diff_key(self::PAGE_GROUPS, ['all' => true]) as $key => $label) {
+            if (mb_strtolower($name) === mb_strtolower($label)) { return $key; }
+        }
+        return 'custom-' . $id;
+    }
+
+    public function pageCategoryLabels(): array
+    {
+        $labels = self::PAGE_GROUPS;
+        foreach ($this->pageGroups as $id => $name) {
+            $key = $this->pageCategoryKey((int) $id);
+            $labels[$key] ??= $name;
+        }
+        return $labels;
+    }
+
     private function loadPageList()
     {
         $rows = array_values(array_filter($this->records, fn($row) => empty($row['route']) && !$this->isHiddenPage($row)));
@@ -223,6 +243,8 @@ class CmsAdmin
             if (($row['url'] ?? '') === 'galeria') { $gallery = (int) $row['id']; }
         }
         $groupOf = function ($row) use ($offer, $gallery) {
+            $assigned = $this->pageCategoryKey((int) $row['page_group_id']);
+            if ($assigned !== 'auto') { return $assigned; }
             $parent = (int) ($row['parent_id'] ?? 0);
             return match (true) {
                 (bool) preg_match('~^/(?:aktualnosci|kronika)/.+~', $row['public_path'] ?? '') => 'articles',
@@ -231,28 +253,31 @@ class CmsAdmin
                 default => 'other',
             };
         };
-        $group = is_string($_GET['group'] ?? null) && isset(self::PAGE_GROUPS[$_GET['group']]) ? $_GET['group'] : 'all';
-        $customGroup = filter_var($_GET['page_group'] ?? null, FILTER_VALIDATE_INT);
-        $customGroup = isset($this->pageGroups[$customGroup]) ? $customGroup : 0;
+        $labels = $this->pageCategoryLabels();
+        $legacy = (int) (filter_var($_GET['page_group'] ?? null, FILTER_VALIDATE_INT) ?: 0);
+        $selected = $legacy ? $this->pageCategoryKey($legacy) : ($_GET['group'] ?? 'all');
+        $group = is_string($selected) && isset($labels[$selected]) ? $selected : 'all';
         $search = is_string($_GET['q'] ?? null) ? trim(mb_substr($_GET['q'], 0, 100)) : '';
-        $counts = array_fill_keys(array_keys(self::PAGE_GROUPS), 0);
+        $counts = array_fill_keys(array_keys($labels), 0);
         $found = [];
         foreach ($rows as $row) {
-            if ($customGroup && (int) $row['page_group_id'] !== $customGroup) { continue; }
             if ($search !== '' && mb_stripos($row['title'] . ' ' . $row['url'] . ' ' . ($row['public_path'] ?? ''), $search) === false) { continue; }
             $key = $groupOf($row);
             $counts['all']++; $counts[$key]++;
-            if ($group === 'all' || $group === $key) { $found[] = $row; }
+            if ($group === 'all' || $group === $key) {
+                $row['page_category_label'] = $labels[$key];
+                $found[] = $row;
+            }
         }
         $pages = max(1, (int) ceil(count($found) / self::PAGES_PER_PAGE));
         $page = min($pages, filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1);
-        return ['rows' => array_slice($found, ($page - 1) * self::PAGES_PER_PAGE, self::PAGES_PER_PAGE), 'group' => $group, 'page_group' => $customGroup, 'q' => $search, 'counts' => $counts, 'found' => count($found), 'total' => count($rows), 'page' => $page, 'pages' => $pages];
+        return ['rows' => array_slice($found, ($page - 1) * self::PAGES_PER_PAGE, self::PAGES_PER_PAGE), 'group' => $group, 'q' => $search, 'counts' => $counts, 'found' => count($found), 'total' => count($rows), 'page' => $page, 'pages' => $pages];
     }
     // Address of the subpage list with the current group, search and page, changed as given.
     public function pageListQuery(array $change = [])
     {
         $list = $this->pageList;
-        $query = array_filter(['section' => 'pages', 'group' => $list['group'] ?? 'all', 'page_group' => ($list['page_group'] ?? 0) ?: '', 'q' => $list['q'] ?? '', 'page' => $list['page'] ?? 1], fn($value, $key) => !($key === 'group' && $value === 'all') && $value !== '' && !($key === 'page' && (int) $value === 1), ARRAY_FILTER_USE_BOTH);
+        $query = array_filter(['section' => 'pages', 'group' => $list['group'] ?? 'all', 'q' => $list['q'] ?? '', 'page' => $list['page'] ?? 1], fn($value, $key) => !($key === 'group' && $value === 'all') && $value !== '' && !($key === 'page' && (int) $value === 1), ARRAY_FILTER_USE_BOTH);
         $query = array_filter(array_replace($query, $change), fn($value) => $value !== null && $value !== '');
         return '/admin/cms?' . http_build_query($query);
     }
@@ -858,12 +883,20 @@ class CmsAdmin
     private function savePageGroup(int $pageId): void
     {
         if (!isset($_POST['page_group_id'])) { return; }
-        $group = $this->id($_POST['page_group_id']);
-        $newGroup = $this->text('page_group_new', 100);
-        if ($newGroup !== '') {
-            $this->execute('INSERT INTO page_groups (name) VALUES (?) ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)', [$newGroup]);
+        $selection = $_POST['page_group_id'];
+        $name = $this->text('page_group_new', 100);
+        $group = 0;
+        if ($name === '' && is_string($selection) && $selection !== 'all') {
+            $name = self::PAGE_GROUPS[$selection] ?? '';
+        }
+        if ($name !== '') {
+            if (mb_strtolower($name) === mb_strtolower(self::PAGE_GROUPS['all'])) {
+                throw new InvalidArgumentException('Wpisz inną nazwę kategorii niż „Wszystkie”.');
+            }
+            $this->execute('INSERT INTO page_groups (name) VALUES (?) ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)', [$name]);
             $group = (int) $this->pdo->lastInsertId();
-        } elseif ($group) {
+        } elseif ($selection !== 'auto' && $selection !== '0') {
+            $group = $this->id($selection, false);
             $this->existing('page_groups', $group);
         }
 

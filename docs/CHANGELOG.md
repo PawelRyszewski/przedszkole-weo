@@ -60,3 +60,7 @@
 ### Podpisy grafik jadłospisów
 
 - Nadano grafikom jadłospisów podpisy z opublikowanych wpisów. Na telefonie przycisk zamykania biblioteki mieści się przy tytule, a wyniki układają się od góry.
+
+### Kategorie podstron w panelu
+
+- Edycja podstrony pozwala przypisać ją do kategorii pokazywanych przez przyciski nad listą. Własne kategorie pojawiają się w tym samym pasku.

@@ -108,3 +108,7 @@ W phpMyAdmin wykonaj kopię bazy. Jeżeli wcześniejszy import urwał się na b�
 5. `20261210-podpisy-jadlospisow.sql`
 
 Po zmianach bazy wgraj pliki aplikacji i publiczne zasoby wymienione w sekcjach powyżej. Dla nowej, pustej bazy wystarczy `database/instalacja.sql.gz` lub odpowiadający mu plik SQL.
+
+### Wspólne kategorie podstron
+
+Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/pages.php` i `admin/templates/panel/page-editor.php`. Funkcja korzysta z istniejących tabel grup podstron. Jeśli zostały już zainstalowane, dodatkowy import SQL jest zbędny.

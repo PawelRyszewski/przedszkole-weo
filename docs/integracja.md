@@ -69,3 +69,5 @@ Pomiar rozmiaru obrazów objął 9612 WebP po imporcie. Mediana to 29 205 B, a n
 Dane rozmiarów dla podglądu znajdują się wewnątrz artykułu, dzięki czemu po artykule zachowany jest odstęp przed listą podstron.
 
 Grafiki jadłospisów otrzymały tytuły z ogłoszeń źródłowych. Aktualizacja zapisuje podpis, gdy pole biblioteki jest puste, więc zachowuje nazwy właściciela.
+
+Zastąpiono osobny filtr grup wspólną nawigacją kategorii. Ręczne przypisanie ma pierwszeństwo przed automatycznym przypisaniem na podstawie położenia podstrony. Nadal nie zmienia adresu ani jej miejsca w menu.
