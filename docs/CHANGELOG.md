@@ -81,3 +81,8 @@
 ### Podstrona „O przedszkolu”
 
 - Dodano layout z wprowadzeniem, nawigacją po treści i ośmioma sekcjami. Długie dokumenty prawne są rozwijane. Dwie ilustracje poglądowe mają osobne warianty WebP dla różnych szerokości ekranu.
+
+### Tygodniowa tabela jadłospisu
+
+- Szablony mają podgląd pełnego tygodnia, z dniami w wierszach oraz osobnymi kolumnami na posiłki i owoce. Kody alergenów i legenda są wyróżnione.
+- Tabela przechodzi na układ dziennych kart przy małej szerokości. Owoce można edytować dla każdego dnia, a pusta kolumna jest pomijana.

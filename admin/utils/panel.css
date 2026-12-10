@@ -3063,3 +3063,14 @@ button.pt-eye:disabled {
   min-height: 7rem;
   border: 0;
 }
+
+.pt-meal-template-preview {
+  margin-top: .6rem;
+}
+.pt-meal-template-preview summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.pt-meal-template-preview[open] summary {
+  margin-bottom: .65rem;
+}

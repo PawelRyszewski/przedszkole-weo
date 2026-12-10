@@ -88,3 +88,5 @@ Ilustracje poglądowe wygenerowano w ImageGen 10.12.2026 dla `/przedszkole`. Prz
 | `sala-640.webp` | 640 × 427 | `09dfda2da06d30d4c9c5cd997254036331b3c254c828c10f2e2904d071cf4716` | Węższy wariant ilustracji sali |
 | `zajecia-900.webp` | 900 × 600 | `e53eadf49be57ea65ec1d0437ae76b0278b2f7b24efdd4268540d524247b9559` | Ilustracja stołu do zajęć z ksylofonem i papierowym kolażem, sekcja zajęć |
 | `zajecia-480.webp` | 480 × 320 | `2580ba4383c4727566c5f1e8642c7ee3e48f9d864b2724f1b0d759b60e27ce18` | Węższy wariant ilustracji zajęć |
+
+Podgląd szablonów i publiczny jadłospis renderują tę samą tabelę. Trzy szablony bazują na październikowych grafikach. Tygodniowa macierz używa osobnej kolumny owoców i zachowuje godziny oraz widoczność posiłków. Wczytanie wzoru nie zmienia dat obowiązywania.

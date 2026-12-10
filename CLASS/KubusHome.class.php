@@ -111,6 +111,7 @@ final class KubusHome
             'image' => $data['image'] ?? '',
             'image_alt' => $data['image_alt'] ?? '',
             'allergens' => $data['allergens'] ?? '',
+            'fruit_days' => is_array($data['fruit_days'] ?? null) ? $data['fruit_days'] : [],
             'meals' => is_array($data['meals'] ?? null) ? $data['meals'] : [],
         ];
     }
@@ -148,6 +149,13 @@ final class KubusHome
         $result['allergens'] = self::menuText($input['allergens'] ?? '', 2000, 'Informacja o alergenach');
         if (!is_array($input['meals'] ?? [])) {
             throw new InvalidArgumentException('Nieprawidłowe dane posiłków.');
+        }
+
+        if (isset($input['fruit_days'])) {
+            if (!is_array($input['fruit_days'])) { throw new InvalidArgumentException('Nieprawidłowe dane owoców.'); }
+            foreach (self::DAYS as $day => $name) {
+                $result['fruit_days'][$day] = self::menuText($input['fruit_days'][$day] ?? '', 160, 'Owoce');
+            }
         }
 
         foreach (self::MEALS as $key => $label) {
