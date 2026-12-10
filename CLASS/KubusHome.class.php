@@ -40,6 +40,18 @@ final class KubusHome
         return ($settings['home_' . $key] ?? '1') === '1';
     }
 
+    public static function noticeVariant(array $notice, ?string $layout = null): string
+    {
+        $layout ??= $notice['layout'] ?? 'auto';
+        if ($layout !== 'auto' && isset(self::NOTICE_LAYOUTS[$layout])) { return $layout; }
+        return match ($notice['block_key'] ?? '') {
+            'standards' => 'banner',
+            'photographer' => 'photo',
+            'activities', 'health', 'language', 'media' => $notice['block_key'],
+            default => 'card',
+        };
+    }
+
     public static function notices(): array
     {
         try {

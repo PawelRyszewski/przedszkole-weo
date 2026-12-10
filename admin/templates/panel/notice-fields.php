@@ -34,3 +34,16 @@ $chosenLayout = $noticeValue('notice_layout', 'layout', 'auto');
     <input type="hidden" name="notice_content_edited" value="1">
     <textarea id="notice-content-<?= $id ?>" name="notice_content" rows="5" maxlength="22000" data-notice-editor><?= $this->e($noticeValue('notice_content', 'content')) ?></textarea>
 </div>
+
+<?php
+$previewIcon = match ($notice['icon'] ?? '') {
+    'camera' => 'camera', 'music' => 'music', 'thermo' => 'heart-pulse', 'speech' => 'message-circle',
+    'tablet' => 'tablet', 'shield' => 'shield-check', default => '',
+};
+?>
+<div class="pt-notice-template-preview" data-notice-template-preview hidden>
+    <p class="pt-label">Podgląd szablonu</p>
+    <iframe title="Podgląd szablonu karty" sandbox="allow-same-origin" data-notice-preview-frame
+        data-default-variant="<?= $this->e(KubusHome::noticeVariant($notice, 'auto')) ?>"
+        data-default-icon="<?= $this->e($previewIcon) ?>"></iframe>
+</div>

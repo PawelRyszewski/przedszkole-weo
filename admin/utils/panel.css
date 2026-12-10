@@ -3046,3 +3046,20 @@ button.pt-eye:disabled {
 .pt-news-choice:has(input:checked) {
   background: var(--accent-soft);
 }
+
+.pt-notice-template-preview {
+  min-width: 0;
+  padding: .65rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.pt-notice-template-preview .pt-label {
+  margin-bottom: .35rem;
+}
+.pt-notice-template-preview iframe {
+  display: block;
+  width: 100%;
+  min-height: 7rem;
+  border: 0;
+}

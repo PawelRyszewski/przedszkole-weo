@@ -120,3 +120,7 @@ Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/media-details.php`, `ad
 ### Wybór aktualności
 
 Wgraj `CLASS/CmsAdmin.class.php`, `CLASS/KubusHome.class.php`, `admin/templates/panel/settings.php`, `admin/templates/panel/home-news.php`, `admin/utils/panel.css`, `admin/utils/panel.js` i `templates/kubus/news.php`. Domyślnie strona pokazuje dwie najnowsze aktualności. Konfiguracja zapisuje się w istniejącej tabeli `settings`, bez importu SQL.
+
+### Podgląd szablonu kart
+
+Wgraj `CLASS/CmsAdmin.class.php`, `CLASS/KubusHome.class.php`, `admin/templates/panel/notice-fields.php`, `admin/utils/panel.css`, `admin/utils/panel.js` i `templates/kubus/notices.php`. Podgląd otwiera się w formularzu edycji karty. Zmiana nie wymaga importu SQL.

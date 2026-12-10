@@ -73,3 +73,7 @@
 ### Aktualności na stronie głównej
 
 - Panel pozwala wybrać 2, 3, 4 lub 5 najnowszych wpisów albo wskazać konkretne opublikowane aktualności. Tytuły prowadzą do rzeczywistych artykułów.
+
+### Podgląd kart ważnych informacji
+
+- Formularz karty pokazuje na żywo wybrany układ, ikonę, tytuł i skrót treści. Podgląd używa stylów publicznych kart.

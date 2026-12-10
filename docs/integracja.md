@@ -75,3 +75,5 @@ Zastąpiono osobny filtr grup wspólną nawigacją kategorii. Ręczne przypisani
 Limit rekordów mediów jest preferencją przeglądarki. Widok wszystkich plików korzysta z leniwego ładowania miniatur, a szczegóły są pobierane dla otwartego pliku. Zaznaczenie masowe wysyła listę identyfikatorów w pojedynczym polu, z pominięciem limitu liczby pól formularza PHP.
 
 Sekcja aktualności na głównej czerpie dane z opublikowanych podstron bezpośrednio pod „Aktualnościami”. Domyślnie pokazuje dwie najnowsze. Tryb ręczny zachowuje zaznaczenia i pomija artykuły po ich ukryciu.
+
+Podgląd edytora korzysta z publicznych stylów, a do wypełnienia przykładu pobiera tekst z bieżącego formularza. Zmiana wariantu w edytorze trafia na stronę po zapisaniu karty.

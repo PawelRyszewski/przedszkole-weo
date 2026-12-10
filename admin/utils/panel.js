@@ -1068,6 +1068,63 @@ document.querySelectorAll("[data-notice-editor]").forEach((area) => {
   const details = form.closest("details");
   const icon = form.querySelector("[data-notice-icon]");
   const preview = form.querySelector("[data-notice-icon-preview]");
+  const templatePreview = form.querySelector("[data-notice-template-preview]");
+  const frame = form.querySelector("[data-notice-preview-frame]");
+  let richText = null;
+  let loaded = false;
+  const showPreview = () => {
+    if (!details.open) return;
+    if (!loaded) {
+      loaded = true;
+      frame.srcdoc = `<!doctype html><html lang="pl"><meta charset="utf-8">
+        <link rel="stylesheet" href="/utils/css/base.css">
+        <link rel="stylesheet" href="/utils/css/layers.css">
+        <link rel="stylesheet" href="/utils/css/style.css?v=3">
+        <link rel="stylesheet" href="/utils/css/site.css?v=7">
+        <style>
+          body{margin:0;padding:4px;min-height:0;background:transparent}
+          .parents-grid>.pcard{flex:0 1 min(100%,24rem)}
+          .parents-grid>.pcard--wide{flex-basis:100%}
+          .parents-grid>.pcard--activities{flex-basis:min(100%,34rem)}
+          .parents-strip{margin:0}
+          [hidden]{display:none!important}
+        </style>
+        <div id="preview-stage"><article id="preview-card">
+          <div class="pcard__tag pcard__tag--icon" id="preview-icon"><img class="icon" alt="" width="24" height="24"></div>
+          <div class="notice-copy"><h3></h3><p></p></div>
+        </article></div></html>`;
+    }
+    templatePreview.hidden = false;
+  };
+  const updatePreview = () => {
+    const doc = frame.contentDocument;
+    const card = doc?.getElementById("preview-card");
+    if (!card || !details.open) return;
+    const choice = form.elements.notice_layout.value;
+    const variant = choice === "auto" ? frame.dataset.defaultVariant : choice;
+    doc.getElementById("preview-stage").className = variant === "banner" ? "" : "parents-grid";
+    card.className = variant === "banner" ? "parents-strip" : `pcard pcard--${variant}`;
+    const chosenIcon = icon.value === "auto" ? frame.dataset.defaultIcon : icon.value;
+    const mark = doc.getElementById("preview-icon");
+    mark.hidden = !chosenIcon || chosenIcon === "none";
+    mark.className = variant === "banner" ? "" : "pcard__tag pcard__tag--icon";
+    if (!mark.hidden) mark.querySelector("img").src = `/utils/vendor/lucide/${chosenIcon}.svg`;
+    const fallback = document.createElement("template");
+    fallback.innerHTML = area.value;
+    const text = (richText ? richText.getContent({format: "text"}) : fallback.content.textContent).trim();
+    doc.querySelector("h3").textContent = form.elements.notice_title.value.trim() || "Tytuł karty";
+    doc.querySelector(".notice-copy p").textContent = text.length > 360 ? `${text.slice(0, 360)}…` : text || "Tutaj pojawi się treść karty.";
+    frame.style.height = `${doc.body.getBoundingClientRect().height + 2}px`;
+  };
+  frame.addEventListener("load", () => {
+    const body = frame.contentDocument?.body;
+    if (body && window.ResizeObserver) new ResizeObserver(updatePreview).observe(body);
+    updatePreview();
+  });
+  form.addEventListener("input", updatePreview);
+  form.addEventListener("change", updatePreview);
+  details.addEventListener("toggle", () => { showPreview(); updatePreview(); });
+  showPreview();
   icon.addEventListener("change", () => {
     preview.hidden = ["auto", "none"].includes(icon.value);
     if (!preview.hidden) preview.src = `/utils/vendor/lucide/${icon.value}.svg`;
@@ -1091,12 +1148,15 @@ document.querySelectorAll("[data-notice-editor]").forEach((area) => {
       convert_urls: false,
       setup(editor) {
         editor.on("init", () => {
+          richText = editor;
+          updatePreview();
           const initial = editor.getContent();
           form.addEventListener("submit", () => {
             form.elements.notice_content_edited.value = editor.getContent() === initial ? "0" : "1";
             editor.save();
           }, {capture: true});
         });
+        editor.on("input change undo redo", updatePreview);
       },
     });
   };
