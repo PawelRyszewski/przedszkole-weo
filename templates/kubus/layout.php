@@ -1,5 +1,11 @@
 <?php
 $aboutPage = $canonicalPath === '/przedszkole';
+$offerPage = rtrim($canonicalPath, '/') === '/oferta-edukacyjna';
+if ($offerPage) {
+    require_once dirname(__DIR__, 2) . '/CLASS/KubusOffer.class.php';
+    $offerCopy = KubusOffer::content($page['content'], empty($page['content_short']));
+    $offerHasProgram = $offerCopy['topics'] || trim($offerCopy['html']) !== '';
+}
 if ($aboutPage) {
     require_once dirname(__DIR__, 2) . '/CLASS/KubusAbout.class.php';
     $aboutCopy = KubusAbout::content($page['content'], empty($page['content_short']));
@@ -25,6 +31,7 @@ $galleryImages = $page && !$home && !$mealPage && $pageNumber === 1 ? CmsPageIma
 <?php if (($mealPage || ($home && KubusHome::enabled($settings, 'meal'))) && $menu['mode'] === 'table'): ?>
 <link rel="stylesheet" href="/utils/css/meal-week.css?v=1">
 <?php endif ?>
+<?php if ($offerPage): ?><link rel="stylesheet" href="/utils/css/family-pages.css?v=1"><?php endif ?>
 <?php if ($aboutPage): ?><link rel="stylesheet" href="/utils/css/about-page.css?v=1"><?php endif ?>
 <?php if ($galleryImages): ?>
 <link rel="stylesheet" href="/utils/vendor/photoswipe/photoswipe.css?v=5.4.4">

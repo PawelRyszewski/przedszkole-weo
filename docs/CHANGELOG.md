@@ -90,3 +90,7 @@
 ### Dostęp do biblioteki mediów
 
 - Wgrywanie plików i zarządzanie kategoriami są rozwijane, aby lista oraz filtry były wyżej po otwarciu biblioteki.
+
+### Podstrona „Oferta”
+
+- Wyróżniono dojście do planu i podstron zajęć. Program został podzielony na czytelne sekcje, a podglądy zajęć na responsywne karty. Nagłówek korzysta z ilustracji poglądowej w dwóch rozmiarach WebP.

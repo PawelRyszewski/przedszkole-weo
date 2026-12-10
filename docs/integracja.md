@@ -92,3 +92,12 @@ Ilustracje poglądowe wygenerowano w ImageGen 10.12.2026 dla `/przedszkole`. Prz
 Podgląd szablonów i publiczny jadłospis renderują tę samą tabelę. Trzy szablony bazują na październikowych grafikach. Tygodniowa macierz używa osobnej kolumny owoców i zachowuje godziny oraz widoczność posiłków. Wczytanie wzoru nie zmienia dat obowiązywania.
 
 Wgrywanie w bibliotece otwiera się przez przycisk w nagłówku lub rozwijany formularz. Filtry i lista są dostępne od razu po wejściu do sekcji.
+
+Oferta na `/oferta-edukacyjna/` pobiera karty z opublikowanych podstron. Zachowuje treść redakcyjną i porządkuje istniejące listy w widoczne sekcje. Zdjęcie ustawione w CMS zastępuje domyślną ilustrację w nagłówku.
+
+Ilustrację Oferty wygenerowano w ImageGen 10.12.2026. Przedstawia stolik z drewnianą układanką, pomocami do liczenia i kredkami, w naturalnym świetle i błękitno-kremowej palecie.
+
+| Plik | Wymiary | SHA-256 |
+|---|---:|---|
+| `utils/images/oferta/zajecia-1200.webp` | 1200 × 800 | `95f1bd30bc1dd0c7d797ebd7e36a54c5b15a8352d178dc7f21853e0adaac0a8f` |
+| `utils/images/oferta/zajecia-640.webp` | 640 × 427 | `207150864aed7c399493763ae525c6253dfbc067d3f0ce4478c1165796f5dfd8` |
