@@ -51,3 +51,7 @@
 ### Wygląd publicznych podstron
 
 - Treść podstron zajmuje szerokość głównego kontenera. Poprawiono typografię nagłówków, akapitów, linków, list i tabel. Paginacja pokazuje numery i oznacza bieżącą stronę.
+
+### Podgląd zdjęć
+
+- Albumy i zdjęcia w treści podstron otwierają się w PhotoSwipe. Podgląd pokazuje pełny obraz, obsługuje strzałki, gesty, powiększenie i powrót fokusu po zamknięciu.

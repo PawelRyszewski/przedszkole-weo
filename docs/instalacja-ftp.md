@@ -86,3 +86,7 @@ Po zapisaniu kopii bazy zaimportuj `database/aktualizacje/20261210-statystyki.sq
 ## Wygląd podstron i paginacja
 
 Wgraj `utils/css/site.css`, następnie `templates/kubus/layout.php` i `templates/kubus/page.php`. Sprawdź podstronę z treścią i drugą stronę listy galerii. Zmiana nie wymaga SQL.
+
+## Podgląd zdjęć na podstronach
+
+Wgraj `utils/vendor/photoswipe/`, `utils/js/photo-gallery.js`, `utils/css/site.css` i `CLASS/CmsPageImages.class.php`, następnie `bootstrap.php`, `templates/kubus/layout.php` i `templates/kubus/page.php`. Otwórz album i sprawdź podgląd zdjęcia, strzałki oraz zamknięcie klawiszem Esc. Zmiana nie wymaga SQL.

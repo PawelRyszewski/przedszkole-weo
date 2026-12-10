@@ -61,3 +61,7 @@ Grupa podstrony jest filtrem organizacyjnym panelu. Strona nadrzędna oraz publi
 Statystyki zapisują wyłącznie dzienne sumy odsłon stron CMS, w strefie Europe/Warsaw. Pierwsze otwarcia wliczają się po instalacji tabeli. Licznik nie korzysta z danych użytkownika, cookies ani zewnętrznych usług.
 
 Publiczne podstrony korzystają z pełnej szerokości głównego kontenera. Paginacja zachowuje adres listy i używa dotychczasowego parametru `strona`.
+
+Albumy korzystają z lokalnego PhotoSwipe 5.4.4 (licencja MIT). Widok listy używa istniejących miniatur, a pełne pliki są pobierane przy otwarciu podglądu. Bibliotekę ładuje tylko podstrona ze zdjęciami do powiększenia.
+
+Pomiar rozmiaru obrazów objął 9612 WebP po imporcie. Mediana to 29 205 B, a największy plik ma 338 742 B. Porównano 33 oryginały albumów o wielkości co najmniej 192 KiB. Ponowny zapis testowanych plików przy zachowaniu rozdzielczości nie dał zarazem co najmniej 15% oszczędności i PSNR co najmniej 36 dB. Zachowano pliki i 4657 istniejących miniatur.

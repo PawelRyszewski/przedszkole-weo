@@ -206,3 +206,20 @@ html { scroll-padding-block-start:calc(var(--site-header-height, 6rem) + var(--s
   text-decoration: underline;
   text-underline-offset: .15em;
 }
+
+.page-copy a[data-pswp-width] {
+  display: inline-block;
+  max-width: 100%;
+  cursor: zoom-in;
+}
+.page-copy.album > a[data-pswp-width] {
+  display: block;
+}
+.page-copy a[data-pswp-width] img {
+  vertical-align: middle;
+}
+.page-copy a[data-pswp-width]:focus-visible {
+  outline: 3px solid #376d29;
+  outline-offset: 3px;
+  border-radius: var(--r-sm);
+}
