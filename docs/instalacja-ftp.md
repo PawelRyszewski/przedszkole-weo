@@ -116,3 +116,7 @@ Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/pages.php` i `admin/tem
 ### Kompaktowe widoki mediów
 
 Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/media-details.php`, `admin/templates/panel/media.php`, `admin/utils/panel.css` i `admin/utils/panel.js`. Sprawdź kategorię Jadłospisy oraz opcje liczby rekordów. Zmiana korzysta z istniejących tabel biblioteki.
+
+### Wybór aktualności
+
+Wgraj `CLASS/CmsAdmin.class.php`, `CLASS/KubusHome.class.php`, `admin/templates/panel/settings.php`, `admin/templates/panel/home-news.php`, `admin/utils/panel.css`, `admin/utils/panel.js` i `templates/kubus/news.php`. Domyślnie strona pokazuje dwie najnowsze aktualności. Konfiguracja zapisuje się w istniejącej tabeli `settings`, bez importu SQL.

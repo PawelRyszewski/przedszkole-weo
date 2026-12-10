@@ -30,7 +30,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261210-biblioteka';
+    public const VERSION = '20261210-aktualnosci';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
     public $section;
@@ -718,6 +718,8 @@ class CmsAdmin
         $id = $this->id($_POST['id'] ?? '0');
         if ($action === 'settings' && $this->section === 'settings') {
             $this->saveHomeSettings();
+        } elseif ($action === 'home_news' && $this->section === 'settings') {
+            $this->saveHomeNews();
         } elseif ($this->section === 'settings' && in_array($action, ['notice_save', 'notice_visibility', 'notice_delete'], true)) {
             $this->manageNotice($action, $id);
         } elseif ($action === 'meal_menu' && $this->section === 'meals') {
@@ -953,6 +955,25 @@ class CmsAdmin
     private function setting(string $key, string $value): void
     {
         $this->execute('INSERT INTO settings (setting_key,value) VALUES (?,?) ON DUPLICATE KEY UPDATE value=?', [$key, $value, $value]);
+    }
+
+    private function saveHomeNews(): void
+    {
+        $mode = $_POST['news_mode'] ?? '';
+        $count = filter_var($_POST['news_count'] ?? null, FILTER_VALIDATE_INT);
+        $rawIds = $_POST['news_articles'] ?? [];
+        if (!in_array($mode, ['latest', 'manual'], true) || !in_array($count, [2, 3, 4, 5], true) || !is_array($rawIds)) {
+            throw new InvalidArgumentException('Wybierz tryb i liczbę wyświetlanych aktualności.');
+        }
+
+        $ids = array_values(array_unique(array_map(fn($id) => $this->id($id, false), $rawIds)));
+        $available = array_map(fn($article) => (int) $article['id'], KubusHome::newsArticles($ids));
+        if ($mode === 'manual' && (!$available || count($ids) !== count($available))) {
+            throw new InvalidArgumentException('Wybierz co najmniej jedną aktualność dostępną na stronie.');
+        }
+        $this->setting('home_news_selection', json_encode(['mode' => $mode, 'count' => $count, 'articles' => $available], JSON_THROW_ON_ERROR));
+        $this->message = 'Zapisano wybór aktualności.';
+        $this->redirect = '/admin/cms?section=settings#home-news';
     }
 
     private function saveHomeSettings(): void

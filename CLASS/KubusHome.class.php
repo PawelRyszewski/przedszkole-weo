@@ -50,6 +50,43 @@ final class KubusHome
         }
     }
 
+    public static function newsData(array $settings): array
+    {
+        $data = json_decode($settings['home_news_selection'] ?? '', true);
+        $count = (int) ($data['count'] ?? 2);
+        return [
+            'mode' => ($data['mode'] ?? '') === 'manual' ? 'manual' : 'latest',
+            'count' => in_array($count, [2, 3, 4, 5], true) ? $count : 2,
+            'articles' => is_array($data['articles'] ?? null) ? array_values(array_filter($data['articles'], 'is_int')) : [],
+        ];
+    }
+
+    public static function newsArticles(?array $ids = null, ?int $limit = null): array
+    {
+        if ($ids === []) { return []; }
+        $root = CmsSite::find('/aktualnosci');
+        if (!$root) { return []; }
+        $sql = "SELECT id,title,url,public_path,event_date
+                FROM pages
+                WHERE parent_id=? AND type='subpage' AND category=? AND is_published=1";
+        $params = [(int) $root['id'], (int) $root['category']];
+        if ($ids !== null) {
+            $sql .= ' AND id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')';
+            $params = [...$params, ...$ids];
+        }
+        $sql .= " ORDER BY CASE
+            WHEN event_date REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN event_date
+            WHEN public_path IS NULL THEN DATE(created_at)
+            ELSE NULL END DESC, id DESC";
+        if ($limit !== null) { $sql .= ' LIMIT ' . max(0, $limit); }
+        return CmsContent::query($sql, $params);
+    }
+
+    public static function articleDate(array $article): ?DateTimeImmutable
+    {
+        return self::menuDate($article['event_date'] ?? '');
+    }
+
     public static function menuData(array $settings): array
     {
         $data = json_decode($settings['weekly_menu'] ?? '', true);

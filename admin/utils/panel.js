@@ -1103,3 +1103,30 @@ document.querySelectorAll("[data-notice-editor]").forEach((area) => {
   details.addEventListener("toggle", start);
   start();
 });
+
+const newsEditor = document.querySelector("[data-home-news]");
+if (newsEditor) {
+  const search = newsEditor.querySelector("[data-news-search]");
+  const items = Array.from(newsEditor.querySelectorAll(".pt-news-choice"));
+  const count = newsEditor.querySelector("[data-news-count]");
+  const empty = newsEditor.querySelector("[data-news-empty]");
+  const normalize = (text) => text.toLocaleLowerCase("pl").normalize("NFD").replace(/\p{Diacritic}/gu, "").replaceAll("ł", "l");
+  const searchable = items.map((item) => normalize(item.textContent));
+  const update = () => {
+    const mode = newsEditor.elements.news_mode.value;
+    newsEditor.querySelectorAll("[data-news-mode]").forEach((section) => { section.hidden = section.dataset.newsMode !== mode; });
+    const query = normalize(search.value.trim());
+    let shown = 0;
+    let selected = 0;
+    items.forEach((item, index) => {
+      item.hidden = !searchable[index].includes(query);
+      if (!item.hidden) shown += 1;
+      if (item.querySelector("input").checked) selected += 1;
+    });
+    count.textContent = `Wybrane artykuły: ${selected}`;
+    empty.hidden = shown > 0;
+  };
+  search.addEventListener("input", update);
+  newsEditor.addEventListener("change", update);
+  update();
+}

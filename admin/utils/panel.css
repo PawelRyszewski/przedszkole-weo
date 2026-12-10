@@ -3008,3 +3008,41 @@ button.pt-eye:disabled {
 .pt-library-items--list .pt-library-item {
   contain-intrinsic-block-size: auto 34px;
 }
+
+.pt-home-news {
+  scroll-margin-top: 5rem;
+}
+.pt-home-news .pt-columns {
+  align-items: start;
+}
+.pt-home-news .kubus-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pt-news-articles {
+  margin-block: 1rem;
+}
+.pt-news-choices {
+  max-height: 21rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.pt-news-choice {
+  align-items: flex-start;
+  margin: 0;
+  padding: .5rem .75rem;
+  overflow-wrap: anywhere;
+}
+.pt-news-choice + .pt-news-choice {
+  border-top: 1px solid var(--line);
+}
+.pt-news-choice time {
+  display: inline-block;
+  color: var(--muted);
+  font-size: .82rem;
+}
+.pt-news-choice:has(input:checked) {
+  background: var(--accent-soft);
+}

@@ -73,3 +73,5 @@ Grafiki jadłospisów otrzymały tytuły z ogłoszeń źródłowych. Aktualizacj
 Zastąpiono osobny filtr grup wspólną nawigacją kategorii. Ręczne przypisanie ma pierwszeństwo przed automatycznym przypisaniem na podstawie położenia podstrony. Nadal nie zmienia adresu ani jej miejsca w menu.
 
 Limit rekordów mediów jest preferencją przeglądarki. Widok wszystkich plików korzysta z leniwego ładowania miniatur, a szczegóły są pobierane dla otwartego pliku. Zaznaczenie masowe wysyła listę identyfikatorów w pojedynczym polu, z pominięciem limitu liczby pól formularza PHP.
+
+Sekcja aktualności na głównej czerpie dane z opublikowanych podstron bezpośrednio pod „Aktualnościami”. Domyślnie pokazuje dwie najnowsze. Tryb ręczny zachowuje zaznaczenia i pomija artykuły po ich ukryciu.

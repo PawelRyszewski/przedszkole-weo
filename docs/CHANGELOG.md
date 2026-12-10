@@ -69,3 +69,7 @@
 
 - Kategorie są dostępne jako przyciski z licznikami. Siatka ma stałe miniatury 96 × 72 px, a wąska lista 32 × 26 px. Nazwa pliku otwiera jego szczegóły i akcje.
 - Biblioteka zapamiętuje liczbę rekordów w przeglądarce. Można wyświetlić 25, 50, 100 albo wszystkie pliki i przypisać kategorię całemu zaznaczeniu.
+
+### Aktualności na stronie głównej
+
+- Panel pozwala wybrać 2, 3, 4 lub 5 najnowszych wpisów albo wskazać konkretne opublikowane aktualności. Tytuły prowadzą do rzeczywistych artykułów.
