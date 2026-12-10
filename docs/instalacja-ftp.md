@@ -49,8 +49,10 @@ W istniejącej instalacji wgraj katalog `uploads/import/uzupelnienie/` oraz `ind
 Wgraj `templates/kubus/meal-card.php`. Zmiana nie wymaga importu SQL ani zmiany konfiguracji.
 
 
-### Wznowienie importu po błędzie MySQL 1267
+### Wznowienie importu po błędzie MySQL 1267 lub 1064
 
-Jeżeli import zakończył się błędem przy `SET @already_applied := EXISTS(...)`, poprzednia część pełnego pliku zatwierdziła już podstawowe tabele i dane. Zrób kopię tej bazy i do tej samej bazy zaimportuj tylko poprawiony plik `database/aktualizacje/20261210-audyt-tresci.sql`. Wynik `Zastosowano` potwierdza wgranie uzupełnień, a `Już zastosowano` oznacza, że baza już je zawiera. W instalacji bez własnych zmian po poprawnym imporcie powinno być 1177 publicznych stron i 4955 obrazów w bibliotece.
+Jeżeli import zakończył się błędem 1267 (niezgodne reguły sortowania) albo błędem składni 1064 przy `INSERT INTO asset_redirects ... WHERE @audit_apply`, poprzednia część pełnego pliku zatwierdziła już podstawowe tabele i dane. Rozpoczęta część uzupełnień nie została zatwierdzona i serwer wycofał ją po przerwaniu importu. Błąd 1064 zgłaszają serwery, które wymagają `FROM` przed `WHERE`. Poprawione pliki używają `FROM DUAL`. Zrób kopię tej bazy i do tej samej bazy zaimportuj tylko poprawiony plik `database/aktualizacje/20261210-audyt-tresci.sql`. Wynik `Zastosowano` potwierdza wgranie uzupełnień, a `Już zastosowano` oznacza, że baza już je zawiera. Wynik `Pominięto: stan wejściowy różni się...` oznacza, że baza nie odpowiada stanowi po części podstawowej. Wtedy odtwórz instalację z pełnego pakietu w nowej, pustej bazie. W instalacji bez własnych zmian po poprawnym imporcie powinno być 1177 publicznych stron i 4955 obrazów w bibliotece.
 
 Poprawione `database/instalacja.sql` oraz `database/instalacja.sql.gz` służą do importu do nowej, pustej bazy. Jeżeli import zakończył się wcześniej i brakuje podstawowych tabel lub danych, odtwórz instalację w nowej, pustej bazie z pełnego pakietu.
+
+Poprawka błędu 1064 zmienia wyłącznie `database/aktualizacje/20261210-audyt-tresci.sql`, `database/instalacja.sql` i `database/instalacja.sql.gz`. Pliki bazy nie są wgrywane przez FTP, tylko importowane w phpMyAdmin. Poprawka nie wymaga wgrywania plików aplikacji ani zmian konfiguracji. Wersję serwera bazy sprawdzisz na stronie głównej phpMyAdmin, w polu **Wersja serwera**. Aplikacja wymaga MySQL 8 lub MariaDB 10.3+.

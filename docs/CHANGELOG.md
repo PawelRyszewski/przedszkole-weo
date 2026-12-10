@@ -2,6 +2,8 @@
 
 ## 2026-12-10
 
+- W pakiecie SQL uzupełnień po audycie 287 instrukcji `INSERT ... SELECT` otrzymało `FROM DUAL`. Usunięto w ten sposób błąd składni 1064, który zatrzymywał import w phpMyAdmin na serwerach wymagających `FROM` przed `WHERE`. Wynik importu się nie zmienia. Rozszerzono instrukcję wznowienia importu.
+
 - Poprawiono zgodność importu SQL przy różnych regułach sortowania UTF-8. Dodano instrukcję wznowienia po błędzie 1267.
 
 - Przycisk otwierający jadłospis na stronie głównej ma etykietę „Zobacz aktualny jadłospis”.
