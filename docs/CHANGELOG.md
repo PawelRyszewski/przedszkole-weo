@@ -64,3 +64,8 @@
 ### Kategorie podstron w panelu
 
 - Edycja podstrony pozwala przypisać ją do kategorii pokazywanych przez przyciski nad listą. Własne kategorie pojawiają się w tym samym pasku.
+
+### Zwarta biblioteka mediów
+
+- Kategorie są dostępne jako przyciski z licznikami. Siatka ma stałe miniatury 96 × 72 px, a wąska lista 32 × 26 px. Nazwa pliku otwiera jego szczegóły i akcje.
+- Biblioteka zapamiętuje liczbę rekordów w przeglądarce. Można wyświetlić 25, 50, 100 albo wszystkie pliki i przypisać kategorię całemu zaznaczeniu.

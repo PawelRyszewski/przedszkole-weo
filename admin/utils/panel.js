@@ -1007,10 +1007,16 @@ if (mealEditor) {
 }
 
 const mediaBulk = document.querySelector("#media-bulk");
+const mediaPageSize = document.querySelector("[data-media-page-size]");
+if (mediaPageSize) {
+  mediaPageSize.elements.per_page.addEventListener("change", () => mediaPageSize.requestSubmit());
+  mediaPageSize.querySelector("button").hidden = true;
+}
+
 if (mediaBulk) {
   const all = mediaBulk.querySelector("[data-media-select-all]");
   const update = mediaBulk.querySelector("[data-media-selected]");
-  const boxes = Array.from(document.querySelectorAll('input[form="media-bulk"]'));
+  const boxes = Array.from(document.querySelectorAll('input[name="media_ids[]"][form="media-bulk"]'));
   mediaBulk.querySelector("[data-media-select-all-label]").hidden = false;
   const refreshSelection = () => {
     const checked = boxes.filter((box) => box.checked).length;
@@ -1023,6 +1029,10 @@ if (mediaBulk) {
     refreshSelection();
   });
   boxes.forEach((box) => box.addEventListener("change", refreshSelection));
+  mediaBulk.addEventListener("formdata", ({formData}) => {
+    formData.set("media_ids_json", JSON.stringify(boxes.filter((box) => box.checked).map((box) => box.value)));
+    formData.delete("media_ids[]");
+  });
   refreshSelection();
 }
 

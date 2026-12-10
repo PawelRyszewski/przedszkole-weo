@@ -71,3 +71,5 @@ Dane rozmiarów dla podglądu znajdują się wewnątrz artykułu, dzięki czemu 
 Grafiki jadłospisów otrzymały tytuły z ogłoszeń źródłowych. Aktualizacja zapisuje podpis, gdy pole biblioteki jest puste, więc zachowuje nazwy właściciela.
 
 Zastąpiono osobny filtr grup wspólną nawigacją kategorii. Ręczne przypisanie ma pierwszeństwo przed automatycznym przypisaniem na podstawie położenia podstrony. Nadal nie zmienia adresu ani jej miejsca w menu.
+
+Limit rekordów mediów jest preferencją przeglądarki. Widok wszystkich plików korzysta z leniwego ładowania miniatur, a szczegóły są pobierane dla otwartego pliku. Zaznaczenie masowe wysyła listę identyfikatorów w pojedynczym polu, z pominięciem limitu liczby pól formularza PHP.

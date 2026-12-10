@@ -112,3 +112,7 @@ Po zmianach bazy wgraj pliki aplikacji i publiczne zasoby wymienione w sekcjach 
 ### Wspólne kategorie podstron
 
 Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/pages.php` i `admin/templates/panel/page-editor.php`. Funkcja korzysta z istniejących tabel grup podstron. Jeśli zostały już zainstalowane, dodatkowy import SQL jest zbędny.
+
+### Kompaktowe widoki mediów
+
+Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/media-details.php`, `admin/templates/panel/media.php`, `admin/utils/panel.css` i `admin/utils/panel.js`. Sprawdź kategorię Jadłospisy oraz opcje liczby rekordów. Zmiana korzysta z istniejących tabel biblioteki.

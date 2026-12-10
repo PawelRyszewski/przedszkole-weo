@@ -30,7 +30,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261210-podpisy';
+    public const VERSION = '20261210-biblioteka';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
     public $section;
@@ -50,7 +50,8 @@ class CmsAdmin
     public const PAGE_GROUPS = ['all' => 'Wszystkie', 'offer' => 'Oferta edukacyjna', 'articles' => 'Aktualności i kronika', 'albums' => 'Albumy galerii', 'other' => 'Pozostałe'];
     // The media library view: files on this page, filter, search and counts.
     public $media = [];
-    private const MEDIA_PER_PAGE = 40;
+    private const MEDIA_PICKER_PER_PAGE = 40;
+    public const MEDIA_LIMITS = ['25' => '25', '50' => '50', '100' => '100', 'all' => 'Wszystkie'];
     private $mediaUsage;
     private ?array $mediaCategories = null;
     // Menus: items, own subpages to add, and whether the menu table exists yet.
@@ -354,40 +355,62 @@ class CmsAdmin
     // Library files on the current page, after the type filter (?type=image|audio|unused) and search (?q=).
     private function loadMedia()
     {
-        ['filter' => $filter, 'q' => $search, 'category' => $category, 'page' => $requested] = $this->loadMediaFilter();
-        $data = ['available' => false, 'items' => [], 'pages' => 1, 'found' => 0, 'counts' => ['all' => 0, 'image' => 0, 'audio' => 0, 'unused' => 0]] + $this->loadMediaFilter();
-        $data['page'] = 1;
+        $data = $this->loadMediaFilter() + [
+            'available' => false, 'items' => [], 'pages' => 1, 'found' => 0, 'details' => null,
+            'counts' => ['all' => 0, 'image' => 0, 'audio' => 0, 'unused' => 0], 'category_counts' => [],
+        ];
+        ['filter' => $filter, 'q' => $search, 'category' => $category, 'page' => $requested] = $data;
+        $picker = ($_GET['format'] ?? '') === 'json';
         $gallery = CmsMedia::galleryId($this->pdo);
         if (!$gallery) { return $data; }
         $data['available'] = true;
         $usage = $this->mediaUsage();
+        $detailId = !$picker && filter_var($_GET['details'] ?? null, FILTER_VALIDATE_INT) ? (int) $_GET['details'] : 0;
         $matching = [];
         foreach ($this->execute('SELECT i.id,i.name,i.title,a.category_id,c.name AS category_name FROM images i LEFT JOIN media_assignments a ON a.image_id=i.id LEFT JOIN media_categories c ON c.id=a.category_id WHERE i.id_gallery=? ORDER BY i.id DESC', [$gallery]) as $row) {
-            if ($category !== '' && (int) $row['category_id'] !== (int) $category) { continue; }
             $kind = CmsMedia::kind($row['name']);
             $unused = empty($usage[CmsMedia::url($row['name'])]);
-            $data['counts']['all']++;
-            if (isset($data['counts'][$kind])) { $data['counts'][$kind]++; }
-            if ($unused) { $data['counts']['unused']++; }
-            if (($filter === 'unused' && !$unused) || (in_array($filter, ['image', 'audio'], true) && $kind !== $filter)) { continue; }
+            $categoryId = (int) $row['category_id'];
+            $inCategory = $category === '' || $categoryId === (int) $category;
+            if ($detailId === (int) $row['id']) { $data['details'] = $this->mediaItem($row, $usage); }
             if ($search !== '' && mb_stripos($row['title'] . ' ' . basename((string) $row['name']), $search) === false) { continue; }
-            $matching[] = $row;
+            if ($inCategory) {
+                $data['counts']['all']++;
+                if (isset($data['counts'][$kind])) { $data['counts'][$kind]++; }
+                if ($unused) { $data['counts']['unused']++; }
+            }
+            if (($filter === 'unused' && !$unused) || (in_array($filter, ['image', 'audio'], true) && $kind !== $filter)) { continue; }
+            $data['category_counts'][$categoryId] = ($data['category_counts'][$categoryId] ?? 0) + 1;
+            if ($inCategory) { $matching[] = $row; }
         }
         $data['found'] = count($matching);
-        $data['pages'] = max(1, (int) ceil($data['found'] / self::MEDIA_PER_PAGE));
+        $limit = $picker ? self::MEDIA_PICKER_PER_PAGE : ($data['per_page'] === 'all' ? max(1, count($matching)) : (int) $data['per_page']);
+        $data['pages'] = max(1, (int) ceil($data['found'] / $limit));
         $data['page'] = min($data['pages'], $requested);
-        foreach (array_slice($matching, ($data['page'] - 1) * self::MEDIA_PER_PAGE, self::MEDIA_PER_PAGE) as $row) { $data['items'][] = $this->mediaItem($row, $usage); }
+        foreach (array_slice($matching, ($data['page'] - 1) * $limit, $limit) as $row) {
+            $data['items'][] = $this->mediaItem($row, $usage, $picker);
+        }
         return $data;
     }
+
     private function loadMediaFilter()
     {
         $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
         $category = $_GET['category'] ?? '';
+        $limit = $_GET['per_page'] ?? $_COOKIE['cms_media_limit'] ?? '25';
+        $limit = is_string($limit) && isset(self::MEDIA_LIMITS[$limit]) ? $limit : '25';
+        if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_GET['format'] ?? '') !== 'json'
+            && isset($_GET['per_page']) && ($_COOKIE['cms_media_limit'] ?? '') !== $limit) {
+            setcookie('cms_media_limit', $limit, [
+                'expires' => time() + 31536000, 'path' => '/admin', 'httponly' => true,
+                'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', 'samesite' => 'Lax',
+            ]);
+        }
         return [
             'filter' => in_array($_GET['type'] ?? '', ['image', 'audio', 'unused'], true) ? $_GET['type'] : 'all',
             'q' => is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']), 0, 100) : '',
             'page' => $page, 'category' => is_string($category) && preg_match('/^[0-9]{1,10}$/D', $category) ? $category : '',
-            'view' => ($_GET['view'] ?? '') === 'list' ? 'list' : 'grid',
+            'view' => ($_GET['view'] ?? '') === 'list' ? 'list' : 'grid', 'per_page' => $limit,
         ];
     }
 
@@ -452,35 +475,48 @@ class CmsAdmin
             return;
         }
 
-        $ids = $_POST['media_ids'] ?? null;
-        if (!is_array($ids) || !$ids || count($ids) > self::MEDIA_PER_PAGE) {
+        $encoded = $_POST['media_ids_json'] ?? '';
+        $ids = is_string($encoded) && $encoded !== '' ? json_decode($encoded, true, 2) : ($_POST['media_ids'] ?? null);
+        if (!is_array($ids) || !$ids || !array_is_list($ids)) {
             throw new InvalidArgumentException('Zaznacz pliki, których kategoria ma się zmienić.');
+        }
+        if ($encoded === '' && $this->media['per_page'] === 'all' && !isset($_POST['media_complete'])) {
+            throw new InvalidArgumentException('W przeglądarce bez JavaScript wybierz mniejszą liczbę rekordów na stronie.');
         }
         $ids = array_unique(array_map(fn($id) => $this->id($id, false), $ids));
         sort($ids, SORT_NUMERIC);
         $category = $this->uploadCategory('media_category');
-        $scope = ' AND id_gallery=' . (int) CmsMedia::galleryId($this->pdo) . ' FOR UPDATE';
-        foreach ($ids as $image) {
-            $this->existing('images', $image, $scope);
-            $this->assignMedia($image, $category);
+        $gallery = (int) CmsMedia::galleryId($this->pdo);
+        foreach (array_chunk($ids, 500) as $batch) {
+            $placeholders = implode(',', array_fill(0, count($batch), '?'));
+            $rows = $this->execute("SELECT id FROM images WHERE id_gallery=? AND id IN ($placeholders) ORDER BY id FOR UPDATE", [$gallery, ...$batch])->fetchAll(PDO::FETCH_COLUMN);
+            if (count($rows) !== count($batch)) { throw new OutOfBoundsException('Lista mediów się zmieniła. Odśwież stronę i spróbuj ponownie.'); }
+            if ($category) {
+                $this->execute(
+                    "INSERT INTO media_assignments (image_id,category_id) SELECT id,? FROM images WHERE id IN ($placeholders) ON DUPLICATE KEY UPDATE category_id=?",
+                    [$category, ...$batch, $category]
+                );
+            } else {
+                $this->execute("DELETE FROM media_assignments WHERE image_id IN ($placeholders)", $batch);
+            }
         }
         $this->message = 'Zapisano kategorię dla zaznaczonych plików: ' . count($ids) . '.';
         $this->redirect = $this->mediaQuery();
     }
 
     // Everything the panel shows about one library file.
-    public function mediaItem(array $row, ?array $usage = null)
+    public function mediaItem(array $row, ?array $usage = null, bool $metadata = true)
     {
         $url = CmsMedia::url($row['name']);
         $kind = CmsMedia::kind($url);
         $exists = CmsMedia::localFile($url) !== '';
         $file = dirname(__DIR__) . rawurldecode($url);
-        $size = $exists && $kind === 'image' && CmsMedia::extension($url) !== 'svg' ? @getimagesize($file) : false;
+        $size = $metadata && $exists && $kind === 'image' && CmsMedia::extension($url) !== 'svg' ? @getimagesize($file) : false;
         return [
             'id' => (int) $row['id'], 'title' => (string) $row['title'], 'category' => $row['category_name'] ?? '', 'url' => $url, 'kind' => $kind, 'label' => CmsMedia::label($url),
             'file' => basename($url), 'exists' => $exists, 'builtin' => !str_starts_with($url, '/uploads/'),
             'thumb' => $exists && $kind === 'image' ? $this->mediaThumb($url, $row['name']) : '',
-            'bytes' => $exists ? (int) filesize($file) : 0, 'width' => $size[0] ?? null, 'height' => $size[1] ?? null,
+            'bytes' => $metadata && $exists ? (int) filesize($file) : 0, 'width' => $size[0] ?? null, 'height' => $size[1] ?? null,
             'usage' => ($usage ?? $this->mediaUsage())[$url] ?? [],
         ];
     }
@@ -514,7 +550,7 @@ class CmsAdmin
     // The current library view (filter, search, page) for links and returns after saving.
     public function mediaQuery(array $change = [])
     {
-        $query = array_filter(['section' => 'media', 'type' => $this->media['filter'] ?? 'all', 'q' => $this->media['q'] ?? '', 'page' => $this->media['page'] ?? 1, 'category' => $this->media['category'] ?? '', 'view' => ($this->media['view'] ?? '') === 'list' ? 'list' : ''], fn($value, $key) => !($key === 'type' && $value === 'all') && $value !== '' && !($key === 'page' && (int) $value === 1), ARRAY_FILTER_USE_BOTH);
+        $query = array_filter(['section' => 'media', 'type' => $this->media['filter'] ?? 'all', 'q' => $this->media['q'] ?? '', 'page' => $this->media['page'] ?? 1, 'category' => $this->media['category'] ?? '', 'view' => ($this->media['view'] ?? '') === 'list' ? 'list' : '', 'per_page' => $this->media['per_page'] ?? ''], fn($value, $key) => !($key === 'type' && $value === 'all') && $value !== '' && !($key === 'page' && (int) $value === 1), ARRAY_FILTER_USE_BOTH);
         $query = array_filter(array_replace($query, $change), fn($value) => $value !== null && $value !== '');
         return '/admin/cms?' . http_build_query($query);
     }
@@ -863,7 +899,7 @@ class CmsAdmin
             $this->execute('UPDATE images SET title=? WHERE id=?', [$this->text('title', 255), $id]);
             $this->message = 'Nazwa pliku zapisana.';
             $this->media = $this->loadMediaFilter();
-            $this->redirect = $this->mediaQuery() . '#media-' . $id;
+            $this->redirect = $this->mediaQuery(['details' => $id]) . '#media-details';
         } elseif ($action === 'media_delete' && $this->section === 'media') {
             $this->lockWeeklyMenu();
             $row = $this->existing('images', $id, ' AND id_gallery=' . (int) CmsMedia::galleryId($this->pdo));
