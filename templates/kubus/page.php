@@ -26,8 +26,10 @@ $decoration = $hero === '' && ($mealPage || $childCount > 0) ? CmsContent::image
                 $canonicalPath === '/dokumenty' => ' page-copy--documents',
                 default => '',
             }; ?>
-            <article class="page-copy<?= $copyStyle ?>"<?= $galleryImages ? ' data-photo-gallery' : '' ?>><?= $page['content'] ?></article>
-            <?php if ($galleryImages): ?><script type="application/json" id="photo-gallery-sizes"><?= json_encode($galleryImages, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) ?></script><?php endif ?>
+            <article class="page-copy<?= $copyStyle ?>"<?= $galleryImages ? ' data-photo-gallery' : '' ?>>
+                <?= $page['content'] ?>
+                <?php if ($galleryImages): ?><script type="application/json" id="photo-gallery-sizes"><?= json_encode($galleryImages, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) ?></script><?php endif ?>
+            </article>
         <?php endif ?>
         <?php if ($children): ?>
             <ul class="page-cards" role="list">

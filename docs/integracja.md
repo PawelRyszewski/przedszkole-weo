@@ -65,3 +65,5 @@ Publiczne podstrony korzystają z pełnej szerokości głównego kontenera. Pagi
 Albumy korzystają z lokalnego PhotoSwipe 5.4.4 (licencja MIT). Widok listy używa istniejących miniatur, a pełne pliki są pobierane przy otwarciu podglądu. Bibliotekę ładuje tylko podstrona ze zdjęciami do powiększenia.
 
 Pomiar rozmiaru obrazów objął 9612 WebP po imporcie. Mediana to 29 205 B, a największy plik ma 338 742 B. Porównano 33 oryginały albumów o wielkości co najmniej 192 KiB. Ponowny zapis testowanych plików przy zachowaniu rozdzielczości nie dał zarazem co najmniej 15% oszczędności i PSNR co najmniej 36 dB. Zachowano pliki i 4657 istniejących miniatur.
+
+Dane rozmiarów dla podglądu znajdują się wewnątrz artykułu, dzięki czemu po artykule zachowany jest odstęp przed listą podstron.

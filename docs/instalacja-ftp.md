@@ -90,3 +90,5 @@ Wgraj `utils/css/site.css`, następnie `templates/kubus/layout.php` i `templates
 ## Podgląd zdjęć na podstronach
 
 Wgraj `utils/vendor/photoswipe/`, `utils/js/photo-gallery.js`, `utils/css/site.css` i `CLASS/CmsPageImages.class.php`, następnie `bootstrap.php`, `templates/kubus/layout.php` i `templates/kubus/page.php`. Otwórz album i sprawdź podgląd zdjęcia, strzałki oraz zamknięcie klawiszem Esc. Zmiana nie wymaga SQL.
+
+Korekta odstępu między zdjęciami a listą podstron znajduje się w `templates/kubus/page.php`. Pliki `utils/vendor/photoswipe/LICENSE` i `utils/vendor/photoswipe/photoswipe.css` mają ujednolicone zakończenia linii. Zmiana nie wymaga SQL.

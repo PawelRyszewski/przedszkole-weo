@@ -55,3 +55,4 @@
 ### Podgląd zdjęć
 
 - Albumy i zdjęcia w treści podstron otwierają się w PhotoSwipe. Podgląd pokazuje pełny obraz, obsługuje strzałki, gesty, powiększenie i powrót fokusu po zamknięciu.
+- Podgląd zdjęć zachowuje odstęp między treścią podstrony a listą jej podstron.
