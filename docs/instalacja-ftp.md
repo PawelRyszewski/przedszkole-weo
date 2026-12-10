@@ -92,3 +92,19 @@ Wgraj `utils/css/site.css`, następnie `templates/kubus/layout.php` i `templates
 Wgraj `utils/vendor/photoswipe/`, `utils/js/photo-gallery.js`, `utils/css/site.css` i `CLASS/CmsPageImages.class.php`, następnie `bootstrap.php`, `templates/kubus/layout.php` i `templates/kubus/page.php`. Otwórz album i sprawdź podgląd zdjęcia, strzałki oraz zamknięcie klawiszem Esc. Zmiana nie wymaga SQL.
 
 Korekta odstępu między zdjęciami a listą podstron znajduje się w `templates/kubus/page.php`. Pliki `utils/vendor/photoswipe/LICENSE` i `utils/vendor/photoswipe/photoswipe.css` mają ujednolicone zakończenia linii. Zmiana nie wymaga SQL.
+
+## Podpisy grafik jadłospisów
+
+Po aktualizacji kategorii zaimportuj `database/aktualizacje/20261210-podpisy-jadlospisow.sql`. Skrypt uzupełnia puste nazwy grafik tytułami źródłowymi. Wgraj `CLASS/CmsAdmin.class.php` i `admin/utils/panel.css`, a w bibliotece Jadłospisy sprawdź nazwę i wyszukiwanie po dacie.
+
+### Kolejność aktualizacji istniejącej instalacji
+
+W phpMyAdmin wykonaj kopię bazy. Jeżeli wcześniejszy import urwał się na błędzie 1064, dokończ najpierw aktualizację audytu treści według opisanej procedury. Następnie wczytaj pliki z `database/aktualizacje/` w kolejności:
+
+1. `20261210-kategorie-mediow.sql`
+2. `20261210-wazne-informacje.sql`
+3. `20261210-grupy-podstron.sql`
+4. `20261210-statystyki.sql`
+5. `20261210-podpisy-jadlospisow.sql`
+
+Po zmianach bazy wgraj pliki aplikacji i publiczne zasoby wymienione w sekcjach powyżej. Dla nowej, pustej bazy wystarczy `database/instalacja.sql.gz` lub odpowiadający mu plik SQL.
