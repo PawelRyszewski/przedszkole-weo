@@ -25,7 +25,7 @@
     </details>
 </aside>
 
-<dialog class="site-dialog meal-dialog" id="meal-dialog" aria-labelledby="meal-dialog-title">
+<dialog class="site-dialog meal-dialog<?= $menu['mode'] === 'table' ? ' meal-dialog--weekly' : '' ?>" id="meal-dialog" aria-labelledby="meal-dialog-title">
     <div class="dialog-header">
         <div>
             <h2 id="meal-dialog-title">Jadłospis</h2>

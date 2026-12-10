@@ -1,7 +1,6 @@
 <?php
 $notices = array_filter(KubusHome::notices(), fn($notice) => $notice['is_visible'] && ($notice['title'] !== '' || $notice['content'] !== ''));
-$layout = fn($notice) => ($notice['layout'] ?? 'auto') === 'auto' ? ($notice['block_key'] === 'standards' ? 'banner' : 'auto') : $notice['layout'];
-$cards = array_filter($notices, fn($notice) => $layout($notice) !== 'banner');
+$cards = array_filter($notices, fn($notice) => KubusHome::noticeVariant($notice) !== 'banner');
 $tags = [
     'photographer' => 'Wydarzenie', 'activities' => 'Zajęcia fakultatywne', 'health' => 'Zdrowie',
     'language' => 'Kultura języka', 'media' => 'Tablety i telefony',
@@ -25,9 +24,8 @@ $noticeIcon = static function (array $notice) {
         <?php if ($cards): ?>
         <div class="parents-grid">
             <?php foreach ($cards as $notice):
-                $style = $layout($notice);
                 $key = $notice['block_key'];
-                $variant = $style === 'auto' ? ($key === 'photographer' ? 'photo' : $key) : $style;
+                $variant = KubusHome::noticeVariant($notice);
                 $tag = $tags[$key] ?? '';
                 $icon = $notice['selected_icon'] ?? 'auto';
                 $hasIcon = $icon !== 'none' && ($icon !== 'auto' || $notice['icon'] !== '');
@@ -43,7 +41,7 @@ $noticeIcon = static function (array $notice) {
         </div>
         <?php endif ?>
         <?php foreach ($notices as $notice): ?>
-            <?php if ($layout($notice) !== 'banner') continue; ?>
+            <?php if (KubusHome::noticeVariant($notice) !== 'banner') continue; ?>
             <aside class="parents-strip"<?= $notice['title'] !== '' ? ' aria-label="' . e($notice['title']) . '"' : '' ?>>
                 <?php $noticeIcon($notice) ?>
                 <div class="notice-copy">

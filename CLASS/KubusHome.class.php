@@ -40,6 +40,18 @@ final class KubusHome
         return ($settings['home_' . $key] ?? '1') === '1';
     }
 
+    public static function noticeVariant(array $notice, ?string $layout = null): string
+    {
+        $layout ??= $notice['layout'] ?? 'auto';
+        if ($layout !== 'auto' && isset(self::NOTICE_LAYOUTS[$layout])) { return $layout; }
+        return match ($notice['block_key'] ?? '') {
+            'standards' => 'banner',
+            'photographer' => 'photo',
+            'activities', 'health', 'language', 'media' => $notice['block_key'],
+            default => 'card',
+        };
+    }
+
     public static function notices(): array
     {
         try {
@@ -48,6 +60,43 @@ final class KubusHome
             if ($error->getCode() !== '42S02') { throw $error; }
             return CmsContent::query('SELECT * FROM home_notices ORDER BY sort_order,id');
         }
+    }
+
+    public static function newsData(array $settings): array
+    {
+        $data = json_decode($settings['home_news_selection'] ?? '', true);
+        $count = (int) ($data['count'] ?? 2);
+        return [
+            'mode' => ($data['mode'] ?? '') === 'manual' ? 'manual' : 'latest',
+            'count' => in_array($count, [2, 3, 4, 5], true) ? $count : 2,
+            'articles' => is_array($data['articles'] ?? null) ? array_values(array_filter($data['articles'], 'is_int')) : [],
+        ];
+    }
+
+    public static function newsArticles(?array $ids = null, ?int $limit = null): array
+    {
+        if ($ids === []) { return []; }
+        $root = CmsSite::find('/aktualnosci');
+        if (!$root) { return []; }
+        $sql = "SELECT id,title,url,public_path,event_date
+                FROM pages
+                WHERE parent_id=? AND type='subpage' AND category=? AND is_published=1";
+        $params = [(int) $root['id'], (int) $root['category']];
+        if ($ids !== null) {
+            $sql .= ' AND id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')';
+            $params = [...$params, ...$ids];
+        }
+        $sql .= " ORDER BY CASE
+            WHEN event_date REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN event_date
+            WHEN public_path IS NULL THEN DATE(created_at)
+            ELSE NULL END DESC, id DESC";
+        if ($limit !== null) { $sql .= ' LIMIT ' . max(0, $limit); }
+        return CmsContent::query($sql, $params);
+    }
+
+    public static function articleDate(array $article): ?DateTimeImmutable
+    {
+        return self::menuDate($article['event_date'] ?? '');
     }
 
     public static function menuData(array $settings): array
@@ -62,6 +111,7 @@ final class KubusHome
             'image' => $data['image'] ?? '',
             'image_alt' => $data['image_alt'] ?? '',
             'allergens' => $data['allergens'] ?? '',
+            'fruit_days' => is_array($data['fruit_days'] ?? null) ? $data['fruit_days'] : [],
             'meals' => is_array($data['meals'] ?? null) ? $data['meals'] : [],
         ];
     }
@@ -99,6 +149,13 @@ final class KubusHome
         $result['allergens'] = self::menuText($input['allergens'] ?? '', 2000, 'Informacja o alergenach');
         if (!is_array($input['meals'] ?? [])) {
             throw new InvalidArgumentException('Nieprawidłowe dane posiłków.');
+        }
+
+        if (isset($input['fruit_days'])) {
+            if (!is_array($input['fruit_days'])) { throw new InvalidArgumentException('Nieprawidłowe dane owoców.'); }
+            foreach (self::DAYS as $day => $name) {
+                $result['fruit_days'][$day] = self::menuText($input['fruit_days'][$day] ?? '', 160, 'Owoce');
+            }
         }
 
         foreach (self::MEALS as $key => $label) {

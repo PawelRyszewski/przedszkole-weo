@@ -20,6 +20,7 @@ $primaryActions = [
 <link rel="icon" href="/utils/images/favicon.svg" type="image/svg+xml">
 <script>document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="/admin/utils/panel.css?v=<?= self::VERSION ?>">
+<?php if ($this->section === 'meals'): ?><link rel="stylesheet" href="/utils/css/meal-week.css?v=1"><?php endif ?>
 <?php if (in_array($this->section, ['menu'], true) && !$this->editing): ?><script src="/admin/utils/vendor/sortable/Sortable.min.js?v=1.15.6" defer></script>
 <?php endif ?>
 <script src="/admin/utils/panel.js?v=<?= self::VERSION ?>" defer></script>

@@ -60,3 +60,33 @@
 ### Podpisy grafik jadłospisów
 
 - Nadano grafikom jadłospisów podpisy z opublikowanych wpisów. Na telefonie przycisk zamykania biblioteki mieści się przy tytule, a wyniki układają się od góry.
+
+### Kategorie podstron w panelu
+
+- Edycja podstrony pozwala przypisać ją do kategorii pokazywanych przez przyciski nad listą. Własne kategorie pojawiają się w tym samym pasku.
+
+### Zwarta biblioteka mediów
+
+- Kategorie są dostępne jako przyciski z licznikami. Siatka ma stałe miniatury 96 × 72 px, a wąska lista 32 × 26 px. Nazwa pliku otwiera jego szczegóły i akcje.
+- Biblioteka zapamiętuje liczbę rekordów w przeglądarce. Można wyświetlić 25, 50, 100 albo wszystkie pliki i przypisać kategorię całemu zaznaczeniu.
+
+### Aktualności na stronie głównej
+
+- Panel pozwala wybrać 2, 3, 4 lub 5 najnowszych wpisów albo wskazać konkretne opublikowane aktualności. Tytuły prowadzą do rzeczywistych artykułów.
+
+### Podgląd kart ważnych informacji
+
+- Formularz karty pokazuje na żywo wybrany układ, ikonę, tytuł i skrót treści. Podgląd używa stylów publicznych kart.
+
+### Podstrona „O przedszkolu”
+
+- Dodano layout z wprowadzeniem, nawigacją po treści i ośmioma sekcjami. Długie dokumenty prawne są rozwijane. Dwie ilustracje poglądowe mają osobne warianty WebP dla różnych szerokości ekranu.
+
+### Tygodniowa tabela jadłospisu
+
+- Szablony mają podgląd pełnego tygodnia, z dniami w wierszach oraz osobnymi kolumnami na posiłki i owoce. Kody alergenów i legenda są wyróżnione.
+- Tabela przechodzi na układ dziennych kart przy małej szerokości. Owoce można edytować dla każdego dnia, a pusta kolumna jest pomijana.
+
+### Dostęp do biblioteki mediów
+
+- Wgrywanie plików i zarządzanie kategoriami są rozwijane, aby lista oraz filtry były wyżej po otwarciu biblioteki.

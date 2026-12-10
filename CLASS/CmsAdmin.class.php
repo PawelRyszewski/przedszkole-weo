@@ -16,7 +16,7 @@ class CmsAdmin
     ];
     // Human names for fields in validation messages.
     private const FIELD_LABELS = [
-        'category_name' => 'Nazwa kategorii', 'page_group_new' => 'Nazwa grupy', 'notice_title' => 'Tytuł karty', 'notice_content' => 'Treść karty',
+        'category_name' => 'Nazwa kategorii', 'page_group_new' => 'Nazwa kategorii', 'notice_title' => 'Tytuł karty', 'notice_content' => 'Treść karty',
         'title' => 'Nazwa', 'slug' => 'Adres strony', 'starts_at' => 'Data i godzina', 'lineup' => 'Lineup',
         'description_pl' => 'Opis po polsku', 'description_en' => 'Opis po angielsku', 'ticket_url' => 'Link do biletów', 'poster' => 'Plakat',
         'question_pl' => 'Pytanie po polsku', 'answer_pl' => 'Odpowiedź po polsku', 'question_en' => 'Pytanie po angielsku', 'answer_en' => 'Odpowiedź po angielsku',
@@ -30,7 +30,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261210-podpisy';
+    public const VERSION = '20261210-biblioteka-zwinieta';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
     public $section;
@@ -50,7 +50,8 @@ class CmsAdmin
     public const PAGE_GROUPS = ['all' => 'Wszystkie', 'offer' => 'Oferta edukacyjna', 'articles' => 'Aktualności i kronika', 'albums' => 'Albumy galerii', 'other' => 'Pozostałe'];
     // The media library view: files on this page, filter, search and counts.
     public $media = [];
-    private const MEDIA_PER_PAGE = 40;
+    private const MEDIA_PICKER_PER_PAGE = 40;
+    public const MEDIA_LIMITS = ['25' => '25', '50' => '50', '100' => '100', 'all' => 'Wszystkie'];
     private $mediaUsage;
     private ?array $mediaCategories = null;
     // Menus: items, own subpages to add, and whether the menu table exists yet.
@@ -214,6 +215,26 @@ class CmsAdmin
             . $this->icon('eye') . $this->icon('eye-off') . '<span class="pt-eye-text">' . $label . '</span></button></form>';
     }
 
+    public function pageCategoryKey(int $id): string
+    {
+        $name = $this->pageGroups[$id] ?? '';
+        if ($name === '') { return 'auto'; }
+        foreach (array_diff_key(self::PAGE_GROUPS, ['all' => true]) as $key => $label) {
+            if (mb_strtolower($name) === mb_strtolower($label)) { return $key; }
+        }
+        return 'custom-' . $id;
+    }
+
+    public function pageCategoryLabels(): array
+    {
+        $labels = self::PAGE_GROUPS;
+        foreach ($this->pageGroups as $id => $name) {
+            $key = $this->pageCategoryKey((int) $id);
+            $labels[$key] ??= $name;
+        }
+        return $labels;
+    }
+
     private function loadPageList()
     {
         $rows = array_values(array_filter($this->records, fn($row) => empty($row['route']) && !$this->isHiddenPage($row)));
@@ -223,6 +244,8 @@ class CmsAdmin
             if (($row['url'] ?? '') === 'galeria') { $gallery = (int) $row['id']; }
         }
         $groupOf = function ($row) use ($offer, $gallery) {
+            $assigned = $this->pageCategoryKey((int) $row['page_group_id']);
+            if ($assigned !== 'auto') { return $assigned; }
             $parent = (int) ($row['parent_id'] ?? 0);
             return match (true) {
                 (bool) preg_match('~^/(?:aktualnosci|kronika)/.+~', $row['public_path'] ?? '') => 'articles',
@@ -231,28 +254,31 @@ class CmsAdmin
                 default => 'other',
             };
         };
-        $group = is_string($_GET['group'] ?? null) && isset(self::PAGE_GROUPS[$_GET['group']]) ? $_GET['group'] : 'all';
-        $customGroup = filter_var($_GET['page_group'] ?? null, FILTER_VALIDATE_INT);
-        $customGroup = isset($this->pageGroups[$customGroup]) ? $customGroup : 0;
+        $labels = $this->pageCategoryLabels();
+        $legacy = (int) (filter_var($_GET['page_group'] ?? null, FILTER_VALIDATE_INT) ?: 0);
+        $selected = $legacy ? $this->pageCategoryKey($legacy) : ($_GET['group'] ?? 'all');
+        $group = is_string($selected) && isset($labels[$selected]) ? $selected : 'all';
         $search = is_string($_GET['q'] ?? null) ? trim(mb_substr($_GET['q'], 0, 100)) : '';
-        $counts = array_fill_keys(array_keys(self::PAGE_GROUPS), 0);
+        $counts = array_fill_keys(array_keys($labels), 0);
         $found = [];
         foreach ($rows as $row) {
-            if ($customGroup && (int) $row['page_group_id'] !== $customGroup) { continue; }
             if ($search !== '' && mb_stripos($row['title'] . ' ' . $row['url'] . ' ' . ($row['public_path'] ?? ''), $search) === false) { continue; }
             $key = $groupOf($row);
             $counts['all']++; $counts[$key]++;
-            if ($group === 'all' || $group === $key) { $found[] = $row; }
+            if ($group === 'all' || $group === $key) {
+                $row['page_category_label'] = $labels[$key];
+                $found[] = $row;
+            }
         }
         $pages = max(1, (int) ceil(count($found) / self::PAGES_PER_PAGE));
         $page = min($pages, filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1);
-        return ['rows' => array_slice($found, ($page - 1) * self::PAGES_PER_PAGE, self::PAGES_PER_PAGE), 'group' => $group, 'page_group' => $customGroup, 'q' => $search, 'counts' => $counts, 'found' => count($found), 'total' => count($rows), 'page' => $page, 'pages' => $pages];
+        return ['rows' => array_slice($found, ($page - 1) * self::PAGES_PER_PAGE, self::PAGES_PER_PAGE), 'group' => $group, 'q' => $search, 'counts' => $counts, 'found' => count($found), 'total' => count($rows), 'page' => $page, 'pages' => $pages];
     }
     // Address of the subpage list with the current group, search and page, changed as given.
     public function pageListQuery(array $change = [])
     {
         $list = $this->pageList;
-        $query = array_filter(['section' => 'pages', 'group' => $list['group'] ?? 'all', 'page_group' => ($list['page_group'] ?? 0) ?: '', 'q' => $list['q'] ?? '', 'page' => $list['page'] ?? 1], fn($value, $key) => !($key === 'group' && $value === 'all') && $value !== '' && !($key === 'page' && (int) $value === 1), ARRAY_FILTER_USE_BOTH);
+        $query = array_filter(['section' => 'pages', 'group' => $list['group'] ?? 'all', 'q' => $list['q'] ?? '', 'page' => $list['page'] ?? 1], fn($value, $key) => !($key === 'group' && $value === 'all') && $value !== '' && !($key === 'page' && (int) $value === 1), ARRAY_FILTER_USE_BOTH);
         $query = array_filter(array_replace($query, $change), fn($value) => $value !== null && $value !== '');
         return '/admin/cms?' . http_build_query($query);
     }
@@ -329,40 +355,62 @@ class CmsAdmin
     // Library files on the current page, after the type filter (?type=image|audio|unused) and search (?q=).
     private function loadMedia()
     {
-        ['filter' => $filter, 'q' => $search, 'category' => $category, 'page' => $requested] = $this->loadMediaFilter();
-        $data = ['available' => false, 'items' => [], 'pages' => 1, 'found' => 0, 'counts' => ['all' => 0, 'image' => 0, 'audio' => 0, 'unused' => 0]] + $this->loadMediaFilter();
-        $data['page'] = 1;
+        $data = $this->loadMediaFilter() + [
+            'available' => false, 'items' => [], 'pages' => 1, 'found' => 0, 'details' => null,
+            'counts' => ['all' => 0, 'image' => 0, 'audio' => 0, 'unused' => 0], 'category_counts' => [],
+        ];
+        ['filter' => $filter, 'q' => $search, 'category' => $category, 'page' => $requested] = $data;
+        $picker = ($_GET['format'] ?? '') === 'json';
         $gallery = CmsMedia::galleryId($this->pdo);
         if (!$gallery) { return $data; }
         $data['available'] = true;
         $usage = $this->mediaUsage();
+        $detailId = !$picker && filter_var($_GET['details'] ?? null, FILTER_VALIDATE_INT) ? (int) $_GET['details'] : 0;
         $matching = [];
         foreach ($this->execute('SELECT i.id,i.name,i.title,a.category_id,c.name AS category_name FROM images i LEFT JOIN media_assignments a ON a.image_id=i.id LEFT JOIN media_categories c ON c.id=a.category_id WHERE i.id_gallery=? ORDER BY i.id DESC', [$gallery]) as $row) {
-            if ($category !== '' && (int) $row['category_id'] !== (int) $category) { continue; }
             $kind = CmsMedia::kind($row['name']);
             $unused = empty($usage[CmsMedia::url($row['name'])]);
-            $data['counts']['all']++;
-            if (isset($data['counts'][$kind])) { $data['counts'][$kind]++; }
-            if ($unused) { $data['counts']['unused']++; }
-            if (($filter === 'unused' && !$unused) || (in_array($filter, ['image', 'audio'], true) && $kind !== $filter)) { continue; }
+            $categoryId = (int) $row['category_id'];
+            $inCategory = $category === '' || $categoryId === (int) $category;
+            if ($detailId === (int) $row['id']) { $data['details'] = $this->mediaItem($row, $usage); }
             if ($search !== '' && mb_stripos($row['title'] . ' ' . basename((string) $row['name']), $search) === false) { continue; }
-            $matching[] = $row;
+            if ($inCategory) {
+                $data['counts']['all']++;
+                if (isset($data['counts'][$kind])) { $data['counts'][$kind]++; }
+                if ($unused) { $data['counts']['unused']++; }
+            }
+            if (($filter === 'unused' && !$unused) || (in_array($filter, ['image', 'audio'], true) && $kind !== $filter)) { continue; }
+            $data['category_counts'][$categoryId] = ($data['category_counts'][$categoryId] ?? 0) + 1;
+            if ($inCategory) { $matching[] = $row; }
         }
         $data['found'] = count($matching);
-        $data['pages'] = max(1, (int) ceil($data['found'] / self::MEDIA_PER_PAGE));
+        $limit = $picker ? self::MEDIA_PICKER_PER_PAGE : ($data['per_page'] === 'all' ? max(1, count($matching)) : (int) $data['per_page']);
+        $data['pages'] = max(1, (int) ceil($data['found'] / $limit));
         $data['page'] = min($data['pages'], $requested);
-        foreach (array_slice($matching, ($data['page'] - 1) * self::MEDIA_PER_PAGE, self::MEDIA_PER_PAGE) as $row) { $data['items'][] = $this->mediaItem($row, $usage); }
+        foreach (array_slice($matching, ($data['page'] - 1) * $limit, $limit) as $row) {
+            $data['items'][] = $this->mediaItem($row, $usage, $picker);
+        }
         return $data;
     }
+
     private function loadMediaFilter()
     {
         $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
         $category = $_GET['category'] ?? '';
+        $limit = $_GET['per_page'] ?? $_COOKIE['cms_media_limit'] ?? '25';
+        $limit = is_string($limit) && isset(self::MEDIA_LIMITS[$limit]) ? $limit : '25';
+        if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_GET['format'] ?? '') !== 'json'
+            && isset($_GET['per_page']) && ($_COOKIE['cms_media_limit'] ?? '') !== $limit) {
+            setcookie('cms_media_limit', $limit, [
+                'expires' => time() + 31536000, 'path' => '/admin', 'httponly' => true,
+                'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', 'samesite' => 'Lax',
+            ]);
+        }
         return [
             'filter' => in_array($_GET['type'] ?? '', ['image', 'audio', 'unused'], true) ? $_GET['type'] : 'all',
             'q' => is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']), 0, 100) : '',
             'page' => $page, 'category' => is_string($category) && preg_match('/^[0-9]{1,10}$/D', $category) ? $category : '',
-            'view' => ($_GET['view'] ?? '') === 'list' ? 'list' : 'grid',
+            'view' => ($_GET['view'] ?? '') === 'list' ? 'list' : 'grid', 'per_page' => $limit,
         ];
     }
 
@@ -427,35 +475,48 @@ class CmsAdmin
             return;
         }
 
-        $ids = $_POST['media_ids'] ?? null;
-        if (!is_array($ids) || !$ids || count($ids) > self::MEDIA_PER_PAGE) {
+        $encoded = $_POST['media_ids_json'] ?? '';
+        $ids = is_string($encoded) && $encoded !== '' ? json_decode($encoded, true, 2) : ($_POST['media_ids'] ?? null);
+        if (!is_array($ids) || !$ids || !array_is_list($ids)) {
             throw new InvalidArgumentException('Zaznacz pliki, których kategoria ma się zmienić.');
+        }
+        if ($encoded === '' && $this->media['per_page'] === 'all' && !isset($_POST['media_complete'])) {
+            throw new InvalidArgumentException('W przeglądarce bez JavaScript wybierz mniejszą liczbę rekordów na stronie.');
         }
         $ids = array_unique(array_map(fn($id) => $this->id($id, false), $ids));
         sort($ids, SORT_NUMERIC);
         $category = $this->uploadCategory('media_category');
-        $scope = ' AND id_gallery=' . (int) CmsMedia::galleryId($this->pdo) . ' FOR UPDATE';
-        foreach ($ids as $image) {
-            $this->existing('images', $image, $scope);
-            $this->assignMedia($image, $category);
+        $gallery = (int) CmsMedia::galleryId($this->pdo);
+        foreach (array_chunk($ids, 500) as $batch) {
+            $placeholders = implode(',', array_fill(0, count($batch), '?'));
+            $rows = $this->execute("SELECT id FROM images WHERE id_gallery=? AND id IN ($placeholders) ORDER BY id FOR UPDATE", [$gallery, ...$batch])->fetchAll(PDO::FETCH_COLUMN);
+            if (count($rows) !== count($batch)) { throw new OutOfBoundsException('Lista mediów się zmieniła. Odśwież stronę i spróbuj ponownie.'); }
+            if ($category) {
+                $this->execute(
+                    "INSERT INTO media_assignments (image_id,category_id) SELECT id,? FROM images WHERE id IN ($placeholders) ON DUPLICATE KEY UPDATE category_id=?",
+                    [$category, ...$batch, $category]
+                );
+            } else {
+                $this->execute("DELETE FROM media_assignments WHERE image_id IN ($placeholders)", $batch);
+            }
         }
         $this->message = 'Zapisano kategorię dla zaznaczonych plików: ' . count($ids) . '.';
         $this->redirect = $this->mediaQuery();
     }
 
     // Everything the panel shows about one library file.
-    public function mediaItem(array $row, ?array $usage = null)
+    public function mediaItem(array $row, ?array $usage = null, bool $metadata = true)
     {
         $url = CmsMedia::url($row['name']);
         $kind = CmsMedia::kind($url);
         $exists = CmsMedia::localFile($url) !== '';
         $file = dirname(__DIR__) . rawurldecode($url);
-        $size = $exists && $kind === 'image' && CmsMedia::extension($url) !== 'svg' ? @getimagesize($file) : false;
+        $size = $metadata && $exists && $kind === 'image' && CmsMedia::extension($url) !== 'svg' ? @getimagesize($file) : false;
         return [
             'id' => (int) $row['id'], 'title' => (string) $row['title'], 'category' => $row['category_name'] ?? '', 'url' => $url, 'kind' => $kind, 'label' => CmsMedia::label($url),
             'file' => basename($url), 'exists' => $exists, 'builtin' => !str_starts_with($url, '/uploads/'),
             'thumb' => $exists && $kind === 'image' ? $this->mediaThumb($url, $row['name']) : '',
-            'bytes' => $exists ? (int) filesize($file) : 0, 'width' => $size[0] ?? null, 'height' => $size[1] ?? null,
+            'bytes' => $metadata && $exists ? (int) filesize($file) : 0, 'width' => $size[0] ?? null, 'height' => $size[1] ?? null,
             'usage' => ($usage ?? $this->mediaUsage())[$url] ?? [],
         ];
     }
@@ -489,7 +550,7 @@ class CmsAdmin
     // The current library view (filter, search, page) for links and returns after saving.
     public function mediaQuery(array $change = [])
     {
-        $query = array_filter(['section' => 'media', 'type' => $this->media['filter'] ?? 'all', 'q' => $this->media['q'] ?? '', 'page' => $this->media['page'] ?? 1, 'category' => $this->media['category'] ?? '', 'view' => ($this->media['view'] ?? '') === 'list' ? 'list' : ''], fn($value, $key) => !($key === 'type' && $value === 'all') && $value !== '' && !($key === 'page' && (int) $value === 1), ARRAY_FILTER_USE_BOTH);
+        $query = array_filter(['section' => 'media', 'type' => $this->media['filter'] ?? 'all', 'q' => $this->media['q'] ?? '', 'page' => $this->media['page'] ?? 1, 'category' => $this->media['category'] ?? '', 'view' => ($this->media['view'] ?? '') === 'list' ? 'list' : '', 'per_page' => $this->media['per_page'] ?? ''], fn($value, $key) => !($key === 'type' && $value === 'all') && $value !== '' && !($key === 'page' && (int) $value === 1), ARRAY_FILTER_USE_BOTH);
         $query = array_filter(array_replace($query, $change), fn($value) => $value !== null && $value !== '');
         return '/admin/cms?' . http_build_query($query);
     }
@@ -657,6 +718,8 @@ class CmsAdmin
         $id = $this->id($_POST['id'] ?? '0');
         if ($action === 'settings' && $this->section === 'settings') {
             $this->saveHomeSettings();
+        } elseif ($action === 'home_news' && $this->section === 'settings') {
+            $this->saveHomeNews();
         } elseif ($this->section === 'settings' && in_array($action, ['notice_save', 'notice_visibility', 'notice_delete'], true)) {
             $this->manageNotice($action, $id);
         } elseif ($action === 'meal_menu' && $this->section === 'meals') {
@@ -838,7 +901,7 @@ class CmsAdmin
             $this->execute('UPDATE images SET title=? WHERE id=?', [$this->text('title', 255), $id]);
             $this->message = 'Nazwa pliku zapisana.';
             $this->media = $this->loadMediaFilter();
-            $this->redirect = $this->mediaQuery() . '#media-' . $id;
+            $this->redirect = $this->mediaQuery(['details' => $id]) . '#media-details';
         } elseif ($action === 'media_delete' && $this->section === 'media') {
             $this->lockWeeklyMenu();
             $row = $this->existing('images', $id, ' AND id_gallery=' . (int) CmsMedia::galleryId($this->pdo));
@@ -858,12 +921,20 @@ class CmsAdmin
     private function savePageGroup(int $pageId): void
     {
         if (!isset($_POST['page_group_id'])) { return; }
-        $group = $this->id($_POST['page_group_id']);
-        $newGroup = $this->text('page_group_new', 100);
-        if ($newGroup !== '') {
-            $this->execute('INSERT INTO page_groups (name) VALUES (?) ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)', [$newGroup]);
+        $selection = $_POST['page_group_id'];
+        $name = $this->text('page_group_new', 100);
+        $group = 0;
+        if ($name === '' && is_string($selection) && $selection !== 'all') {
+            $name = self::PAGE_GROUPS[$selection] ?? '';
+        }
+        if ($name !== '') {
+            if (mb_strtolower($name) === mb_strtolower(self::PAGE_GROUPS['all'])) {
+                throw new InvalidArgumentException('Wpisz inną nazwę kategorii niż „Wszystkie”.');
+            }
+            $this->execute('INSERT INTO page_groups (name) VALUES (?) ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)', [$name]);
             $group = (int) $this->pdo->lastInsertId();
-        } elseif ($group) {
+        } elseif ($selection !== 'auto' && $selection !== '0') {
+            $group = $this->id($selection, false);
             $this->existing('page_groups', $group);
         }
 
@@ -884,6 +955,25 @@ class CmsAdmin
     private function setting(string $key, string $value): void
     {
         $this->execute('INSERT INTO settings (setting_key,value) VALUES (?,?) ON DUPLICATE KEY UPDATE value=?', [$key, $value, $value]);
+    }
+
+    private function saveHomeNews(): void
+    {
+        $mode = $_POST['news_mode'] ?? '';
+        $count = filter_var($_POST['news_count'] ?? null, FILTER_VALIDATE_INT);
+        $rawIds = $_POST['news_articles'] ?? [];
+        if (!in_array($mode, ['latest', 'manual'], true) || !in_array($count, [2, 3, 4, 5], true) || !is_array($rawIds)) {
+            throw new InvalidArgumentException('Wybierz tryb i liczbę wyświetlanych aktualności.');
+        }
+
+        $ids = array_values(array_unique(array_map(fn($id) => $this->id($id, false), $rawIds)));
+        $available = array_map(fn($article) => (int) $article['id'], KubusHome::newsArticles($ids));
+        if ($mode === 'manual' && (!$available || count($ids) !== count($available))) {
+            throw new InvalidArgumentException('Wybierz co najmniej jedną aktualność dostępną na stronie.');
+        }
+        $this->setting('home_news_selection', json_encode(['mode' => $mode, 'count' => $count, 'articles' => $available], JSON_THROW_ON_ERROR));
+        $this->message = 'Zapisano wybór aktualności.';
+        $this->redirect = '/admin/cms?section=settings#home-news';
     }
 
     private function saveHomeSettings(): void

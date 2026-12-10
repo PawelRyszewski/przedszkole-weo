@@ -2,7 +2,9 @@
 
 // Menus transcribed from the published October 2026 graphics in the news archive.
 // Each row holds breakfast, lunch and afternoon snack in that order.
-return [
+$allergens = "Alergeny i ich oznaczenie numeryczne: 1. Zboża zawierające gluten. 2. Skorupiaki i produkty pochodne. 3. Jaja i produkty pochodne. 4. Ryby i produkty pochodne. 5. Orzeszki ziemne (arachidowe). 6. Soja i produkty pochodne. 7. Mleko i produkty pochodne. 8. Orzechy. 9. Seler i produkty pochodne. 10. Gorczyca i produkty pochodne. 11. Nasiona sezamu i produkty pochodne. 12. Dwutlenek siarki. 13. Łubin. 14. Mięczaki. Zgodnie z informacjami od producentów użyte produkty gotowe (np. kakao, herbata, dżem, keczup, koncentrat pomidorowy, produkty z mięsa, pieczywo wieloziarniste, płatki kukurydziane, wafle ryżowe) mogą zawierać śladowe ilości alergenów: glutenu, mleka łącznie z laktozą, jaj, soi, orzechów, selera i gorczycy, sezamu, orzechów ziemnych.";
+
+$weeks = [
     'Tydzień z naleśnikami (26-30.10.2026)' => [
         ['Pieczywo pszenne z masłem, serem Gouda i pomidorem. Herbata owocowa. (1, 3, 7)', 'Barszcz biały z ziemniakami. Naleśniki z twarożkiem i dżemem. Kompot. (1, 3, 7, 9)', 'Bułeczka maślana z kruszonką. Woda z cytryną. (1, 3, 7)'],
         ['Pieczywo mieszane z masłem, szynką i papryką. Herbata owocowa. (1, 3, 7)', 'Zupa krem z dyni z grzankami. Sznycel drobiowy z ziemniakami i surówką z kapusty pekińskiej. Kompot. (1, 3, 7, 9)', 'Kisiel truskawkowy. Biszkopty. (1, 3, 7)'],
@@ -25,3 +27,5 @@ return [
         ['Pieczywo pszenne z masłem, jajkiem na twardo i szczypiorkiem. Herbata owocowa. (1, 3, 7, 9)', 'Zupa z soczewicą. Paluszki rybne z ziemniakami i surówką z kapusty kiszonej. Kompot. (1, 3, 4, 7, 9, 14)', 'Galaretka pomarańczowa. Wafle ryżowe. (1, 3, 7)'],
     ],
 ];
+
+return ['allergens' => $allergens, 'weeks' => array_slice($weeks, 0, 10, true)];

@@ -108,3 +108,29 @@ W phpMyAdmin wykonaj kopię bazy. Jeżeli wcześniejszy import urwał się na b�
 5. `20261210-podpisy-jadlospisow.sql`
 
 Po zmianach bazy wgraj pliki aplikacji i publiczne zasoby wymienione w sekcjach powyżej. Dla nowej, pustej bazy wystarczy `database/instalacja.sql.gz` lub odpowiadający mu plik SQL.
+
+### Wspólne kategorie podstron
+
+Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/pages.php` i `admin/templates/panel/page-editor.php`. Funkcja korzysta z istniejących tabel grup podstron. Jeśli zostały już zainstalowane, dodatkowy import SQL jest zbędny.
+
+### Kompaktowe widoki mediów
+
+Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/media-details.php`, `admin/templates/panel/media.php`, `admin/utils/panel.css` i `admin/utils/panel.js`. Sprawdź kategorię Jadłospisy oraz opcje liczby rekordów. Zmiana korzysta z istniejących tabel biblioteki.
+
+### Wybór aktualności
+
+Wgraj `CLASS/CmsAdmin.class.php`, `CLASS/KubusHome.class.php`, `admin/templates/panel/settings.php`, `admin/templates/panel/home-news.php`, `admin/utils/panel.css`, `admin/utils/panel.js` i `templates/kubus/news.php`. Domyślnie strona pokazuje dwie najnowsze aktualności. Konfiguracja zapisuje się w istniejącej tabeli `settings`, bez importu SQL.
+
+### Podgląd szablonu kart
+
+Wgraj `CLASS/CmsAdmin.class.php`, `CLASS/KubusHome.class.php`, `admin/templates/panel/notice-fields.php`, `admin/utils/panel.css`, `admin/utils/panel.js` i `templates/kubus/notices.php`. Podgląd otwiera się w formularzu edycji karty. Zmiana nie wymaga importu SQL.
+
+### Podstrona „O przedszkolu”
+
+Wgraj katalog `utils/images/przedszkole/` i plik `utils/css/about-page.css`. Następnie wgraj `CLASS/KubusAbout.class.php`, `templates/kubus/about-page-banner.php`, `templates/kubus/about-page-content.php`, `templates/kubus/layout.php` i `templates/kubus/page.php`. Otwórz `/przedszkole` i sprawdź nawigację oraz rozwijane dokumenty. Sekcje korzystają z zawartości CMS. Zmiana nie wymaga importu SQL.
+
+### Tygodniowy układ jadłospisu i podgląd szablonów
+
+Wgraj `utils/css/meal-week.css` i `templates/kubus/meal-week.php`. Następnie wgraj `CLASS/CmsAdmin.class.php`, `CLASS/KubusHome.class.php`, `admin/templates/panel/layout.php`, `admin/templates/panel/meals.php`, `admin/templates/panel/meal-templates.php`, `admin/utils/panel.css`, `admin/utils/panel.js`, `templates/kubus/layout.php`, `templates/kubus/meal-card.php` i `templates/kubus/weekly-menu.php`. Dane owoców trafiają do istniejącego zapisu jadłospisu. Zmiana nie wymaga importu SQL.
+
+Zwinięty formularz wgrywania mediów wymaga aktualizacji `admin/templates/panel/media.php`, `admin/utils/panel.css`, `admin/utils/panel.js` oraz `CLASS/CmsAdmin.class.php`.

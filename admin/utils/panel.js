@@ -512,6 +512,12 @@ if (faqList && window.Sortable) {
 // Media library upload: files go one per request, so the server limit applies to each file,
 // not to the whole batch. Every file shows its own result; a fully successful batch reloads the list.
 const mediaForm = document.querySelector("[data-media-upload]");
+if (mediaForm) {
+  const uploader = mediaForm.closest("details");
+  const openUploader = () => { if (location.hash === "#upload" && uploader) uploader.open = true; };
+  window.addEventListener("hashchange", openUploader);
+  openUploader();
+}
 if (mediaForm && window.FormData && window.fetch) {
   const input = mediaForm.querySelector("[data-media-input]");
   const zone = mediaForm.querySelector("[data-media-drop]");
@@ -1007,10 +1013,16 @@ if (mealEditor) {
 }
 
 const mediaBulk = document.querySelector("#media-bulk");
+const mediaPageSize = document.querySelector("[data-media-page-size]");
+if (mediaPageSize) {
+  mediaPageSize.elements.per_page.addEventListener("change", () => mediaPageSize.requestSubmit());
+  mediaPageSize.querySelector("button").hidden = true;
+}
+
 if (mediaBulk) {
   const all = mediaBulk.querySelector("[data-media-select-all]");
   const update = mediaBulk.querySelector("[data-media-selected]");
-  const boxes = Array.from(document.querySelectorAll('input[form="media-bulk"]'));
+  const boxes = Array.from(document.querySelectorAll('input[name="media_ids[]"][form="media-bulk"]'));
   mediaBulk.querySelector("[data-media-select-all-label]").hidden = false;
   const refreshSelection = () => {
     const checked = boxes.filter((box) => box.checked).length;
@@ -1023,31 +1035,43 @@ if (mediaBulk) {
     refreshSelection();
   });
   boxes.forEach((box) => box.addEventListener("change", refreshSelection));
+  mediaBulk.addEventListener("formdata", ({formData}) => {
+    formData.set("media_ids_json", JSON.stringify(boxes.filter((box) => box.checked).map((box) => box.value)));
+    formData.delete("media_ids[]");
+  });
   refreshSelection();
 }
 
 if (mealEditor) {
   const template = mealEditor.querySelector("[data-meal-template]");
   const loadTemplate = mealEditor.querySelector("[data-load-meal-template]");
-  const templates = JSON.parse(mealEditor.querySelector("[data-meal-templates]").textContent);
+  const catalog = JSON.parse(mealEditor.querySelector("[data-meal-templates]").textContent);
+  const previews = Array.from(mealEditor.querySelectorAll("[data-meal-preview-template]"));
+  const preview = mealEditor.querySelector("[data-meal-preview]");
+  const previewBody = preview.querySelector("[data-meal-preview-body]");
   const elements = mealEditor.elements;
   const types = ["breakfast", "lunch", "snack", "dinner"];
-  const allergenLegend = "Alergeny i ich oznaczenie numeryczne: 1. Zboża zawierające gluten. 2. Skorupiaki i produkty pochodne. 3. Jaja i produkty pochodne. 4. Ryby i produkty pochodne. 5. Orzeszki ziemne (arachidowe). 6. Soja i produkty pochodne. 7. Mleko i produkty pochodne. 8. Orzechy. 9. Seler i produkty pochodne. 10. Gorczyca i produkty pochodne. 11. Nasiona sezamu i produkty pochodne. 12. Dwutlenek siarki. 13. Łubin. 14. Mięczaki. Zgodnie z informacjami od producentów użyte produkty gotowe (np. kakao, herbata, dżem, keczup, koncentrat pomidorowy, produkty z mięsa, pieczywo wieloziarniste, płatki kukurydziane, wafle ryżowe) mogą zawierać śladowe ilości alergenów: glutenu, mleka łącznie z laktozą, jaj, soi, orzechów, selera i gorczycy, sezamu, orzechów ziemnych.";
-  template.addEventListener("change", () => { loadTemplate.disabled = template.value === ""; });
+  template.addEventListener("change", () => {
+    const selected = previews[template.value];
+    loadTemplate.disabled = !selected;
+    preview.hidden = !selected;
+    preview.open = Boolean(selected);
+    previewBody.replaceChildren(...(selected ? [selected.content.cloneNode(true)] : []));
+  });
   loadTemplate.addEventListener("click", () => {
-    const days = templates[template.value];
+    const days = catalog.weeks[template.value];
     if (!days) return;
-    const dayFields = mealEditor.querySelectorAll('textarea[name^="meals["]');
+    const dayFields = mealEditor.querySelectorAll('textarea[name^="meals["], input[name^="fruit_days["]');
     if ((elements.allergens.value || Array.from(dayFields).some((field) => field.value)) &&
         !window.confirm("Zastąpić treść posiłków i informację o alergenach w formularzu?")) return;
     types.forEach((type, column) => {
       elements[`meals[${type}][enabled]`].checked = type !== "dinner";
       days.forEach((row, day) => {
-        const text = column === 0 ? `${row[column]}\nOwoce.` : row[column] || "";
-        elements[`meals[${type}][days][${day + 1}]`].value = text;
+        elements[`meals[${type}][days][${day + 1}]`].value = row[column] || "";
       });
     });
-    elements.allergens.value = allergenLegend;
+    days.forEach((_row, day) => { elements[`fruit_days[${day + 1}]`].value = "Owoce"; });
+    elements.allergens.value = catalog.allergens;
     mealEditor.querySelector("[data-meal-template-status]").textContent =
       "Szablon wczytany. Sprawdź posiłki i alergeny przed zapisaniem.";
   });
@@ -1058,6 +1082,63 @@ document.querySelectorAll("[data-notice-editor]").forEach((area) => {
   const details = form.closest("details");
   const icon = form.querySelector("[data-notice-icon]");
   const preview = form.querySelector("[data-notice-icon-preview]");
+  const templatePreview = form.querySelector("[data-notice-template-preview]");
+  const frame = form.querySelector("[data-notice-preview-frame]");
+  let richText = null;
+  let loaded = false;
+  const showPreview = () => {
+    if (!details.open) return;
+    if (!loaded) {
+      loaded = true;
+      frame.srcdoc = `<!doctype html><html lang="pl"><meta charset="utf-8">
+        <link rel="stylesheet" href="/utils/css/base.css">
+        <link rel="stylesheet" href="/utils/css/layers.css">
+        <link rel="stylesheet" href="/utils/css/style.css?v=3">
+        <link rel="stylesheet" href="/utils/css/site.css?v=7">
+        <style>
+          body{margin:0;padding:4px;min-height:0;background:transparent}
+          .parents-grid>.pcard{flex:0 1 min(100%,24rem)}
+          .parents-grid>.pcard--wide{flex-basis:100%}
+          .parents-grid>.pcard--activities{flex-basis:min(100%,34rem)}
+          .parents-strip{margin:0}
+          [hidden]{display:none!important}
+        </style>
+        <div id="preview-stage"><article id="preview-card">
+          <div class="pcard__tag pcard__tag--icon" id="preview-icon"><img class="icon" alt="" width="24" height="24"></div>
+          <div class="notice-copy"><h3></h3><p></p></div>
+        </article></div></html>`;
+    }
+    templatePreview.hidden = false;
+  };
+  const updatePreview = () => {
+    const doc = frame.contentDocument;
+    const card = doc?.getElementById("preview-card");
+    if (!card || !details.open) return;
+    const choice = form.elements.notice_layout.value;
+    const variant = choice === "auto" ? frame.dataset.defaultVariant : choice;
+    doc.getElementById("preview-stage").className = variant === "banner" ? "" : "parents-grid";
+    card.className = variant === "banner" ? "parents-strip" : `pcard pcard--${variant}`;
+    const chosenIcon = icon.value === "auto" ? frame.dataset.defaultIcon : icon.value;
+    const mark = doc.getElementById("preview-icon");
+    mark.hidden = !chosenIcon || chosenIcon === "none";
+    mark.className = variant === "banner" ? "" : "pcard__tag pcard__tag--icon";
+    if (!mark.hidden) mark.querySelector("img").src = `/utils/vendor/lucide/${chosenIcon}.svg`;
+    const fallback = document.createElement("template");
+    fallback.innerHTML = area.value;
+    const text = (richText ? richText.getContent({format: "text"}) : fallback.content.textContent).trim();
+    doc.querySelector("h3").textContent = form.elements.notice_title.value.trim() || "Tytuł karty";
+    doc.querySelector(".notice-copy p").textContent = text.length > 360 ? `${text.slice(0, 360)}…` : text || "Tutaj pojawi się treść karty.";
+    frame.style.height = `${doc.body.getBoundingClientRect().height + 2}px`;
+  };
+  frame.addEventListener("load", () => {
+    const body = frame.contentDocument?.body;
+    if (body && window.ResizeObserver) new ResizeObserver(updatePreview).observe(body);
+    updatePreview();
+  });
+  form.addEventListener("input", updatePreview);
+  form.addEventListener("change", updatePreview);
+  details.addEventListener("toggle", () => { showPreview(); updatePreview(); });
+  showPreview();
   icon.addEventListener("change", () => {
     preview.hidden = ["auto", "none"].includes(icon.value);
     if (!preview.hidden) preview.src = `/utils/vendor/lucide/${icon.value}.svg`;
@@ -1081,15 +1162,45 @@ document.querySelectorAll("[data-notice-editor]").forEach((area) => {
       convert_urls: false,
       setup(editor) {
         editor.on("init", () => {
+          richText = editor;
+          updatePreview();
           const initial = editor.getContent();
           form.addEventListener("submit", () => {
             form.elements.notice_content_edited.value = editor.getContent() === initial ? "0" : "1";
             editor.save();
           }, {capture: true});
         });
+        editor.on("input change undo redo", updatePreview);
       },
     });
   };
   details.addEventListener("toggle", start);
   start();
 });
+
+const newsEditor = document.querySelector("[data-home-news]");
+if (newsEditor) {
+  const search = newsEditor.querySelector("[data-news-search]");
+  const items = Array.from(newsEditor.querySelectorAll(".pt-news-choice"));
+  const count = newsEditor.querySelector("[data-news-count]");
+  const empty = newsEditor.querySelector("[data-news-empty]");
+  const normalize = (text) => text.toLocaleLowerCase("pl").normalize("NFD").replace(/\p{Diacritic}/gu, "").replaceAll("ł", "l");
+  const searchable = items.map((item) => normalize(item.textContent));
+  const update = () => {
+    const mode = newsEditor.elements.news_mode.value;
+    newsEditor.querySelectorAll("[data-news-mode]").forEach((section) => { section.hidden = section.dataset.newsMode !== mode; });
+    const query = normalize(search.value.trim());
+    let shown = 0;
+    let selected = 0;
+    items.forEach((item, index) => {
+      item.hidden = !searchable[index].includes(query);
+      if (!item.hidden) shown += 1;
+      if (item.querySelector("input").checked) selected += 1;
+    });
+    count.textContent = `Wybrane artykuły: ${selected}`;
+    empty.hidden = shown > 0;
+  };
+  search.addEventListener("input", update);
+  newsEditor.addEventListener("change", update);
+  update();
+}

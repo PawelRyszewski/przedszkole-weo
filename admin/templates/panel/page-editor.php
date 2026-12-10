@@ -32,18 +32,23 @@ $checked = fn($name, $value) => $this->error ? isset($_POST[$name]) : !empty($va
                 </select>
             </div>
             <div>
-                <label for="page-group-id">Grupa w panelu</label>
+                <label for="page-group-id">Kategoria w panelu</label>
+                <?php
+                $chosenCategory = $this->error ? ($_POST['page_group_id'] ?? 'auto') : $this->pageCategoryKey((int) ($this->record['page_group_id'] ?? 0));
+                ?>
                 <select id="page-group-id" name="page_group_id">
-                    <option value="0">Bez grupy</option>
-                    <?php foreach ($this->pageGroups as $groupId => $groupName): ?>
-                    <option value="<?= (int) $groupId ?>"<?= (int) ($this->record['page_group_id'] ?? 0) === (int) $groupId ? ' selected' : '' ?>><?= $this->e($groupName) ?></option>
+                    <option value="auto"<?= $chosenCategory === 'auto' ? ' selected' : '' ?>>Automatyczna</option>
+                    <?php foreach (array_diff_key($this->pageCategoryLabels(), ['all' => true]) as $key => $label):
+                        $value = str_starts_with($key, 'custom-') ? substr($key, 7) : $key;
+                    ?>
+                    <option value="<?= $this->e($value) ?>"<?= in_array($chosenCategory, [$key, $value], true) ? ' selected' : '' ?>><?= $this->e($label) ?></option>
                     <?php endforeach ?>
                 </select>
                 <details class="pt-page-group-new"<?= $this->field('page_group_new') !== '' ? ' open' : '' ?>>
-                    <summary>Utwórz grupę</summary>
-                    <label class="pt-sr" for="page-group-new">Nazwa nowej grupy</label>
-                    <input id="page-group-new" name="page_group_new" maxlength="100" placeholder="Nazwa nowej grupy" value="<?= $this->field('page_group_new') ?>">
-                    <p class="pt-help">Zapisanie strony przypisze ją do wpisanej grupy.</p>
+                    <summary>Utwórz kategorię</summary>
+                    <label class="pt-sr" for="page-group-new">Nazwa nowej kategorii</label>
+                    <input id="page-group-new" name="page_group_new" maxlength="100" placeholder="Nazwa nowej kategorii" value="<?= $this->field('page_group_new') ?>">
+                    <p class="pt-help">Zapisanie strony przypisze ją do wpisanej kategorii.</p>
                 </details>
             </div>
         </div>

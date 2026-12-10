@@ -38,7 +38,13 @@ $imagePost = $post && $mode === 'image';
     </fieldset>
     <fieldset class="kubus-editor kubus-meal-fields" data-meal-mode="table">
         <legend class="pt-sr">Tabela posiłków</legend>
-        <?php $templates = array_slice(require __DIR__ . '/meal-templates.php', 0, 10, true); ?>
+        <?php
+        $catalog = require __DIR__ . '/meal-templates.php';
+        $templates = $catalog['weeks'];
+        $renderWeek = static function (array $menu): void {
+            require dirname(__DIR__, 3) . '/templates/kubus/meal-week.php';
+        };
+        ?>
         <section class="pt-panel" aria-labelledby="meal-templates-heading">
             <h2 id="meal-templates-heading">Szablony jadłospisu</h2>
             <div class="pt-category-row">
@@ -53,9 +59,24 @@ $imagePost = $post && $mode === 'image';
                 </div>
                 <button class="pt-button" type="button" data-load-meal-template disabled>Wczytaj szablon</button>
             </div>
-            <p class="pt-help">Szablon uzupełni posiłki i informację o alergenach. Sprawdź je przed zapisaniem i ustaw daty obowiązywania.</p>
+            <p class="pt-help">Szablon uzupełni tygodniową tabelę, owoce i informację o alergenach. Sprawdź je przed zapisaniem i ustaw daty obowiązywania.</p>
             <p role="status" data-meal-template-status></p>
-            <script type="application/json" data-meal-templates><?= json_encode(array_values($templates), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) ?></script>
+            <details class="pt-meal-template-preview" data-meal-preview hidden>
+                <summary>Podgląd tygodnia</summary>
+                <div data-meal-preview-body></div>
+            </details>
+            <?php foreach ($templates as $week):
+                $example = ['allergens' => $catalog['allergens'], 'fruit_days' => array_fill_keys(array_keys(KubusHome::DAYS), 'Owoce'), 'meals' => []];
+                foreach (['breakfast', 'lunch', 'snack'] as $column => $key) {
+                    $example['meals'][$key] = [
+                        'enabled' => true,
+                        'days' => array_combine(array_keys(KubusHome::DAYS), array_column($week, $column)),
+                    ];
+                }
+            ?>
+            <template data-meal-preview-template><?php $renderWeek($example); ?></template>
+            <?php endforeach ?>
+            <script type="application/json" data-meal-templates><?= json_encode(['weeks' => array_values($templates), 'allergens' => $catalog['allergens']], JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) ?></script>
         </section>
         <?php foreach (KubusHome::MEALS as $key => $label): ?>
             <?php $meal = $tablePost ? ($post['meals'][$key] ?? []) : ($menu['meals'][$key] ?? []); ?>
@@ -76,6 +97,18 @@ $imagePost = $post && $mode === 'image';
                 </div>
             </fieldset>
         <?php endforeach ?>
+        <fieldset class="pt-panel kubus-fieldset">
+            <legend>Owoce</legend>
+            <p class="pt-help">Puste pola pozostawią dany dzień bez wpisu. Jeśli wszystkie są puste, kolumna nie pojawi się w tabeli.</p>
+            <div class="kubus-day-fields">
+            <?php foreach (KubusHome::DAYS as $day => $name): ?>
+                <div>
+                    <label for="meal-fruit-<?= $day ?>"><?= $name ?></label>
+                    <input id="meal-fruit-<?= $day ?>" name="fruit_days[<?= $day ?>]" maxlength="160" value="<?= $this->e(($tablePost ? $post['fruit_days'] : $menu['fruit_days'])[$day] ?? '') ?>">
+                </div>
+            <?php endforeach ?>
+            </div>
+        </fieldset>
         <section class="pt-panel">
             <label for="meal-allergens">Informacja o alergenach <span class="pt-muted">(opcjonalnie)</span></label>
             <textarea id="meal-allergens" name="allergens" rows="3" maxlength="2000"><?= $this->e($tablePost ? ($_POST['allergens'] ?? '') : $menu['allergens']) ?></textarea>

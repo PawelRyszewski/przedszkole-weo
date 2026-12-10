@@ -1,0 +1,126 @@
+.meal-dialog--weekly {
+  width: min(68rem, calc(100% - 1.5rem));
+}
+.week-plan-container { container-type:inline-size; }
+.week-plan {
+  width: 100%;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: .92rem;
+  line-height: 1.5;
+  color: #23332a;
+}
+.week-plan :is(th, td) {
+  padding: clamp(.45rem, 1.3vw, .9rem);
+  border-inline-end: 1px solid #dfe7d9;
+  border-block-end: 1px solid #dfe7d9;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.week-plan tr > :first-child {
+  border-inline-start: 1px solid #dfe7d9;
+}
+.week-plan th {
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: inherit;
+}
+.week-plan thead th {
+  border-block-start: 1px solid #dfe7d9;
+  background: #e6efd9;
+  color: #25472a;
+  text-align: start;
+}
+.week-plan .week-plan__day-heading {
+  width: 16%;
+}
+.week-plan th.week-plan__col--fruit {
+  width: 11%;
+}
+.week-plan tbody th {
+  padding-inline: .55rem;
+  background: #f0f7ea;
+  color: #285328;
+  text-align: start;
+}
+.week-plan tbody td {
+  background: #fff;
+}
+.week-plan tbody tr:nth-child(even) td {
+  background: #fafbf7;
+}
+.week-plan tbody .week-plan__col--fruit {
+  background: #fff7db;
+}
+.week-plan time {
+  display: block;
+  font-size: .81rem;
+  font-weight: 600;
+  color: #425f40;
+}
+.week-plan__allergen-numbers {
+  display: block;
+  margin-top: .3rem;
+  font-size: .84em;
+  font-weight: 650;
+  color: #933647;
+}
+.week-plan__mobile-label {
+  display: none;
+}
+.week-plan__allergens {
+  margin-top: .9rem;
+  padding: .8rem 1rem;
+  border-radius: .65rem;
+  background: #fff3cf;
+  color: #302717;
+  overflow-wrap: anywhere;
+}
+.week-plan__allergens p {
+  margin: .25rem 0 0;
+  font-size: .87rem;
+  line-height: 1.55;
+}
+@container (max-width: 46rem) {
+  .week-plan, .week-plan tbody {
+    display: block;
+  }
+  .week-plan thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .week-plan tr {
+    display: block;
+    margin-bottom: .75rem;
+    border: 1px solid #dfe7d9;
+    border-radius: .65rem;
+    overflow: hidden;
+  }
+  .week-plan tr :is(th, td) {
+    display: block;
+    padding: .55rem .7rem;
+    border-inline: 0;
+  }
+  .week-plan tr > :first-child {
+    border-inline-start: 0;
+  }
+  .week-plan tr > :last-child {
+    border-block-end: 0;
+  }
+  .week-plan tr > .week-plan__empty {
+    display: none;
+  }
+  .week-plan__mobile-label {
+    display: block;
+    font-weight: 750;
+    margin-bottom: .15rem;
+    color: #2b5527;
+  }
+  .week-plan__mobile-label time {
+    display: inline;
+    margin-left: .25rem;
+  }
+}
