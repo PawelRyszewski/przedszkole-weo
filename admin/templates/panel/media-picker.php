@@ -7,6 +7,11 @@
  <div class="pt-picker-tools">
   <label class="pt-sr" for="pt-picker-q">Szukaj w bibliotece</label>
   <input id="pt-picker-q" type="search" maxlength="100" placeholder="Szukaj po nazwie" autocomplete="off" data-picker-search>
+  <label class="pt-sr" for="pt-picker-category">Kategoria plików</label>
+  <select id="pt-picker-category" data-picker-category>
+   <option value="">Wszystkie kategorie</option><option value="0">Bez kategorii</option>
+   <?php $this->categoryOptions(); ?>
+  </select>
   <label class="pt-button pt-ghost pt-picker-upload"><?= $this->icon('upload') ?> <span>Wgraj nowy plik</span><input type="file" data-picker-upload></label>
  </div>
  <p class="pt-picker-status" role="status" aria-live="polite" data-picker-status></p>

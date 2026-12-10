@@ -32,7 +32,7 @@ $imagePost = $post && $mode === 'image';
     </fieldset>
     <fieldset class="pt-panel kubus-fieldset" data-meal-mode="image">
         <legend>Grafika jadłospisu</legend>
-        <?php $this->mediaField('meal_image', $imagePost && is_string($_POST['meal_image'] ?? null) ? $_POST['meal_image'] : $menu['image'], 'Grafika jadłospisu', 'image', '', ['fallback' => '']); ?>
+        <?php $this->mediaField('meal_image', $imagePost && is_string($_POST['meal_image'] ?? null) ? $_POST['meal_image'] : $menu['image'], 'Grafika jadłospisu', 'image', '', ['fallback' => '', 'category' => $this->mealCategory()]); ?>
         <label for="meal-image-alt">Opis alternatywny grafiki <span class="pt-muted">(opcjonalnie)</span></label>
         <textarea id="meal-image-alt" name="image_alt" rows="2" maxlength="350"><?= $this->e($imagePost ? ($_POST['image_alt'] ?? '') : $menu['image_alt']) ?></textarea>
     </fieldset>

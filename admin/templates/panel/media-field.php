@@ -8,7 +8,7 @@ $fileName = $current !== '' ? $this->mediaTitle($current) : '';
 $accept = $audio ? (isset($options['format']) ? ['opus' => 'audio/ogg,.opus', 'mp3' => 'audio/mpeg,.mp3'][$options['format']] ?? '' : 'audio/mpeg,audio/ogg,.mp3,.opus') : 'image/svg+xml,image/png,image/jpeg,image/webp,image/avif,.svg,.png,.jpg,.jpeg,.webp,.avif';
 $id = $this->e($name);
 ?>
-<div class="pt-media-field" data-media-field data-kind="<?= $audio ? 'audio' : 'image' ?>"<?= isset($options['format']) ? ' data-format="' . $this->e($options['format']) . '"' : '' ?>>
+<div class="pt-media-field" data-media-field data-category="<?= (int) ($options['category'] ?? 0) ?>" data-kind="<?= $audio ? 'audio' : 'image' ?>"<?= isset($options['format']) ? ' data-format="' . $this->e($options['format']) . '"' : '' ?>>
  <p class="pt-label" id="<?= $id ?>-label"><?= $this->e($label) ?></p>
  <?php if ($audio): ?>
   <div class="pt-media-field-audio">
@@ -26,5 +26,10 @@ $id = $this->e($name);
  </div>
  <label for="<?= $id ?>_file"><span data-media-or hidden>albo </span>wgraj nowy plik z dysku</label>
  <input id="<?= $id ?>_file" name="<?= $id ?>_file" type="file" accept="<?= $accept ?>" data-preview-input data-media-upload-input>
+ <label for="<?= $id ?>_category">Kategoria nowego pliku</label>
+ <select id="<?= $id ?>_category" name="<?= $id ?>_file_category">
+  <option value="0">Bez kategorii</option>
+  <?php $this->categoryOptions($options['category'] ?? null); ?>
+ </select>
  <?php if ($help !== ''): ?><p class="pt-help"><?= $this->e($help) ?></p><?php endif ?>
 </div>

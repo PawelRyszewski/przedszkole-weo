@@ -38,6 +38,13 @@ $checked = fn($name, $value) => $this->error ? isset($_POST[$name]) : !empty($va
     <section class="pt-panel">
         <h2>Treść strony</h2>
         <label for="content">Treść</label>
+        <div class="pt-editor-media-category">
+            <label for="editor-upload-category">Kategoria nowych obrazów w edytorze</label>
+            <select id="editor-upload-category">
+                <option value="0">Bez kategorii</option>
+                <?php $this->categoryOptions(); ?>
+            </select>
+        </div>
         <textarea id="content" name="content" class="cms-editor" rows="14"><?= $this->field('content') ?></textarea>
         <div class="pt-columns">
             <?php $this->mediaField('page_image', $this->record['img'] ?? '', 'Zdjęcie lub miniatura podstrony'); ?>

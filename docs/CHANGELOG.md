@@ -25,3 +25,8 @@
 ### Pełny pakiet instalacyjny po audycie
 
 - Zapisano stan po audycie wprost w pełnym eksporcie SQL i GZIP. Na MariaDB 10.3.39 odtworzono błąd 1064, a następnie sprawdzono pełny import oraz ponowienie aktualizacji na MariaDB 10.3.39 i MySQL 8.0.46.
+
+### Kategorie biblioteki mediów
+
+- Panel pozwala dodawać i zmieniać kategorie, filtrować pliki, przełączać siatkę i listę oraz przenosić grupę zaznaczonych plików. Ustawienie kategorii działa też przy wgrywaniu mediów z edytora i przy wyborze grafiki jadłospisu.
+- Biblioteka jadłospisu domyślnie pokazuje kategorię „Jadłospisy”. Najnowsza grafika z importu jest w tej kategorii, 99 starszych jest w archiwum. Edytor podstron pozwala wstawić link do obrazu z biblioteki.

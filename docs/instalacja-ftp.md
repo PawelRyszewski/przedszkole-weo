@@ -58,3 +58,9 @@ Poprawione `database/instalacja.sql` oraz `database/instalacja.sql.gz` służą 
 Poprawka błędu 1064 zmienia wyłącznie `database/aktualizacje/20261210-audyt-tresci.sql`, `database/instalacja.sql` i `database/instalacja.sql.gz`. Pliki bazy nie są wgrywane przez FTP, tylko importowane w phpMyAdmin. Poprawka nie wymaga wgrywania plików aplikacji ani zmian konfiguracji. Wersję serwera bazy sprawdzisz na stronie głównej phpMyAdmin, w polu **Wersja serwera**. Aplikacja wymaga MySQL 8 lub MariaDB 10.3+.
 
 Pełny pakiet zawiera gotowy stan po audycie jako zwykłe instrukcje INSERT. Do wznowienia przerwanego importu użyj aktualizacji opisanej wyżej. Oba warianty sprawdzono na czystych instancjach MariaDB 10.3.39 i MySQL 8.0.46.
+
+## Kategorie mediów i wybór odnośnika w edytorze
+
+1. Po zapisaniu kopii bazy zaimportuj `database/aktualizacje/20261210-kategorie-mediow.sql`. Przy nowej instalacji wystarczy pełny pakiet.
+2. Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/media.php`, `media-field.php`, `media-picker.php`, `meals.php` i `page-editor.php` z tego samego katalogu oraz `admin/utils/panel.css` i `admin/utils/panel.js`.
+3. Otwórz Media i sprawdź oba widoki oraz filtr. W edytorze treści wybierz wstawianie łącza, a następnie przycisk obok pola URL. Grafiki powiązane z historycznymi wpisami są w kategorii „Archiwalne jadłospisy”, a najnowsza grafika z importu jest w kategorii „Jadłospisy”.
