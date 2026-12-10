@@ -56,3 +56,5 @@ Jeżeli import zakończył się błędem 1267 (niezgodne reguły sortowania) alb
 Poprawione `database/instalacja.sql` oraz `database/instalacja.sql.gz` służą do importu do nowej, pustej bazy. Jeżeli import zakończył się wcześniej i brakuje podstawowych tabel lub danych, odtwórz instalację w nowej, pustej bazie z pełnego pakietu.
 
 Poprawka błędu 1064 zmienia wyłącznie `database/aktualizacje/20261210-audyt-tresci.sql`, `database/instalacja.sql` i `database/instalacja.sql.gz`. Pliki bazy nie są wgrywane przez FTP, tylko importowane w phpMyAdmin. Poprawka nie wymaga wgrywania plików aplikacji ani zmian konfiguracji. Wersję serwera bazy sprawdzisz na stronie głównej phpMyAdmin, w polu **Wersja serwera**. Aplikacja wymaga MySQL 8 lub MariaDB 10.3+.
+
+Pełny pakiet zawiera gotowy stan po audycie jako zwykłe instrukcje INSERT. Do wznowienia przerwanego importu użyj aktualizacji opisanej wyżej. Oba warianty sprawdzono na czystych instancjach MariaDB 10.3.39 i MySQL 8.0.46.

@@ -21,3 +21,7 @@
 - Do nowej bazy zaimportowano 1175 podstron, archiwa i albumy. Zaktualizowano odnośniki i dodano przekierowania dla starych adresów.
 - Dodano edycję i przełączniki ważnych informacji, bloków strony głównej, posiłków i godzin.
 - Przygotowano pakiet instalacyjny bez poprzednich danych i kont. Przetestowano instalację oraz podstawowe ścieżki publiczne i edycyjne lokalnie.
+
+### Pełny pakiet instalacyjny po audycie
+
+- Zapisano stan po audycie wprost w pełnym eksporcie SQL i GZIP. Na MariaDB 10.3.39 odtworzono błąd 1064, a następnie sprawdzono pełny import oraz ponowienie aktualizacji na MariaDB 10.3.39 i MySQL 8.0.46.

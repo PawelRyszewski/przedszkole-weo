@@ -47,3 +47,5 @@ Nagłówek zweryfikowano w Chromium przy 320, 360, 390, 720, 768, 1024 i 1440 px
 Porównanie treści i multimediów wykazało pominięcia w 12 istniejących rekordach. Wgrano 54 pliki WebP, uzupełniono podpisy albumu, odnośnik do „Dni otwartych” oraz odnośnik do wyznaczania trasy w Mapach Google. Trzy fotografie z albumu miały niedostępne pełne wersje. Użyto miniatur dostępnych u źródła. Archiwalny dokument `/images/newsy/9a5f833db07316ae5719aa5fe5e6b7ec.docx` nadal zwraca 404 u źródła.
 
 Lokalny Apache zwrócił 200 dla wszystkich 1177 stron i 9613 różnych adresów zasobów. Sprawdzono adresy uzupełnionych obrazów, pełne treści wpisów, odnośniki oraz migrację na czystej instalacji. Ponowny import pominął już wykonaną migrację, a test ze zmienioną treścią wejściową pozostawił ją bez zmian.
+
+Pełny import po audycie sprawdzono na MariaDB 10.3.39 i MySQL 8.0.46. Porównanie z aktualizacją ukończonego etapu podstawowego potwierdziło 1177 podstron, 4955 obrazów i 9845 przekierowań plików.
