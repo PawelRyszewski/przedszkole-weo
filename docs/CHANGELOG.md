@@ -2,6 +2,7 @@
 
 ## 2026-12-11
 
+- Przycisk „Podgląd szablonu” otwiera okno z bieżącym wyglądem karty, treścią i ikoną.
 - Cztery wskazane jadłospisy z października 2026 są dostępne jako tabele i grafiki z podglądem.
 - Dodano osobne ilustracje nagłówkowe dla rodziców, galerii i dokumentów.
 - Podstrona Religia ma odświeżony układ i działa także pod podanym krótszym adresem.

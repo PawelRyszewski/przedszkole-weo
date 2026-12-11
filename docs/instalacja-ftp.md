@@ -180,3 +180,7 @@ Najpierw wgraj sześć plików WebP z `utils/images/sekcje/`, następnie `utils/
 ### Cztery wzorce jadłospisu
 
 Sprawdź obecność czterech źródłowych plików WebP w `uploads/import/images/newsy/` według `admin/templates/panel/meal-templates.php`. Wgraj `admin/utils/panel.js`, `admin/utils/panel.css`, potem `admin/templates/panel/meal-templates.php`, `admin/templates/panel/meals.php` i `CLASS/CmsAdmin.class.php`. Aktualizacja nie wymaga SQL ani zmiany konfiguracji.
+
+### Podgląd kart ważnych informacji
+
+Wgraj `admin/utils/panel.css` i `admin/utils/panel.js`, potem `admin/templates/panel/notice-fields.php` oraz `CLASS/CmsAdmin.class.php`. Aktualizacja nie wymaga SQL ani zmiany konfiguracji.

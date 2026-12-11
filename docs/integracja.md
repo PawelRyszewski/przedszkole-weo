@@ -143,3 +143,5 @@ Ilustracje poglądowe sekcji wygenerowano w ImageGen 11.12.2026 i wyeksportowano
 | `utils/images/sekcje/galeria-640.webp` | 640 × 427 | `add19a4aba2e0fc224482f472fddc985c714dff40f2bb1b1ef8712ec772dcac8` |
 
 - Sprawdzono cztery tabele i cztery oryginalne grafiki. Wybór szablonu zachowuje datę wpisaną w formularzu. Zapis grafiki potwierdzono w oknie jadłospisu na stronie głównej.
+
+- Sprawdzono cztery warianty, ikony, tekst formatowany, przewijanie długiego podglądu, zamykanie krzyżykiem i klawiszem Esc oraz powrót fokusu.
