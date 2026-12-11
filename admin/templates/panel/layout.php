@@ -19,7 +19,7 @@ $primaryActions = [
 <link rel="icon" href="/utils/images/favicon.svg" type="image/svg+xml">
 <script>document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="/admin/utils/panel.css?v=<?= self::VERSION ?>">
-<?php if ($this->section === 'media'): ?><link rel="stylesheet" href="/admin/utils/library.css?v=<?= self::VERSION ?>"><?php endif ?>
+<?php if (in_array($this->section, ['media', 'galleries'], true)): ?><link rel="stylesheet" href="/admin/utils/library.css?v=<?= self::VERSION ?>"><?php endif ?>
 <?php if ($this->section === 'meals'): ?><link rel="stylesheet" href="/utils/css/meal-week.css?v=1"><?php endif ?>
 <?php if (in_array($this->section, ['menu'], true) && !$this->editing): ?><script src="/admin/utils/vendor/sortable/Sortable.min.js?v=1.15.6" defer></script>
 <?php endif ?>
@@ -65,7 +65,7 @@ $primaryActions = [
   <?php if ($this->error): ?><div class="pt-alert pt-alert-error" role="alert"><?= $this->e($this->error) ?></div><?php endif ?>
   <?php require __DIR__ . '/' . $this->section . '.php'; ?>
  </main>
- <?php if (in_array($this->section, ['pages', 'meals'], true) && CmsMedia::galleryId(CmsContent::db())) { require __DIR__ . '/media-picker.php'; } ?>
+ <?php if ((in_array($this->section, ['pages', 'meals'], true) || ($this->section === 'galleries' && $this->record)) && CmsMedia::galleryId(CmsContent::db())) { require __DIR__ . '/media-picker.php'; } ?>
 </div>
 </body>
 </html>

@@ -188,3 +188,7 @@ Wgraj `admin/utils/panel.css` i `admin/utils/panel.js`, potem `admin/templates/p
 ### Panel Mediów
 
 Wgraj `admin/utils/library.css`, `admin/utils/panel.js`, `admin/templates/panel/layout.php`, `admin/templates/panel/media.php`, `admin/templates/panel/media-details.php` i `CLASS/CmsAdmin.class.php`. Ta poprawka nie wymaga SQL.
+
+### Zakładka Galerie i przypisania zdjęć
+
+W istniejącej instalacji wykonaj eksport bazy. Po wcześniejszej aktualizacji kategorii mediów zaimportuj w phpMyAdmin `database/aktualizacje/20261211-galerie.sql`. Ten sam plik można uruchomić przez klienta `mariadb`. Następnie wgraj `admin/utils/library.css`, `admin/utils/panel.js`, `CLASS/CmsAlbum.class.php`, `admin/templates/panel/galleries.php`, `CLASS/CmsAdmin.class.php` i `admin/templates/panel/layout.php`. Nowa instalacja zawiera kategorię w pełnym pakiecie SQL i GZIP.

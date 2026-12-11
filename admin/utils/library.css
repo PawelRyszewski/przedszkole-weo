@@ -88,10 +88,39 @@
   background: var(--surface-2);
 }
 .pt-library-detail-image img { max-width: 100%; max-height: 14rem; object-fit: contain; }
+#album-photos { scroll-margin-top: 5rem; }
+.pt-album-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  align-items: end;
+  gap: var(--library-gap);
+}
+.pt-album-fields > div { min-width: 0; }
+.pt-library-workspace .pt-album-publish {
+  display: flex;
+  align-items: center;
+  min-height: var(--library-control);
+  margin: 0;
+  gap: .5rem;
+}
+.pt-album-publish input { margin: 0; accent-color: var(--accent); }
+.pt-library-workspace .pt-album-picker { margin: 0; padding: .75rem; }
+.pt-library-workspace .pt-album-picker .pt-help { margin: .5rem 0 0; }
+.pt-album-filterbar { grid-template-areas: "search" "view" "size"; }
+.pt-album-items:not(.pt-library-items--list) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); }
+.pt-album-items.pt-library-items--list .pt-library-item { grid-template-columns: minmax(0, 1fr); }
+.pt-album-items.pt-library-items--list .pt-library-file { padding-inline-start: .5rem; }
+.pt-album-items:not(.pt-library-items--list) .pt-library-thumb { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.pt-album-items:not(.pt-library-items--list) .pt-library-thumb img { object-fit: cover; }
+.pt-album-items .pt-library-label strong { white-space: normal; overflow-wrap: anywhere; }
 @media (min-width: 57rem) {
   .pt-library-filterbar {
     grid-template-columns: minmax(0, 1fr) minmax(0, auto);
     grid-template-areas: "types view" "search size";
     align-items: center;
+  }
+  .pt-album-filterbar {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "search view size";
   }
 }
