@@ -52,12 +52,12 @@ $formatCount = fn($number) => number_format((int) $number, 0, ',', ' ');
     <article class="pt-panel">
         <h2>Strona główna</h2>
         <p>Edytuj ważne informacje i zarządzaj widocznością bloków.</p>
-        <a class="pt-button pt-primary" href="/admin/cms?section=settings">Edytuj stronę główną</a>
+        <a class="pt-button" href="/admin/cms?section=settings">Edytuj stronę główną</a>
     </article>
     <article class="pt-panel">
         <h2>Jadłospis</h2>
         <p>Uzupełnij posiłki na kolejne dni i ustaw godziny.</p>
-        <a class="pt-button pt-primary" href="/admin/cms?section=meals">Edytuj jadłospis</a>
+        <a class="pt-button" href="/admin/cms?section=meals">Edytuj jadłospis</a>
     </article>
     <article class="pt-panel">
         <h2>Podstrony</h2>

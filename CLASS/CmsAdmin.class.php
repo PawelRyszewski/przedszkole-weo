@@ -32,7 +32,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261211-panel-galerii';
+    public const VERSION = '20261211-spojnosc-panelu';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
     public $section;
@@ -54,7 +54,7 @@ class CmsAdmin
     public $media = [];
     public array $albums = [];
     private const MEDIA_PICKER_PER_PAGE = 40;
-    public const MEDIA_LIMITS = ['25' => '25', '50' => '50', '100' => '100', 'all' => 'Wszystkie'];
+    public const MEDIA_LIMITS = ['24' => '24', '48' => '48', '96' => '96', 'all' => 'Wszystkie'];
     private $mediaUsage;
     private ?array $mediaCategories = null;
     // Menus: items, own subpages to add, and whether the menu table exists yet.
@@ -274,7 +274,7 @@ class CmsAdmin
     public function icon($name)
     {
         static $cache = [];
-        if (!preg_match('/^[a-z-]+$/D', $name)) { return ''; }
+        if (!preg_match('/^[a-z0-9-]+$/D', $name)) { return ''; }
         if (!isset($cache[$name])) {
             $svg = (string) @file_get_contents(dirname(__DIR__) . '/admin/utils/vendor/lucide/' . $name . '.svg');
             $svg = trim(preg_replace('/<!--.*?-->/s', '', $svg));
@@ -474,8 +474,8 @@ class CmsAdmin
     {
         $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
         $category = $_GET['category'] ?? '';
-        $limit = $_GET['per_page'] ?? $_COOKIE[$cookie] ?? '25';
-        $limit = is_string($limit) && isset(self::MEDIA_LIMITS[$limit]) ? $limit : '25';
+        $limit = $_GET['per_page'] ?? $_COOKIE[$cookie] ?? '24';
+        $limit = is_string($limit) && isset(self::MEDIA_LIMITS[$limit]) ? $limit : '24';
         if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_GET['format'] ?? '') !== 'json'
             && isset($_GET['per_page']) && ($_COOKIE[$cookie] ?? '') !== $limit) {
             setcookie($cookie, $limit, [

@@ -155,6 +155,7 @@ $filters = ['all' => 'Wszystkie', 'image' => 'Obrazy', 'audio' => 'Muzyka', 'unu
  <?php if ($media['pages'] > 1): ?>
   <nav class="pt-tabs" aria-label="Strony biblioteki">
    <?php if ($media['page'] > 1): ?><a href="<?= $this->e($this->mediaQuery(['page' => $media['page'] - 1 > 1 ? $media['page'] - 1 : null])) ?>#media-title">← Poprzednia strona</a><?php endif ?>
+   <span class="pt-muted">Strona <?= (int) $media['page'] ?> z <?= (int) $media['pages'] ?></span>
    <?php if ($media['page'] < $media['pages']): ?><a href="<?= $this->e($this->mediaQuery(['page' => $media['page'] + 1])) ?>#media-title">Następna strona →</a><?php endif ?>
   </nav>
  <?php endif ?>

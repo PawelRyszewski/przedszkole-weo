@@ -6,6 +6,6 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Logowanie - Panel Kubuś Puchatek</title>
 <link rel="icon" href="/utils/images/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/admin/utils/panel.css?v=20261210-kubus">
+<link rel="stylesheet" href="/admin/utils/panel.css?v=20261211-spojnosc-panelu">
 </head>
 <body class="pt-auth-body">

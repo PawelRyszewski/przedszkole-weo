@@ -202,3 +202,7 @@ Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/pages.php` i `admin/tem
 ### Podpisy ilustracji
 
 Wgraj `utils/css/about-page.css`, `utils/css/family-pages.css`, `templates/kubus/about-page-banner.php`, `templates/kubus/about-page-content.php`, `templates/kubus/family-page-illustration.php` i `templates/kubus/layout.php`. Aktualizacja nie wymaga importu SQL.
+
+### Spójność panelu
+
+Wgraj najpierw nowe ikony `admin/utils/vendor/lucide/pencil.svg` i `admin/utils/vendor/lucide/plus.svg`, potem `admin/utils/panel.css` i `CLASS/CmsAdmin.class.php` (nowy numer wersji stylów). Następnie wgraj `admin/templates/head-login.tpl`, `admin/templates/login.tpl` oraz z katalogu `admin/templates/panel/` pliki `dashboard.php`, `galleries.php`, `home-notices.php`, `meals.php`, `media.php`, `pages.php` i `settings.php`. Aktualizacja nie wymaga SQL ani zmiany konfiguracji. Po wgraniu odśwież panel i sprawdź logowanie, Pulpit, Stronę główną (karty ważnych informacji), Jadłospis, Podstrony, Media i Galerie.

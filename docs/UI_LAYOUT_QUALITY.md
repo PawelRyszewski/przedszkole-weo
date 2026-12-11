@@ -1,0 +1,44 @@
+# Jakość układu
+
+Zasady i progi układu, które obowiązują przy zmianach widoków. Historia zmian jest w `CHANGELOG.md`.
+
+## Wzorzec wizualny
+
+- Strona publiczna: szablony `templates/kubus/` i style `utils/css/`.
+- Panel: `admin/utils/panel.css` (wspólny), `admin/utils/library.css` (tylko Media i Galerie), `utils/css/meal-week.css` (podgląd tygodnia w Jadłospisie). Nowe style panelu biorą kolory ze zmiennych `:root` (`--ink`, `--muted`, `--accent`, `--surface`, `--surface-2`, `--line`, `--line-strong`). Kolor zapisany na sztywno dopuszczamy tylko dla stanów (ostrzeżenie, usuwanie, sukces).
+
+## Komponenty wspólne panelu
+
+Panel obsługuje osoba bez znajomości HTML i CSS, dlatego każdy ekran używa tych samych wzorców:
+
+- **Teksty interfejsu** piszemy zwykłą wielkością liter (bez wersalików i rozstrzelenia), także w menu bocznym, przyciskach i tytułach kart.
+- **Karta** (`.pt-panel`) ma tytuł 1,3 rem. Tytuł karty może być `h2` albo `legend` w `fieldset.pt-panel`; oba wyglądają tak samo. Grupa opcji wewnątrz karty (`fieldset` bez `.pt-panel`) ma tytuł w stylu etykiety pola.
+- **Przyciski:** jeden przycisk główny (`.pt-primary`) na kartę lub nagłówek strony, akcja usuwania w czerwonym stylu (`.pt-danger`), pozostałe zwykłe. Ta sama akcja nie występuje dwa razy w jednym widoku (np. „Dodaj podstronę” tylko w nagłówku strony).
+- **Przycisk otwierający ukryty formularz** to `summary.pt-button` ze strzałką wskazującą stan (zamknięty, otwarty). Systemowego trójkąta `summary` nie pokazujemy obok przycisku.
+- **Ikony** pochodzą z `admin/utils/vendor/lucide/` (ISC) i są wstawiane przez `CmsAdmin::icon()`. Nowa ikona wymaga wgrania pliku SVG przed szablonem, który jej używa.
+- **Pola formularzy i przyciski w jednym wierszu** (wyszukiwanie, filtry, liczba wyników) mają wysokość co najmniej 44 px i wyrównanie do środka.
+- **Długie formularze** (Strona główna, Jadłospis) mają przycisk zapisu w przyklejonym pasku `.pt-form-actions` u dołu okna.
+- **Stan widoczności** pokazuje jeden element: przełącznik z ikoną oka. Nie dublujemy go etykietą „Widoczna” w tym samym wierszu listy.
+- **Stronicowanie** pod każdą długą listą: „← Poprzednia strona”, licznik „Strona X z Y”, „Następna strona →”.
+
+## Decyzje układu
+
+- Liczba elementów na stronie w Mediach i Galeriach: 24, 48, 96 lub wszystkie. Siatka ma 2, 3, 4, 6 lub 8 kolumn zależnie od szerokości kontenera, więc pełne strony wypełniają całe rzędy.
+- Pulpit: 4 kafle liczb (bez statystyk odwiedzin) w 2 lub 4 kolumnach, 6 kafli w 2, 3 lub 6 kolumnach. Liczby w kaflach stoją na jednej linii, nawet gdy etykieta zajmuje dwa wiersze.
+- Jadłospis: dni tygodnia w jednym rzędzie od 80 rem szerokości, poniżej w siatce automatycznej.
+- Karty ważnych informacji: akcje (Edytuj, Ukryj lub Pokaż, Usuń) w jednym rzędzie, a otwarty formularz edycji zajmuje całą szerokość karty.
+- Menu boczne panelu poniżej 900 px chowa się pod przyciskiem „Menu”.
+
+## Bramka
+
+Przed uznaniem zmiany układu za gotową:
+
+- szerokości: co najmniej 390 px i 1440 px, przy zmianach wspólnych stylów dodatkowo 768 px i 1024 px;
+- brak poziomego przewijania strony i błędów konsoli;
+- stany: pusta lista, lista z wieloma stronami, otwarty i zamknięty formularz w `details`, komunikat błędu po zapisie;
+- zrzuty całej strony zniekształcają elementy przyklejone (menu boczne, pasek zapisu), więc ich położenie oceniaj na zrzucie okna.
+
+## Znane ograniczenia
+
+- Nie sprawdzono przeglądarek Safari i Firefox ani rzeczywistych urządzeń.
+- Siatki Mediów i Galerii używają zapytań kontenera (`@container`) i selektora `:has()`. Starsze przeglądarki pokażą układ domyślny bez wyrównania liczby kolumn.

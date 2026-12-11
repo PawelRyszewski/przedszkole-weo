@@ -8,8 +8,8 @@ $fields = [
 ];
 $post = $this->error && ($_POST['action'] ?? '') === 'settings';
 ?>
-<p><a href="#home-news">Przejdź do aktualności</a> · <a href="#notices-heading">Przejdź do kart ważnych informacji</a></p>
-<form method="post" class="kubus-editor">
+<nav class="pt-jump" aria-label="Części tej strony"><span>Na tej stronie:</span> <a href="#home-texts">Bloki i teksty</a> <a href="#home-news">Aktualności</a> <a href="#notices-heading">Ważne informacje</a></nav>
+<form method="post" class="kubus-editor" id="home-texts">
     <?php $this->csrf() ?>
     <input type="hidden" name="action" value="settings">
     <fieldset class="pt-panel kubus-fieldset">
@@ -43,7 +43,7 @@ $post = $this->error && ($_POST['action'] ?? '') === 'settings';
         <textarea id="seo-description" name="seo_description_pl" rows="2" maxlength="500"><?= $this->e($post ? ($_POST['seo_description_pl'] ?? '') : ($homePage['description'] ?? '')) ?></textarea>
         <label class="kubus-check"><input type="checkbox" name="site_ready" value="1" <?= ($post ? isset($_POST['site_ready']) : ($this->settings['site_ready'] ?? '') === '1') ? 'checked' : '' ?>> Zezwól na indeksację witryny</label>
     </fieldset>
-    <div><button class="pt-button pt-primary">Zapisz stronę główną</button></div>
+    <div class="pt-form-actions"><button class="pt-button pt-primary">Zapisz stronę główną</button></div>
 </form>
 <?php require __DIR__ . '/home-news.php'; ?>
 <?php require __DIR__ . '/home-notices.php'; ?>

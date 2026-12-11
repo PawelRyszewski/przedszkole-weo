@@ -134,9 +134,9 @@ $libraryUrl = $id ? $editor . '#album-photos' : $listing;
   <?php endif ?>
   <?php if ($albums['pages'] > 1): ?>
    <nav class="pt-tabs" aria-label="Strony galerii">
-    <?php if ($albums['page'] > 1): ?><a href="<?= $this->e($this->albumUrl(['page' => $albums['page'] - 1])) ?>#album-photos">← Poprzednia</a><?php endif ?>
+    <?php if ($albums['page'] > 1): ?><a href="<?= $this->e($this->albumUrl(['page' => $albums['page'] - 1])) ?>#album-photos">← Poprzednia strona</a><?php endif ?>
     <span class="pt-muted">Strona <?= $albums['page'] ?> z <?= $albums['pages'] ?></span>
-    <?php if ($albums['page'] < $albums['pages']): ?><a href="<?= $this->e($this->albumUrl(['page' => $albums['page'] + 1])) ?>#album-photos">Następna →</a><?php endif ?>
+    <?php if ($albums['page'] < $albums['pages']): ?><a href="<?= $this->e($this->albumUrl(['page' => $albums['page'] + 1])) ?>#album-photos">Następna strona →</a><?php endif ?>
    </nav>
   <?php endif ?>
  </section>
