@@ -114,3 +114,7 @@ Ilustrację Kontaktu wygenerowano w ImageGen 10.12.2026. Przedstawia przykładow
 Na `/kontakt#dojazd` początkowym celem jest aktualny adres kontaktowy lub adres z zapisanego odnośnika do Map Google. Formularz przekazuje wpisane adresy do Map Google i aktualizuje osadzenie. Bez JavaScript otwiera tę samą trasę w pełnym widoku Map Google. Moduł nie wymaga klucza ani zapisu adresu wyjazdu w CMS.
 
 Próba dojazdu z dworca w Grodzisku Mazowieckim wyświetliła trasę samochodową w osadzonej mapie. Sprawdzono szerokości 320, 360, 390, 768, 1024 i 1440 px, powiększenie 200%, obsługę dotykiem, fokus po wyznaczeniu trasy i wysłanie formularza bez JavaScript.
+
+## Poprawki z 11 grudnia 2026
+
+- Zwiększono odstępy bez przewijania w poziomie na szerokościach 320–1920 px.

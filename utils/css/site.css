@@ -23,6 +23,7 @@ html { scroll-padding-block-start:calc(var(--site-header-height, 6rem) + var(--s
     background:var(--paper);
     box-shadow:0 8px 20px #202b2526;
   }
+  .nav-list { gap:var(--s2) var(--s8); }
 }
 @media (max-width:40rem) {
   .sec--site-header .brand__category { font-size:.6875rem; }
@@ -31,7 +32,7 @@ html { scroll-padding-block-start:calc(var(--site-header-height, 6rem) + var(--s
 .nav-list a[aria-current="page"] { text-decoration: underline .18em var(--yellow); text-underline-offset: .4em; }
 @media (min-width:72.01rem) {
   .header-inner { gap:var(--s5); }
-  .nav-list { justify-content:flex-end; flex-wrap:wrap; column-gap:var(--s4); row-gap:0; }
+  .nav-list { justify-content:flex-end; flex-wrap:wrap; gap:var(--s2) clamp(1.35rem, 2vw, 2rem); }
 }
 .home-heading { padding-block:var(--s8); }
 .main-grid:has(> :only-child), .information-grid:has(> :only-child) { grid-template-columns:minmax(0,1fr); }

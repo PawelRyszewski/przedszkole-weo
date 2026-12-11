@@ -146,3 +146,9 @@ Wgraj katalog `utils/images/kontakt/`, `utils/css/family-pages.css`, `utils/vend
 ### Planer dojazdu w Kontakcie
 
 Wgraj `utils/css/family-pages.css`, `utils/js/contact-route.js` i `CLASS/KubusContact.class.php`. Następnie wgraj `templates/kubus/contact-route.php`, `templates/kubus/contact-page-content.php` i `templates/kubus/layout.php`. Otwórz `/kontakt#dojazd`, wpisz adres startowy i sprawdź, czy mapa pokazuje trasę do wybranego celu. Do wdrożenia wystarczą pliki FTP, bez importu SQL i zmian konfiguracji.
+
+## Aktualizacje z 11 grudnia 2026
+
+### Odstępy w menu
+
+Wgraj `utils/css/site.css` i `templates/kubus/layout.php`. Aktualizacja nie wymaga SQL ani zmiany konfiguracji.

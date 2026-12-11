@@ -1,5 +1,8 @@
 # Zmiany
 
+## 2026-12-11
+
+- Zwiększono odstępy w menu głównym na komputerze i w menu rozwijanym.
 ## 2026-12-10
 
 - W pakiecie SQL uzupełnień po audycie 287 instrukcji `INSERT ... SELECT` otrzymało `FROM DUAL`. Usunięto w ten sposób błąd składni 1064, który zatrzymywał import w phpMyAdmin na serwerach wymagających `FROM` przed `WHERE`. Wynik importu się nie zmienia. Rozszerzono instrukcję wznowienia importu.
