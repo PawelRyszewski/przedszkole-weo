@@ -176,3 +176,7 @@ Wgraj `utils/css/site.css` oraz `templates/kubus/page.php` i `templates/kubus/la
 ### Ilustracje nagłówków
 
 Najpierw wgraj sześć plików WebP z `utils/images/sekcje/`, następnie `utils/css/family-pages.css` i `templates/kubus/section-page-banner.php`, `templates/kubus/page.php` oraz `templates/kubus/layout.php`. Aktualizacja nie wymaga SQL ani zmiany konfiguracji.
+
+### Cztery wzorce jadłospisu
+
+Sprawdź obecność czterech źródłowych plików WebP w `uploads/import/images/newsy/` według `admin/templates/panel/meal-templates.php`. Wgraj `admin/utils/panel.js`, `admin/utils/panel.css`, potem `admin/templates/panel/meal-templates.php`, `admin/templates/panel/meals.php` i `CLASS/CmsAdmin.class.php`. Aktualizacja nie wymaga SQL ani zmiany konfiguracji.

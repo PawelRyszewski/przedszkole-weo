@@ -866,11 +866,7 @@ document.querySelectorAll("[data-media-field]").forEach((field) => {
   pick.hidden = false;
   field.querySelector("[data-media-or]").hidden = false;
   const changed = (item) => field.dispatchEvent(new CustomEvent("media-change", { bubbles: true, detail: item }));
-  pick.addEventListener("click", async () => {
-    const items = await openMediaPicker({ kind, category: Number(field.dataset.category) ? field.dataset.category : "", format: field.dataset.format || "", current: value.value, title: label ? `${label.textContent}: wybierz z biblioteki` : "" });
-    pick.focus();
-    if (!items || !items.length) return;
-    const item = items[0];
+  const selectItem = (item) => {
     value.value = item.url;
     fileInput.value = "";
     preview.src = kind === "image" ? item.thumb || item.url : item.url;
@@ -878,6 +874,12 @@ document.querySelectorAll("[data-media-field]").forEach((field) => {
     fileText.textContent = item.title ? `${item.title} (${item.file})` : item.file;
     if (clear) clear.hidden = false;
     changed(item);
+  };
+  field.addEventListener("media-select", ({detail}) => selectItem(detail));
+  pick.addEventListener("click", async () => {
+    const items = await openMediaPicker({ kind, category: Number(field.dataset.category) ? field.dataset.category : "", format: field.dataset.format || "", current: value.value, title: label ? `${label.textContent}: wybierz z biblioteki` : "" });
+    pick.focus();
+    if (items?.length) selectItem(items[0]);
   });
   fileInput.addEventListener("change", () => {
     const file = fileInput.files && fileInput.files[0];
@@ -1074,6 +1076,38 @@ if (mealEditor) {
     elements.allergens.value = catalog.allergens;
     mealEditor.querySelector("[data-meal-template-status]").textContent =
       "Szablon wczytany. Sprawdź posiłki i alergeny przed zapisaniem.";
+  });
+}
+
+const imageTemplate = mealEditor?.querySelector("[data-meal-image-template]");
+if (imageTemplate) {
+  const elements = mealEditor.elements;
+  const loadImage = mealEditor.querySelector("[data-load-meal-image-template]");
+  const imagePreview = mealEditor.querySelector("[data-meal-image-preview]");
+  const templateImage = imagePreview.querySelector("img");
+  const mediaField = elements.meal_image.closest("[data-media-field]");
+  const imageStatus = mealEditor.querySelector("[data-meal-image-template-status]");
+  imageTemplate.addEventListener("change", () => {
+    const source = imageTemplate.value;
+    loadImage.disabled = !source;
+    imagePreview.hidden = !source;
+    imagePreview.open = Boolean(source);
+    imageStatus.textContent = "";
+    if (source) {
+      templateImage.alt = `Jadłospis. ${imageTemplate.selectedOptions[0].textContent}`;
+      templateImage.src = source;
+    } else {
+      templateImage.removeAttribute("src");
+      templateImage.alt = "";
+    }
+  });
+  loadImage.addEventListener("click", () => {
+    const url = imageTemplate.value;
+    if (!url) return;
+    const title = imageTemplate.selectedOptions[0].textContent;
+    mediaField.dispatchEvent(new CustomEvent("media-select", {detail: {url, title, file: url.split("/").at(-1)}}));
+    elements.image_alt.value = templateImage.alt;
+    imageStatus.textContent = "Grafika wczytana. Ustaw daty obowiązywania i zapisz jadłospis.";
   });
 }
 

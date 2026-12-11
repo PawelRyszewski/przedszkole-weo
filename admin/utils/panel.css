@@ -3074,6 +3074,13 @@ button.pt-eye:disabled {
 .pt-meal-template-preview[open] summary {
   margin-bottom: .65rem;
 }
+.pt-meal-template-image {
+  display: block;
+  width: min(100%, 30rem);
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
 
 #upload {
   scroll-margin-top: 5rem;

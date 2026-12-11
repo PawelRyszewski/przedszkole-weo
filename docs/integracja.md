@@ -141,3 +141,5 @@ Ilustracje poglądowe sekcji wygenerowano w ImageGen 11.12.2026 i wyeksportowano
 | `utils/images/sekcje/dokumenty-640.webp` | 640 × 427 | `6fda7a8bb32bcaf18696f8bb143cc59f5c477f1fbf110c560286c73c2b5520e5` |
 | `utils/images/sekcje/galeria-1200.webp` | 1200 × 800 | `f7a81e862784f2386250e2f0e554d96b313d0aef4678bed3c7a33d4becf520a0` |
 | `utils/images/sekcje/galeria-640.webp` | 640 × 427 | `add19a4aba2e0fc224482f472fddc985c714dff40f2bb1b1ef8712ec772dcac8` |
+
+- Sprawdzono cztery tabele i cztery oryginalne grafiki. Wybór szablonu zachowuje datę wpisaną w formularzu. Zapis grafiki potwierdzono w oknie jadłospisu na stronie głównej.
