@@ -2,6 +2,7 @@
 
 ## 2026-12-11
 
+- Lokalny router deweloperski (`scripts/dev-router.php`) serwuje `utils/vendor/` i `admin/utils/library.css` tak jak Apache, więc podgląd lokalny pokazuje galerię PhotoSwipe, ikony kontaktu i style Mediów.
 - Usunięto powtarzany podpis pod ilustracjami w sześciu publicznych sekcjach.
 - Usunięto albumy z listy, wyszukiwarki i liczników zakładki „Podstrony”. Dawne odnośniki do edycji albumów prowadzą do zakładki „Galerie”.
 - Poprawiono import aktualizacji galerii w phpMyAdmin po błędzie 1064 wywołanym przez automatycznie dopisany `LIMIT`. Zaktualizowano też pełny pakiet SQL i GZIP.
