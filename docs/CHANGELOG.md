@@ -2,6 +2,7 @@
 
 ## 2026-12-11
 
+- Sekcja Menu w panelu nie pokazuje już etykiet „EN”, ostrzeżeń o braku nazwy angielskiej ani pól „Nazwa po angielsku”, bo strona publiczna ma tylko wersję polską. Języki strony określa `CmsSite::LANGUAGES`; dopisanie `'en'` przywraca pola. Zapisane wcześniej nazwy angielskie pozostają w bazie bez zmian, a własny link wymaga nazwy.
 - Ujednolicono wygląd panelu: zwykła wielkość liter w menu, przyciskach i tytułach kart, jeden rozmiar tytułów kart, kolory z jednej palety (bez brązowych etykiet i różowego tła logowania), przyklejony przycisk zapisu na stronach Strona główna i Jadłospis oraz nawigacja „Na tej stronie”. Pulpit pokazuje kafle liczb w pełnych rzędach, Jadłospis pięć dni w jednym rzędzie, a karty ważnych informacji mają akcje w jednym rzędzie i przycisk „Dodaj kartę”. Media i Galerie pokazują 24, 48 lub 96 elementów w pełnych rzędach siatki. Lista podstron ma szerokie wyszukiwanie, bez podwójnego przycisku „Dodaj podstronę” i powtórzonej etykiety widoczności. Stronicowanie ma te same opisy i licznik stron we wszystkich sekcjach. Ikona kosza wyświetla się znowu (pomocnik ikon odrzucał nazwy z cyfrą). Logowanie prosi o adres e-mail i ma opis dotyczący przedszkola. Zasady układu opisuje `docs/UI_LAYOUT_QUALITY.md`.
 - Lokalny router deweloperski (`scripts/dev-router.php`) serwuje `utils/vendor/` i `admin/utils/library.css` tak jak Apache, więc podgląd lokalny pokazuje galerię PhotoSwipe, ikony kontaktu i style Mediów.
 - Usunięto powtarzany podpis pod ilustracjami w sześciu publicznych sekcjach.

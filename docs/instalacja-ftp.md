@@ -206,3 +206,7 @@ Wgraj `utils/css/about-page.css`, `utils/css/family-pages.css`, `templates/kubus
 ### Spójność panelu
 
 Wgraj najpierw nowe ikony `admin/utils/vendor/lucide/pencil.svg` i `admin/utils/vendor/lucide/plus.svg`, potem `admin/utils/panel.css` i `CLASS/CmsAdmin.class.php` (nowy numer wersji stylów). Następnie wgraj `admin/templates/head-login.tpl`, `admin/templates/login.tpl` oraz z katalogu `admin/templates/panel/` pliki `dashboard.php`, `galleries.php`, `home-notices.php`, `meals.php`, `media.php`, `pages.php` i `settings.php`. Aktualizacja nie wymaga SQL ani zmiany konfiguracji. Po wgraniu odśwież panel i sprawdź logowanie, Pulpit, Stronę główną (karty ważnych informacji), Jadłospis, Podstrony, Media i Galerie.
+
+### Menu bez wersji angielskiej
+
+Wgraj w tej kolejności `CLASS/CmsSite.class.php`, `CLASS/CmsAdmin.class.php` i `admin/templates/panel/menu.php`. Kolejność jest ważna: nowy szablon i klasa panelu korzystają ze stałej `CmsSite::LANGUAGES`. Aktualizacja nie wymaga SQL ani zmiany konfiguracji. Po wgraniu otwórz **Menu**, rozwiń „Edytuj” przy dowolnej pozycji i zapisz ją bez zmian.

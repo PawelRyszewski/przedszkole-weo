@@ -4,6 +4,8 @@ class CmsSite
 {
     public const MENUS = ['main' => 'Menu główne', 'footer' => 'Stopka'];
     public const MENU_ROUTES = ['home' => ['Strona główna', 'Home']];
+    // Languages the public templates render. The panel asks for English menu names only when 'en' is listed.
+    public const LANGUAGES = ['pl'];
 
     public static function menuRows()
     {
