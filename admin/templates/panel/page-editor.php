@@ -26,7 +26,7 @@ $checked = fn($name, $value) => $this->error ? isset($_POST[$name]) : !empty($va
                 <label for="parent-id">Strona nadrzędna</label>
                 <select id="parent-id" name="parent_id">
                     <option value="0">Bez strony nadrzędnej</option>
-                    <?php foreach ($this->records as $parent): if ((int) $parent['id'] === $id || $this->isHiddenPage($parent)) continue; ?>
+                    <?php foreach ($this->records as $parent): if ((int) $parent['id'] === $id || $this->isHiddenPage($parent) || ($parent['public_path'] ?? '') === '/galeria') continue; ?>
                     <option value="<?= (int) $parent['id'] ?>" <?= (int) ($this->record['parent_id'] ?? 0) === (int) $parent['id'] ? 'selected' : '' ?>><?= $this->e($parent['title']) ?></option>
                     <?php endforeach ?>
                 </select>

@@ -49,7 +49,7 @@ class CmsAdmin
     public $pageList = [];
     public array $pageGroups = [];
     private const PAGES_PER_PAGE = 40;
-    public const PAGE_GROUPS = ['all' => 'Wszystkie', 'offer' => 'Oferta edukacyjna', 'articles' => 'Aktualności i kronika', 'albums' => 'Albumy galerii', 'other' => 'Pozostałe'];
+    public const PAGE_GROUPS = ['all' => 'Wszystkie', 'offer' => 'Oferta edukacyjna', 'articles' => 'Aktualności i kronika', 'other' => 'Pozostałe'];
     // The media library view: files on this page, filter, search and counts.
     public $media = [];
     public array $albums = [];
@@ -161,9 +161,19 @@ class CmsAdmin
             $this->stats['categories'] = $this->countRows('SELECT COUNT(*) FROM media_categories');
             $this->stats['traffic'] = CmsPageStats::dashboard();
         } elseif ($this->section === 'pages') {
+            $albumRoot = $this->albumRoot();
             $this->pageGroups = $this->execute('SELECT id,name FROM page_groups ORDER BY name')->fetchAll(PDO::FETCH_KEY_PAIR);
-            $this->records = CmsContent::query("SELECT p.*,a.group_id AS page_group_id FROM pages p LEFT JOIN page_group_assignments a ON a.page_id=p.id WHERE p.type='subpage' ORDER BY p.category,p.id");
+            $this->records = CmsContent::query(
+                "SELECT p.*,a.group_id AS page_group_id FROM pages p LEFT JOIN page_group_assignments a ON a.page_id=p.id
+                 WHERE p.type='subpage' AND (?=0 OR p.parent_id IS NULL OR p.parent_id<>?) ORDER BY p.category,p.id",
+                [$albumRoot, $albumRoot]
+            );
             $this->record = $id ? ($this->pageById($id) ?? []) : [];
+            if ($id && !$this->record && $albumRoot && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
+                && $this->countRows("SELECT COUNT(*) FROM pages WHERE id=? AND parent_id=? AND type='subpage'", [$id, $albumRoot])) {
+                header('Location: ' . $this->albumUrl(['id' => $id]));
+                exit;
+            }
             if (!$this->editing) { $this->pageList = $this->loadPageList(); }
             if ($this->record && $this->isHiddenPage($this->record)) { $hiddenRoute = $this->record['route'] ?? 'retired'; $this->record = []; }
         } elseif ($this->section === 'users') {
@@ -307,19 +317,17 @@ class CmsAdmin
     private function loadPageList()
     {
         $rows = array_values(array_filter($this->records, fn($row) => empty($row['route']) && !$this->isHiddenPage($row)));
-        $offer = 0; $gallery = 0;
+        $offer = 0;
         foreach ($this->records as $row) {
-            if (($row['url'] ?? '') === 'oferta-edukacyjna' && empty($row['route']) && !$offer) { $offer = (int) $row['id']; }
-            if (($row['url'] ?? '') === 'galeria') { $gallery = (int) $row['id']; }
+            if (($row['url'] ?? '') === 'oferta-edukacyjna' && empty($row['route'])) { $offer = (int) $row['id']; break; }
         }
-        $groupOf = function ($row) use ($offer, $gallery) {
+        $groupOf = function ($row) use ($offer) {
             $assigned = $this->pageCategoryKey((int) $row['page_group_id']);
             if ($assigned !== 'auto') { return $assigned; }
             $parent = (int) ($row['parent_id'] ?? 0);
             return match (true) {
                 (bool) preg_match('~^/(?:aktualnosci|kronika)/.+~', $row['public_path'] ?? '') => 'articles',
                 $offer && ((int) $row['id'] === $offer || $parent === $offer) => 'offer',
-                $gallery && $parent === $gallery => 'albums',
                 default => 'other',
             };
         };
@@ -839,7 +847,7 @@ class CmsAdmin
             $this->setting('weekly_menu', json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
             $this->message = 'Jadłospis został zapisany.';
         } elseif ($action === 'page' && $this->section === 'pages') {
-            $existing = $id ? $this->existing('pages', $id, " AND type='subpage'") : null;
+            $existing = $id ? $this->editableSubpage($id) : null;
             if ($existing && $this->isHiddenPage($existing)) { throw new OutOfBoundsException('Tej strony nie edytuje się w panelu.'); }
             $title = $this->required('title', 255);
             $url = !empty($existing['public_path']) ? $existing['url'] : $this->required('url', 160);
@@ -866,11 +874,15 @@ class CmsAdmin
                     ['/' . $existing['url'], $pageId, '']);
             }
             $parent = $this->id($_POST['parent_id'] ?? (string) ($existing['parent_id'] ?? 0));
+            $albumRoot = $parent && $parent !== (int) ($existing['parent_id'] ?? 0) ? $this->albumRoot() : 0;
             $seen = [$pageId => true]; $ancestor = $parent;
             while ($ancestor) {
                 if (isset($seen[$ancestor])) { throw new InvalidArgumentException('Strona nie może być własnym przodkiem.'); }
                 $seen[$ancestor] = true;
                 $parentRow = $this->existing('pages', $ancestor, " AND type='subpage'");
+                if ($albumRoot && $ancestor === $parent && ($ancestor === $albumRoot || (int) $parentRow['parent_id'] === $albumRoot)) {
+                    throw new InvalidArgumentException('Albumy dodajesz w sekcji „Galerie”. Wybierz inną stronę nadrzędną.');
+                }
                 if (str_starts_with($parentRow['url'], 'sekcja-')) { throw new InvalidArgumentException('Sekcja strony głównej nie może być stroną nadrzędną.'); }
                 if ((int) $parentRow['category'] !== $category) { throw new InvalidArgumentException('Strona nadrzędna musi mieć ten sam język.'); }
                 $ancestor = (int) ($parentRow['parent_id'] ?? 0);
@@ -891,7 +903,7 @@ class CmsAdmin
             $this->payload = ['location' => $this->upload($_FILES['file'], ['image'], $this->uploadCategory('media_category'))];
             $this->message = 'Zdjęcie dodane do treści.';
         } elseif ($action === 'delete_page' && $this->section === 'pages') {
-            $row = $this->existing('pages', $id, " AND type='subpage'");
+            $row = $this->editableSubpage($id);
             if (!empty($row['route']) || $this->isHiddenPage($row)) { throw new InvalidArgumentException('Tej strony nie można usunąć, bo korzysta z niej strona serwisu.'); }
             $this->execute('UPDATE pages SET parent_id=NULL WHERE parent_id=?', [$id]);
             $this->execute("DELETE FROM pages WHERE id=? AND type='subpage'", [$id]);
@@ -969,7 +981,7 @@ class CmsAdmin
             $this->message = 'Kolejność zapisana: ' . CmsSite::MENUS[$menu] . '.';
             $this->payload = ['order' => $ids];
         } elseif ($action === 'toggle_visibility' && $this->section === 'pages') {
-            $page = $this->existing('pages', $id, " AND type='subpage'");
+            $page = $this->editableSubpage($id);
             if ($this->isHiddenPage($page)) { throw new OutOfBoundsException('Tej strony nie edytuje się na liście podstron.'); }
             $published = !(bool) $page['is_published'];
             $this->execute('UPDATE pages SET is_published=? WHERE id=?', [(int) $published, $id]);
@@ -1258,6 +1270,14 @@ class CmsAdmin
     public function isHiddenPage($row)
     {
         return in_array($row['route'] ?? null, self::HIDDEN_ROUTES, true);
+    }
+    private function editableSubpage(int $id): array
+    {
+        $page = $this->existing('pages', $id, " AND type='subpage'");
+        if (!empty($page['parent_id']) && (int) $page['parent_id'] === $this->albumRoot()) {
+            throw new InvalidArgumentException('Albumem zarządzasz w sekcji „Galerie”.');
+        }
+        return $page;
     }
     public function pageById($id)
     {
