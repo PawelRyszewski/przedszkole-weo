@@ -2,6 +2,8 @@
 
 ## 2026-12-11
 
+- Dodano zakładkę Galerie z obsługą istniejących i nowych albumów, publikacją, wgrywaniem i wyborem zdjęć z biblioteki, usuwaniem zaznaczonych zdjęć oraz kategorią Galerie w Mediach.
+- Ujednolicono Media, filtry, rozmiary przycisków i zarządzanie kategoriami. Po usunięciu kategorii jej pliki pozostają w bibliotece.
 - Przycisk „Podgląd szablonu” otwiera okno z bieżącym wyglądem karty, treścią i ikoną.
 - Cztery wskazane jadłospisy z października 2026 są dostępne jako tabele i grafiki z podglądem.
 - Dodano osobne ilustracje nagłówkowe dla rodziców, galerii i dokumentów.

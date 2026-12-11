@@ -145,3 +145,11 @@ Ilustracje poglądowe sekcji wygenerowano w ImageGen 11.12.2026 i wyeksportowano
 - Sprawdzono cztery tabele i cztery oryginalne grafiki. Wybór szablonu zachowuje datę wpisaną w formularzu. Zapis grafiki potwierdzono w oknie jadłospisu na stronie głównej.
 
 - Sprawdzono cztery warianty, ikony, tekst formatowany, przewijanie długiego podglądu, zamykanie krzyżykiem i klawiszem Esc oraz powrót fokusu.
+
+- Sprawdzono Media w Chromium przy 320, 360, 390, 768, 1024 i 1440 px, w tym listę, szczegóły i usunięcie kategorii z zachowaniem przypisanego pliku.
+
+- Zakładka Galerie zarządza dotychczasowymi albumami w tabeli `pages`, z zachowaniem ich adresów. Aktualizacja dodaje kategorię systemową w `media_categories` i przypisuje do niej pliki galerii bez istniejącego przypisania w `media_assignments`. Na bazie wzorcowej są to 4 657 plików. Po usunięciu albumu lub zdjęcia z albumu plik jest nadal w bibliotece.
+
+Nowy album można zapisać jako szkic lub opublikować. Zdjęcia wgrywane w albumie i wybierane do niego z biblioteki trafiają do kategorii „Galerie”. Wybór istniejącego pliku zmienia jego kategorię w Mediach. W bazie przechowywana jest jedna kategoria pliku. Usunięcie albumu usuwa też jego aliasy i pozycje menu.
+
+Sprawdzono dotychczasowy album, tworzenie i publikację szkicu, zapis zdjęć, dobór z biblioteki, zmianę rozmiaru listy i usuwanie. Import aktualizacji i pełnego pakietu zweryfikowano w odrębnych bazach MariaDB. Ponowny import zachował kategorię przypisaną ręcznie. Przy potrzebie cofnięcia aktualizacji przywróć kopię bazy do osobnej bazy i przełącz konfigurację po sprawdzeniu jej zawartości.

@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/CmsMedia.class.php';
+require_once __DIR__ . '/CmsAlbum.class.php';
 
 class CmsAdmin
 {
@@ -11,6 +12,7 @@ class CmsAdmin
         'meals' => ['Jadłospis', 'Wybierz grafikę lub tabelę i ustaw daty obowiązywania.'],
         'pages' => ['Podstrony', 'Treść, publikacja oraz metadane podstron.'],
         'media' => ['Media', 'Zdjęcia i grafiki dostępne w edytorze oraz na podstronach.'],
+        'galleries' => ['Galerie', 'Twórz albumy i zarządzaj zdjęciami w publicznej galerii.'],
         'menu' => ['Menu', 'Ustaw kolejność i widoczność odnośników w nawigacji i stopce.'],
         'users' => ['Konta', 'Osoby z dostępem do panelu i ich hasła.'],
     ];
@@ -30,7 +32,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261211-podglad-karty';
+    public const VERSION = '20261211-panel-galerii';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
     public $section;
@@ -50,6 +52,7 @@ class CmsAdmin
     public const PAGE_GROUPS = ['all' => 'Wszystkie', 'offer' => 'Oferta edukacyjna', 'articles' => 'Aktualności i kronika', 'albums' => 'Albumy galerii', 'other' => 'Pozostałe'];
     // The media library view: files on this page, filter, search and counts.
     public $media = [];
+    public array $albums = [];
     private const MEDIA_PICKER_PER_PAGE = 40;
     public const MEDIA_LIMITS = ['25' => '25', '50' => '50', '100' => '100', 'all' => 'Wszystkie'];
     private $mediaUsage;
@@ -176,6 +179,8 @@ class CmsAdmin
             // Files sent one by one by the panel script are confirmed once, after the last one.
             $added = filter_var($_GET['added'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 500]]);
             if ($added && !$this->flash && !$this->error) { $this->flash = $this->plural($added, 'plik dodany', 'pliki dodane', 'plików dodanych') . ' do biblioteki.'; }
+        } elseif ($this->section === 'galleries') {
+            $this->loadAlbums($id);
         }
         if ($id && in_array($this->section, ['pages'], true) && !$this->record) {
             http_response_code(404); $this->editorAvailable = false;
@@ -190,6 +195,70 @@ class CmsAdmin
     private function countRows($sql, $args = [])
     {
         return (int) $this->execute($sql, $args)->fetchColumn();
+    }
+
+    private function albumRoot(): int
+    {
+        return (int) $this->execute("SELECT id FROM pages WHERE public_path='/galeria' AND type='subpage'")->fetchColumn();
+    }
+
+    public function albumUrl(array $changes = []): string
+    {
+        $query = ['section' => 'galleries'] + array_filter(array_replace($this->albums['query'] ?? [], $changes), fn($value) => $value !== '' && $value !== null && $value !== 0);
+        return '/admin/cms?' . http_build_query($query);
+    }
+
+    private function loadAlbums(int $id): void
+    {
+        $root = $this->albumRoot();
+        $this->albums = ['available' => $root > 0];
+        if (!$root || !$this->editorAvailable) { return; }
+        $filter = $this->loadMediaFilter('cms_gallery_limit');
+        $this->albums['query'] = ['id' => $id, 'q' => $filter['q'], 'view' => $filter['view'] === 'list' ? 'list' : '', 'per_page' => $filter['per_page']];
+        if ($this->editing && !$id) { return; }
+
+        if ($id) {
+            $this->record = $this->execute("SELECT * FROM pages WHERE id=? AND parent_id=? AND type='subpage'", [$id, $root])->fetch(PDO::FETCH_ASSOC) ?: [];
+            if (!$this->record) {
+                http_response_code(404);
+                $this->error = 'To nie jest album galerii albo został już usunięty.';
+                $this->editorAvailable = false;
+                return;
+            }
+            $photos = (new CmsAlbum($this->record['content']))->photos();
+            if ($filter['q'] !== '') {
+                $photos = array_filter($photos, fn($photo) => mb_stripos($photo['caption'] . ' ' . $photo['alt'] . ' ' . basename($photo['url']), $filter['q']) !== false);
+            }
+            $found = count($photos);
+        } else {
+            $where = "FROM pages WHERE parent_id=? AND type='subpage'";
+            $args = [$root];
+            if ($filter['q'] !== '') {
+                $where .= ' AND LOCATE(?,title)>0';
+                $args[] = $filter['q'];
+            }
+            $found = $this->countRows('SELECT COUNT(*) ' . $where, $args);
+        }
+        $limit = $filter['per_page'] === 'all' ? max(1, $found) : (int) $filter['per_page'];
+        $pages = max(1, (int) ceil($found / $limit));
+        $page = min($filter['page'], $pages);
+        $offset = ($page - 1) * $limit;
+        $items = $id ? array_slice($photos, $offset, $limit, true) : $this->execute(
+            'SELECT id,title,img,public_path,event_date,is_published ' . $where . " ORDER BY queue,id LIMIT $limit OFFSET $offset", $args
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $this->albums += ['items' => $items, 'found' => $found, 'page' => $page, 'pages' => $pages] + $filter;
+        $this->albums['query']['page'] = $page > 1 ? $page : null;
+
+        if ($id && !$this->flash && !$this->error) {
+            $added = filter_var($_GET['added'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 25]]);
+            if ($added) { $this->flash = 'Zdjęcia dodane do albumu: ' . $added . '.'; }
+        }
+        if ($id && $this->error && ($_POST['action'] ?? '') === 'gallery_save') {
+            foreach (['title', 'event_date'] as $field) {
+                if (is_string($_POST[$field] ?? null)) { $this->record[$field] = $_POST[$field]; }
+            }
+            $this->record['is_published'] = isset($_POST['is_published']);
+        }
     }
 
     public function icon($name)
@@ -393,15 +462,15 @@ class CmsAdmin
         return $data;
     }
 
-    private function loadMediaFilter()
+    private function loadMediaFilter(string $cookie = 'cms_media_limit')
     {
         $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
         $category = $_GET['category'] ?? '';
-        $limit = $_GET['per_page'] ?? $_COOKIE['cms_media_limit'] ?? '25';
+        $limit = $_GET['per_page'] ?? $_COOKIE[$cookie] ?? '25';
         $limit = is_string($limit) && isset(self::MEDIA_LIMITS[$limit]) ? $limit : '25';
         if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_GET['format'] ?? '') !== 'json'
-            && isset($_GET['per_page']) && ($_COOKIE['cms_media_limit'] ?? '') !== $limit) {
-            setcookie('cms_media_limit', $limit, [
+            && isset($_GET['per_page']) && ($_COOKIE[$cookie] ?? '') !== $limit) {
+            setcookie($cookie, $limit, [
                 'expires' => time() + 31536000, 'path' => '/admin', 'httponly' => true,
                 'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', 'samesite' => 'Lax',
             ]);
@@ -421,8 +490,13 @@ class CmsAdmin
 
     public function mealCategory(): int
     {
+        return $this->systemMediaCategory('meals');
+    }
+
+    public function systemMediaCategory(string $key): int
+    {
         foreach ($this->mediaCategories() as $category) {
-            if ($category['system_key'] === 'meals') { return (int) $category['id']; }
+            if ($category['system_key'] === $key) { return (int) $category['id']; }
         }
         return 0;
     }
@@ -457,7 +531,7 @@ class CmsAdmin
         if ($action === 'media_category_remove' || $action === 'media_category_save') {
             $row = $id ? $this->existing('media_categories', $id, ' FOR UPDATE') : null;
             if ($row && $row['system_key'] !== null) {
-                throw new InvalidArgumentException('Kategorie jadłospisów mają stałe nazwy.');
+                throw new InvalidArgumentException('Kategorie systemowe mają stałe nazwy i są potrzebne do działania panelu.');
             }
             if ($action === 'media_category_remove') {
                 if (!$row) { throw new InvalidArgumentException('Wybierz kategorię do usunięcia.'); }
@@ -471,7 +545,7 @@ class CmsAdmin
                 else { $this->execute('INSERT INTO media_categories (name) VALUES (?)', [$name]); }
                 $this->message = $id ? 'Zapisano nazwę kategorii.' : 'Dodano kategorię.';
             }
-            $this->redirect = $this->mediaQuery() . '#media-categories';
+            $this->redirect = $this->mediaQuery(['manage' => 'categories']) . '#media-categories';
             return;
         }
 
@@ -535,13 +609,22 @@ class CmsAdmin
         $usage = [];
         $add = function ($url, $label, $link) use (&$usage) { if (is_string($url) && $url !== '') { $usage[$url][] = [$label, $link]; } };
         $add(KubusHome::menuData($this->settings)['image'], 'Grafika jadłospisu', '/admin/cms?section=meals');
-        foreach ($this->execute("SELECT id,title,img FROM pages WHERE img<>''")->fetchAll(PDO::FETCH_ASSOC) as $pageImage) { $add($pageImage['img'], 'Zdjęcie strony „' . $pageImage['title'] . '”', '/admin/cms?section=pages&id=' . (int)$pageImage['id']); }
+        $albumRoot = $this->albumRoot();
+        foreach ($this->execute("SELECT id,title,img,parent_id FROM pages WHERE img<>''")->fetchAll(PDO::FETCH_ASSOC) as $pageImage) {
+            $section = $albumRoot && (int) $pageImage['parent_id'] === $albumRoot ? 'galleries' : 'pages';
+            $add($pageImage['img'], 'Zdjęcie strony „' . $pageImage['title'] . '”', '/admin/cms?section=' . $section . '&id=' . (int) $pageImage['id']);
+        }
         $library = CmsMedia::galleryId($this->pdo);
         if ($library) {
-            foreach ($this->execute("SELECT id,title,content FROM pages WHERE type='subpage' AND content LIKE '%/uploads/%'")->fetchAll(PDO::FETCH_ASSOC) as $row) {
-                preg_match_all('~(?:src|href)="(/uploads/[^"<> ]+)"~', $row['content'], $references);
+            $pages = $this->execute("SELECT id,title,parent_id,content FROM pages WHERE type='subpage' AND (content LIKE '%/uploads/%' OR parent_id=?)", [$albumRoot]);
+            foreach ($pages as $row) {
+                $isAlbum = $albumRoot && (int) $row['parent_id'] === $albumRoot;
+                $pattern = $isAlbum ? '~(?:src|href)="(/(?:uploads|utils)/[^"<> ]+)"~' : '~(?:src|href)="(/uploads/[^"<> ]+)"~';
+                preg_match_all($pattern, $row['content'], $references);
                 foreach (array_unique($references[1]) as $url) {
-                    $add($url, 'Treść strony „' . $row['title'] . '”', '/admin/cms?section=pages&id=' . (int) $row['id'] . '#editor');
+                    $add($url, ($isAlbum ? 'Album „' : 'Treść strony „') . $row['title'] . '”', $isAlbum
+                        ? $this->albumUrl(['id' => (int) $row['id']]) . '#album-photos'
+                        : '/admin/cms?section=pages&id=' . (int) $row['id'] . '#editor');
                 }
             }
         }
@@ -578,6 +661,25 @@ class CmsAdmin
         $id = $this->registerMedia($path, $original);
         if ($id && $category) { $this->assignMedia($id, $category); }
         return $path;
+    }
+
+    private function uploadMediaFiles(array $kinds, int $category): array
+    {
+        $library = CmsMedia::galleryId($this->pdo);
+        if (!$library) { throw new InvalidArgumentException('Biblioteka mediów wymaga aktualizacji bazy.'); }
+        $files = $_FILES['files'] ?? null;
+        if (!is_array($files) || !is_array($files['name'] ?? null) || count($files['name']) < 1 || count($files['name']) > 25) {
+            throw new InvalidArgumentException('Wybierz od 1 do 25 plików.');
+        }
+        $rows = [];
+        foreach (array_keys($files['name']) as $index) {
+            $file = [];
+            foreach (['name', 'tmp_name', 'size', 'error'] as $field) { $file[$field] = $files[$field][$index] ?? null; }
+            try { $path = $this->upload($file, $kinds, $category); }
+            catch (InvalidArgumentException $error) { throw new InvalidArgumentException((is_string($file['name']) ? $file['name'] . ': ' : '') . $error->getMessage()); }
+            $rows[] = $this->execute('SELECT id,name,title FROM images WHERE id_gallery=? AND name=?', [$library, CmsMedia::nameFromUrl($path)])->fetch(PDO::FETCH_ASSOC);
+        }
+        return $rows;
     }
     // Stores a recognised file under /uploads/media with a random name.
     private function storeMedia($source, $format)
@@ -876,23 +978,11 @@ class CmsAdmin
         } elseif ($this->section === 'media' && in_array($action, ['media_category_save', 'media_category_remove', 'media_assign'], true)) {
             $this->manageMediaCategories($action, $id);
         } elseif ($action === 'media_upload' && $this->section === 'media') {
-            // The panel script sends one file per request; without it the form sends up to 25 at once.
-            $files = $_FILES['files'] ?? null;
-            if (!CmsMedia::galleryId($this->pdo)) { throw new InvalidArgumentException('Biblioteka mediów wymaga aktualizacji bazy (php scripts/migrate.php).'); }
-            if (!is_array($files) || !is_array($files['name'] ?? null) || count($files['name']) < 1 || count($files['name']) > 25) { throw new InvalidArgumentException('Wybierz od 1 do 25 plików.'); }
             // The library window of an image field accepts only images; a music field only sound.
             $kind = $this->text('kind', 10);
             $kinds = in_array($kind, ['image', 'audio'], true) ? [$kind] : ['image', 'audio'];
-            $items = [];
             $category = $this->uploadCategory('media_category');
-            foreach (array_keys($files['name']) as $i) {
-                $file = [];
-                foreach (['name', 'tmp_name', 'size', 'error'] as $key) { $file[$key] = $files[$key][$i] ?? null; }
-                try { $path = $this->upload($file, $kinds, $category); }
-                catch (InvalidArgumentException $e) { throw new InvalidArgumentException((is_string($file['name']) ? $file['name'] . ': ' : '') . $e->getMessage()); }
-                $row = $this->execute('SELECT id,name,title FROM images WHERE id_gallery=? AND name=?', [CmsMedia::galleryId($this->pdo), CmsMedia::nameFromUrl($path)])->fetch(PDO::FETCH_ASSOC);
-                $items[] = $this->mediaItem($row, []);
-            }
+            $items = array_map(fn($row) => $this->mediaItem($row, []), $this->uploadMediaFiles($kinds, $category));
             $this->message = $this->plural(count($items), 'plik dodany', 'pliki dodane', 'plików dodanych') . ' do biblioteki.';
             $this->payload = ['items' => $items];
             $this->redirect = '/admin/cms?section=media' . ($category ? '&category=' . $category : '');
@@ -904,7 +994,7 @@ class CmsAdmin
             $this->redirect = $this->mediaQuery(['details' => $id]) . '#media-details';
         } elseif ($action === 'media_delete' && $this->section === 'media') {
             $this->lockWeeklyMenu();
-            $row = $this->existing('images', $id, ' AND id_gallery=' . (int) CmsMedia::galleryId($this->pdo));
+            $row = $this->existing('images', $id, ' AND id_gallery=' . (int) CmsMedia::galleryId($this->pdo) . ' FOR UPDATE');
             $url = CmsMedia::url($row['name']);
             $usage = $this->mediaUsage()[$url] ?? [];
             if ($usage) { throw new InvalidArgumentException('Ten plik jest używany: ' . implode(', ', array_column($usage, 0)) . '. Najpierw wybierz tam inny plik.'); }
@@ -913,6 +1003,8 @@ class CmsAdmin
             $this->message = str_starts_with($url, '/uploads/') ? 'Plik „' . ($row['title'] ?: basename($url)) . '” usunięty.' : 'Plik „' . ($row['title'] ?: basename($url)) . '” usunięty z biblioteki. Należy do plików strony, więc zostaje na serwerze.';
             $this->media = $this->loadMediaFilter();
             $this->redirect = $this->mediaQuery();
+        } elseif ($this->section === 'galleries') {
+            $this->manageAlbum($action, $id);
         } else {
             throw new InvalidArgumentException('Nieznana operacja.');
         }
@@ -943,6 +1035,103 @@ class CmsAdmin
         } else {
             $this->execute('DELETE FROM page_group_assignments WHERE page_id=?', [$pageId]);
         }
+    }
+
+    private function manageAlbum(string $action, int $id): void
+    {
+        $root = $this->albumRoot();
+        if (!$root) { throw new OutOfBoundsException('Brakuje podstrony Galeria.'); }
+        $album = $id ? $this->existing('pages', $id, " AND parent_id=$root AND type='subpage' FOR UPDATE") : null;
+        if ($action === 'gallery_save') {
+            $title = $this->required('title', 255);
+            $date = $this->text('event_date', 20);
+            if ($date !== '' && (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $date, $parts)
+                || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]))) {
+                throw new InvalidArgumentException('Podaj poprawną datę albumu.');
+            }
+            $published = (int) $this->checked('is_published');
+            if ($album) {
+                $this->execute('UPDATE pages SET title=?,event_date=?,is_published=? WHERE id=?', [$title, $date ?: null, $published, $id]);
+            } else {
+                $this->existing('pages', $root, ' FOR UPDATE');
+                $queue = (int) $this->execute('SELECT queue FROM pages WHERE parent_id=? ORDER BY queue LIMIT 1 FOR UPDATE', [$root])->fetchColumn() - 1;
+                $this->execute("INSERT INTO pages (url,title,title_seo,content,description,keywords,show_in_menu,who_fill,is_published,category,parent_id,event_date,queue)
+                    VALUES ('',?,'','','','',0,1,?,?,?,?,?)", [$title, $published, CmsContent::languageCategoryId('pl'), $root, $date ?: null, $queue]);
+                $id = (int) $this->pdo->lastInsertId();
+                $slug = 'album-' . $id;
+                $this->execute('UPDATE pages SET url=?,public_path=? WHERE id=?', [$slug, '/galeria/' . $slug, $id]);
+            }
+            $this->message = $album ? 'Zmiany w albumie zapisane.' : 'Album utworzony. Możesz dodać zdjęcia.';
+            $this->redirect = $this->albumUrl(['id' => $id]);
+            return;
+        }
+        if (!$album) { throw new OutOfBoundsException('Wybierz album.'); }
+        if ($action === 'gallery_delete') {
+            if ($this->countRows('SELECT COUNT(*) FROM pages WHERE parent_id=?', [$id])) {
+                throw new InvalidArgumentException('Album ma podstrony. Przenieś je przed usunięciem albumu.');
+            }
+            $this->execute("DELETE FROM menu_items WHERE kind='page' AND target=?", [(string) $id]);
+            $this->execute('DELETE FROM url_aliases WHERE target_page_id=?', [$id]);
+            $this->execute('DELETE FROM pages WHERE id=?', [$id]);
+            $this->message = 'Album usunięty. Zdjęcia pozostały w Mediach.';
+            $this->redirect = $this->albumUrl();
+            return;
+        }
+
+        $content = new CmsAlbum($album['content']);
+        $cover = $album['img'];
+        $coverAlt = $album['img_title'];
+        if ($action === 'gallery_remove_photos') {
+            $encoded = $_POST['photo_keys_json'] ?? '';
+            $keys = is_string($encoded) && $encoded !== '' ? json_decode($encoded, true, 2) : ($_POST['photo_keys'] ?? []);
+            if (!isset($_POST['photo_complete']) || !is_array($keys) || !$keys || !array_is_list($keys) || array_filter($keys, fn($key) => !is_string($key) || !preg_match('/^[a-f0-9]{64}$/D', $key))) {
+                throw new InvalidArgumentException('Zaznacz zdjęcia do usunięcia z albumu.');
+            }
+            $removed = $content->remove(array_unique($keys));
+            if (!$removed) { throw new OutOfBoundsException('Zdjęcia zostały już usunięte z albumu.'); }
+            foreach ($removed as $photo) {
+                if ($cover === $photo['thumb'] || $cover === $photo['url']) { $cover = null; break; }
+            }
+            $this->message = 'Usunięto zdjęcia z albumu: ' . count($removed) . '. Pliki pozostały w Mediach.';
+        } elseif (in_array($action, ['gallery_upload', 'gallery_add_photos'], true)) {
+            $category = $this->systemMediaCategory('galleries');
+            if (!$category) { throw new InvalidArgumentException('Zaimportuj aktualizację bazy, aby utworzyć kategorię Galerie w Mediach.'); }
+            $rows = $action === 'gallery_upload' ? $this->uploadMediaFiles(['image'], $category) : $this->albumLibrarySelection($category);
+            $photos = array_map(fn($row) => [
+                'url' => CmsMedia::url($row['name']),
+                'thumb' => $this->mediaThumb(CmsMedia::url($row['name']), $row['name']),
+                'title' => $row['title'] ?: basename($row['name']),
+            ], $rows);
+            $added = $content->add($photos);
+            $this->message = $added ? 'Zdjęcia dodane do albumu: ' . $added . '.' : 'Wybrane zdjęcia są już w tym albumie.';
+            if (!$added) { $this->redirect = $this->albumUrl(['id' => $id]) . '#album-photos'; return; }
+        } else {
+            throw new InvalidArgumentException('Nieznana operacja.');
+        }
+        if (!$cover) {
+            $photos = $content->photos();
+            $first = reset($photos);
+            $cover = $first['thumb'] ?? null;
+            $coverAlt = $first['alt'] ?? null;
+        }
+        $this->execute('UPDATE pages SET content=?,img=?,img_title=? WHERE id=?', [$content->html(), $cover, $coverAlt, $id]);
+        $this->redirect = $this->albumUrl(['id' => $id]) . '#album-photos';
+    }
+
+    private function albumLibrarySelection(int $category): array
+    {
+        $raw = $_POST['photo_ids'] ?? [];
+        if (!is_array($raw) || !$raw || count($raw) > 500) { throw new InvalidArgumentException('Wybierz od 1 do 500 zdjęć z biblioteki.'); }
+        $ids = array_values(array_unique(array_map(fn($id) => $this->id($id, false), $raw)));
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $rows = $this->execute("SELECT id,name,title FROM images WHERE id_gallery=? AND id IN ($placeholders) ORDER BY id FOR UPDATE",
+            [CmsMedia::galleryId($this->pdo), ...$ids])->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
+        if (count($rows) !== count($ids)) { throw new OutOfBoundsException('Lista mediów się zmieniła. Wybierz zdjęcia ponownie.'); }
+        foreach ($rows as $id => $row) {
+            if (CmsMedia::localFile(CmsMedia::url($row['name']), ['image']) === '') { throw new InvalidArgumentException('Wybierz dostępne obrazy z biblioteki.'); }
+            $this->assignMedia($id, $category);
+        }
+        return array_map(fn($id) => $rows[$id], $ids);
     }
 
     private function lockWeeklyMenu(): void

@@ -526,10 +526,12 @@ if (mediaForm && window.FormData && window.fetch) {
   const submit = mediaForm.querySelector("[data-media-submit]");
   const maxImage = Number(mediaForm.dataset.maxImage) || 8 * 1048576;
   const maxAudio = Number(mediaForm.dataset.maxAudio) || 20 * 1048576;
-  const accepted = /\.(svg|png|jpe?g|webp|avif|mp3|opus)$/i;
+  const albumId = mediaForm.elements.id?.value;
+  const accepted = albumId ? /\.(svg|png|jpe?g|webp|avif)$/i : /\.(svg|png|jpe?g|webp|avif|mp3|opus)$/i;
   const isAudio = (file) => /\.(mp3|opus)$/i.test(file.name) || file.type.startsWith("audio/");
   let files = [];
-  const label = (count) => (count ? `Wgraj do biblioteki (${count})` : "Wgraj do biblioteki");
+  const buttonLabel = submit.textContent;
+  const label = (count) => count ? `${buttonLabel} (${count})` : buttonLabel;
   const describe = () => {
     list.replaceChildren();
     const problems = [];
@@ -554,7 +556,7 @@ if (mediaForm && window.FormData && window.fetch) {
       if (!accepted.test(file.name)) {
         item.classList.add("is-invalid");
         state.textContent = "Nieobsługiwany typ";
-        problems.push(`${file.name}: biblioteka przyjmuje SVG, PNG, JPG, WebP, AVIF, MP3 i Opus.`);
+        problems.push(`${file.name}: wybierz ${albumId ? "obraz" : "zdjęcie lub plik muzyczny"} w obsługiwanym formacie.`);
       } else if (file.size > limit) {
         item.classList.add("is-invalid");
         state.textContent = "Za duży";
@@ -599,9 +601,14 @@ if (mediaForm && window.FormData && window.fetch) {
     submit.disabled = true;
     input.disabled = true;
     const items = Array.from(list.children);
-    const category = mediaForm.elements.media_category.value;
-    mediaForm.elements.media_category.disabled = true;
-    const addedUrl = (count) => `/admin/cms?section=media&added=${count}${category === "0" ? "" : `&category=${category}`}`;
+    const category = mediaForm.elements.media_category;
+    if (category) category.disabled = true;
+    const addedUrl = (count) => {
+      const url = new URL(mediaForm.getAttribute("action"), location.href);
+      url.searchParams.set("added", String(count));
+      if (category?.value && category.value !== "0") url.searchParams.set("category", category.value);
+      return url;
+    };
     let added = 0;
     const failures = [];
     for (let index = 0; index < files.length; index += 1) {
@@ -609,9 +616,10 @@ if (mediaForm && window.FormData && window.fetch) {
       state.textContent = "Wysyłanie…";
       submit.textContent = `Wysyłanie ${index + 1} z ${files.length}…`;
       const body = new FormData();
-      body.append("action", "media_upload");
+      body.append("action", mediaForm.elements.action.value);
       body.append("files[]", files[index], files[index].name);
-      body.append("media_category", category);
+      if (albumId) body.append("id", albumId);
+      if (category) body.append("media_category", category.value);
       try {
         await postInBackground(body);
         added += 1;
@@ -628,11 +636,11 @@ if (mediaForm && window.FormData && window.fetch) {
       return;
     }
     error.hidden = false;
-    error.textContent = `${failures.join(" ")} ${added ? `Pozostałe pliki (${added}) są już w bibliotece.` : ""}`;
+    error.textContent = `${failures.join(" ")} ${added ? `Pozostałe pliki (${added}) są już ${albumId ? "w albumie" : "w bibliotece"}.` : ""}`;
     const reload = document.createElement("a");
     reload.className = "pt-button";
     reload.href = added ? addedUrl(added) : location.href;
-    reload.textContent = added ? "Pokaż bibliotekę" : "Spróbuj ponownie";
+    reload.textContent = added ? (albumId ? "Pokaż zdjęcia" : "Pokaż bibliotekę") : "Spróbuj ponownie";
     submit.replaceWith(reload);
     reload.focus();
   });
@@ -841,6 +849,7 @@ const openMediaPicker = (() => {
       options = { kind: "image", multiple: false, format: "", title: "", current: "", ...settings };
       heading.textContent = options.title || (options.kind === "audio" ? "Wybierz muzykę z biblioteki" : "Wybierz obraz z biblioteki");
       upload.multiple = Boolean(options.multiple);
+      upload.closest("label").hidden = options.upload === false;
       upload.accept = options.kind === "audio" ? (options.format ? `.${options.format}` : "audio/mpeg,audio/ogg,.mp3,.opus") : "image/svg+xml,image/png,image/jpeg,image/webp,image/avif,.svg,.png,.jpg,.jpeg,.webp,.avif";
       selected = new Map();
       search.value = "";
@@ -918,19 +927,17 @@ const galleryLibraryForm = document.querySelector("[data-gallery-library-form]")
 if (galleryLibrary && galleryLibraryForm && document.querySelector("[data-picker]")) {
   galleryLibrary.hidden = false;
   galleryLibrary.addEventListener("click", async () => {
-    const items = await openMediaPicker({ kind: "image", multiple: true, title: "Dodaj zdjęcia z biblioteki do galerii" });
-    if (!items || !items.length) {
-      galleryLibrary.focus();
-      return;
-    }
+    const items = await openMediaPicker({ kind: "image", multiple: true, upload: false, category: Number(galleryLibrary.dataset.category) ? galleryLibrary.dataset.category : "", title: "Wybierz zdjęcia do albumu" });
+    galleryLibrary.focus();
+    if (!items?.length) return;
     items.forEach((item) => {
       const input = document.createElement("input");
       input.type = "hidden";
-      input.name = "ids[]";
+      input.name = "photo_ids[]";
       input.value = String(item.id);
       galleryLibraryForm.append(input);
     });
-    galleryLibraryForm.submit();
+    galleryLibraryForm.requestSubmit();
   });
 }
 
@@ -1014,23 +1021,25 @@ if (mealEditor) {
   updateMealMode();
 }
 
-const mediaBulk = document.querySelector("#media-bulk");
 const mediaPageSize = document.querySelector("[data-media-page-size]");
 if (mediaPageSize) {
   mediaPageSize.elements.per_page.addEventListener("change", () => mediaPageSize.requestSubmit());
   mediaPageSize.querySelector("button").hidden = true;
 }
 
-if (mediaBulk) {
+document.querySelectorAll("#media-bulk, [data-library-selection]").forEach((mediaBulk) => {
   const all = mediaBulk.querySelector("[data-media-select-all]");
   const update = mediaBulk.querySelector("[data-media-selected]");
-  const boxes = Array.from(document.querySelectorAll('input[name="media_ids[]"][form="media-bulk"]'));
+  const submit = mediaBulk.querySelector("[data-media-bulk-submit]");
+  const boxes = Array.from(document.querySelectorAll(`input[type="checkbox"][form="${mediaBulk.id}"]`));
+  if (!boxes.length) return;
   mediaBulk.querySelector("[data-media-select-all-label]").hidden = false;
   const refreshSelection = () => {
     const checked = boxes.filter((box) => box.checked).length;
     all.checked = checked === boxes.length;
     all.indeterminate = checked > 0 && checked < boxes.length;
     update.textContent = checked ? `Zaznaczono: ${checked}` : "";
+    if (submit) submit.disabled = checked === 0;
   };
   all.addEventListener("change", () => {
     boxes.forEach((box) => { box.checked = all.checked; });
@@ -1038,11 +1047,12 @@ if (mediaBulk) {
   });
   boxes.forEach((box) => box.addEventListener("change", refreshSelection));
   mediaBulk.addEventListener("formdata", ({formData}) => {
-    formData.set("media_ids_json", JSON.stringify(boxes.filter((box) => box.checked).map((box) => box.value)));
-    formData.delete("media_ids[]");
+    const inputName = boxes[0].name;
+    formData.set(`${inputName.slice(0, -2)}_json`, JSON.stringify(boxes.filter((box) => box.checked).map((box) => box.value)));
+    formData.delete(inputName);
   });
   refreshSelection();
-}
+});
 
 if (mealEditor) {
   const template = mealEditor.querySelector("[data-meal-template]");
