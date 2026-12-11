@@ -164,3 +164,7 @@ Wgraj `templates/kubus/footer.php`. Aktualizacja nie wymaga SQL ani zmiany konfi
 ### Opisy podstron oferty
 
 W istniejącej bazie zaimportuj przez phpMyAdmin `database/aktualizacje/20261211-opisy-oferty.sql`. Aktualizacja obejmuje strony z treścią importowaną. Świeża instalacja zawiera opisy w `database/instalacja.sql` i `database/instalacja.sql.gz`.
+
+### Zajęcia plastyczne
+
+Wgraj `utils/css/site.css` oraz `templates/kubus/page.php` i `templates/kubus/layout.php`. Dla istniejącej bazy zaimportuj `database/aktualizacje/20261211-zajecia-plastyczne.sql` po wykonaniu kopii. Pełny pakiet zawiera tę zmianę.

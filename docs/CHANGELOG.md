@@ -2,6 +2,7 @@
 
 ## 2026-12-11
 
+- Zajęcia plastyczne mają uporządkowany opis technik i podpisaną galerię prac.
 - Rozwinięto opisy planu zajęć, gimnastyki, rytmiki i logopedii.
 - Zaktualizowano nazwę przedszkola w logo stopki.
 - Cień pływającego nagłówka pojawia się po rozpoczęciu przewijania.

@@ -124,3 +124,5 @@ Próba dojazdu z dworca w Grodzisku Mazowieckim wyświetliła trasę samochodow�
 - Ujednolicono widoczny podpis logo i jego nazwę dostępną z nagłówkiem.
 
 - Na MariaDB porównano pełny import z aktualizacją starszej bazy, powtórzono import i sprawdzono zachowanie ręcznie zmienionego wpisu.
+
+- Na stronie zajęć plastycznych przywrócono powiązanie podpisów z trzema pierwotnymi fotografiami i sprawdzono nawigację PhotoSwipe.
