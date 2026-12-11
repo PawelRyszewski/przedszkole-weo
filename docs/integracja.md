@@ -122,3 +122,5 @@ Próba dojazdu z dworca w Grodzisku Mazowieckim wyświetliła trasę samochodow�
 - Sprawdzono cień przed przewinięciem, po przewinięciu i po powrocie na górę.
 
 - Ujednolicono widoczny podpis logo i jego nazwę dostępną z nagłówkiem.
+
+- Na MariaDB porównano pełny import z aktualizacją starszej bazy, powtórzono import i sprawdzono zachowanie ręcznie zmienionego wpisu.

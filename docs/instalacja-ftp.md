@@ -160,3 +160,7 @@ Wgraj `utils/css/site.css`, `utils/js/main.js` oraz `templates/kubus/layout.php`
 ### Nazwa w stopce
 
 Wgraj `templates/kubus/footer.php`. Aktualizacja nie wymaga SQL ani zmiany konfiguracji.
+
+### Opisy podstron oferty
+
+W istniejącej bazie zaimportuj przez phpMyAdmin `database/aktualizacje/20261211-opisy-oferty.sql`. Aktualizacja obejmuje strony z treścią importowaną. Świeża instalacja zawiera opisy w `database/instalacja.sql` i `database/instalacja.sql.gz`.
