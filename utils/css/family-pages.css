@@ -11,6 +11,12 @@
   gap: clamp(1.4rem, 3.5vw, 4rem);
   padding-block: clamp(1.65rem, 4vw, 4rem);
 }
+.family-hero--parents { --family-tint:#edf3e6; }
+.family-hero--gallery { --family-tint:#eaf3fb; }
+.family-hero--documents { --family-tint:#fff3d4; }
+.family-hero:is(.family-hero--parents,.family-hero--gallery,.family-hero--documents) .family-illustration img {
+  aspect-ratio:16/10;
+}
 .family-hero__copy {
   min-width: 0;
   overflow-wrap: anywhere;

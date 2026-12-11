@@ -2,6 +2,7 @@
 
 ## 2026-12-11
 
+- Dodano osobne ilustracje nagłówkowe dla rodziców, galerii i dokumentów.
 - Podstrona Religia ma odświeżony układ i działa także pod podanym krótszym adresem.
 - Zajęcia plastyczne mają uporządkowany opis technik i podpisaną galerię prac.
 - Rozwinięto opisy planu zajęć, gimnastyki, rytmiki i logopedii.

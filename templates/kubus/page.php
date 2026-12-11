@@ -9,6 +9,7 @@ $decoration = $hero === '' && ($mealPage || $childCount > 0) ? CmsContent::image
 <?php if ($aboutPage): require __DIR__ . '/about-page-banner.php';
 elseif ($offerPage): require __DIR__ . '/offer-page-banner.php';
 elseif ($contactPage): require __DIR__ . '/contact-page-banner.php';
+elseif ($illustratedSection): require __DIR__ . '/section-page-banner.php';
 else: ?>
 <div class="page-banner<?= $artPage ? ' page-banner--art' : ($religionPage ? ' page-banner--religion' : '') ?>">
     <div class="wrap page-banner-inner<?= $hero || $decoration ? ' page-banner-with-image' : '' ?>">

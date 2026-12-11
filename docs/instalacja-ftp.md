@@ -172,3 +172,7 @@ Wgraj `utils/css/site.css` oraz `templates/kubus/page.php` i `templates/kubus/la
 ### Religia
 
 Wgraj `utils/css/site.css` oraz `templates/kubus/page.php` i `templates/kubus/layout.php`. Dla istniejącej bazy zaimportuj `database/aktualizacje/20261211-religia.sql` po wykonaniu kopii. Pełny pakiet zawiera tę zmianę.
+
+### Ilustracje nagłówków
+
+Najpierw wgraj sześć plików WebP z `utils/images/sekcje/`, następnie `utils/css/family-pages.css` i `templates/kubus/section-page-banner.php`, `templates/kubus/page.php` oraz `templates/kubus/layout.php`. Aktualizacja nie wymaga SQL ani zmiany konfiguracji.

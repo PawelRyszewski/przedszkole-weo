@@ -2,6 +2,12 @@
 $aboutPage = $canonicalPath === '/przedszkole';
 $offerPage = rtrim($canonicalPath, '/') === '/oferta-edukacyjna';
 $contactPage = rtrim($canonicalPath, '/') === '/kontakt';
+$illustratedSection = match (rtrim($canonicalPath, '/')) {
+    '/aktualnosci' => ['theme' => 'parents', 'base' => '/utils/images/sekcje/dla-rodzicow', 'alt' => 'Otwarty planer i drewniane zabawki na stole'],
+    '/galeria' => ['theme' => 'gallery', 'base' => '/utils/images/sekcje/galeria', 'alt' => 'Odbitki ze zdjęciami prac plastycznych i kolorowe kredki'],
+    '/dokumenty' => ['theme' => 'documents', 'base' => '/utils/images/sekcje/dokumenty', 'alt' => 'Kartki spięte na teczce i żółty ołówek'],
+    default => null,
+};
 if ($contactPage) {
     require_once dirname(__DIR__, 2) . '/CLASS/KubusContact.class.php';
     $contactCopy = KubusContact::content($page['content'], $settings);
@@ -36,7 +42,7 @@ $galleryImages = $page && !$home && !$mealPage && $pageNumber === 1 ? CmsPageIma
 <?php if (($mealPage || ($home && KubusHome::enabled($settings, 'meal'))) && $menu['mode'] === 'table'): ?>
 <link rel="stylesheet" href="/utils/css/meal-week.css?v=1">
 <?php endif ?>
-<?php if ($offerPage || $contactPage): ?><link rel="stylesheet" href="/utils/css/family-pages.css?v=3"><?php endif ?>
+<?php if ($offerPage || $contactPage || $illustratedSection): ?><link rel="stylesheet" href="/utils/css/family-pages.css?v=4"><?php endif ?>
 <?php if ($contactPage && $contactCopy['routeDestination'] !== ''): ?><script defer src="/utils/js/contact-route.js?v=1"></script><?php endif ?>
 <?php if ($aboutPage): ?><link rel="stylesheet" href="/utils/css/about-page.css?v=1"><?php endif ?>
 <?php if ($galleryImages): ?>
