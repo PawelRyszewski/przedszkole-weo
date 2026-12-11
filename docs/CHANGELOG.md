@@ -1,5 +1,16 @@
 # Zmiany
 
+## 2026-12-11
+
+- Przycisk „Podgląd szablonu” otwiera okno z bieżącym wyglądem karty, treścią i ikoną.
+- Cztery wskazane jadłospisy z października 2026 są dostępne jako tabele i grafiki z podglądem.
+- Dodano osobne ilustracje nagłówkowe dla rodziców, galerii i dokumentów.
+- Podstrona Religia ma odświeżony układ i działa także pod podanym krótszym adresem.
+- Zajęcia plastyczne mają uporządkowany opis technik i podpisaną galerię prac.
+- Rozwinięto opisy planu zajęć, gimnastyki, rytmiki i logopedii.
+- Zaktualizowano nazwę przedszkola w logo stopki.
+- Cień pływającego nagłówka pojawia się po rozpoczęciu przewijania.
+- Zwiększono odstępy w menu głównym na komputerze i w menu rozwijanym.
 ## 2026-12-10
 
 - W pakiecie SQL uzupełnień po audycie 287 instrukcji `INSERT ... SELECT` otrzymało `FROM DUAL`. Usunięto w ten sposób błąd składni 1064, który zatrzymywał import w phpMyAdmin na serwerach wymagających `FROM` przed `WHERE`. Wynik importu się nie zmienia. Rozszerzono instrukcję wznowienia importu.
@@ -98,3 +109,7 @@
 ### Podstrona „Kontakt”
 
 - Wyróżniono telefony i e-mail oraz oddzielono dane dojazdu od danych do płatności. Nowy układ korzysta z publicznych ustawień kontaktowych CMS i zachowuje pozostałą treść strony. Nagłówek ma ilustrację poglądową w dwóch rozmiarach WebP.
+
+### Planowanie dojazdu w Kontakcie
+
+- Dodano formularz z adresem wyjazdu i uzupełnionym adresem przedszkola. Mapa satelitarna po wysłaniu formularza pokazuje trasę samochodową na stronie. Pełne wskazówki są dostępne w Mapach Google.

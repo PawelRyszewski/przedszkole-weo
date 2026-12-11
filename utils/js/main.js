@@ -8,6 +8,12 @@
       root.style.setProperty('--site-header-height', `${header.offsetHeight}px`);
     }).observe(header);
   }
+  if (header) {
+    const updateHeaderShadow = () => header.classList.toggle('is-scrolled', window.scrollY > 0);
+    window.addEventListener('scroll', updateHeaderShadow, {passive: true});
+    window.addEventListener('pageshow', updateHeaderShadow);
+    updateHeaderShadow();
+  }
   const toggle = document.querySelector('.nav-toggle');
   const menus = [...document.querySelectorAll('.nav-details')];
   const compact = matchMedia('(max-width: 72rem)');

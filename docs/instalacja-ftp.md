@@ -142,3 +142,45 @@ Wgraj katalog `utils/images/oferta/`, plik `utils/css/family-pages.css` i klasę
 ### Podstrona „Kontakt”
 
 Wgraj katalog `utils/images/kontakt/`, `utils/css/family-pages.css`, `utils/vendor/lucide/wallet-cards.svg` i `CLASS/KubusContact.class.php`. Następnie wgraj `templates/kubus/contact-page-banner.php`, `contact-page-content.php` oraz `family-page-illustration.php` z tego samego katalogu. Na końcu wgraj `templates/kubus/layout.php` i `templates/kubus/page.php`. Jeśli obie podstrony wdrażasz razem, użyj wspólnych plików z najnowszej wersji. Otwórz `/kontakt` i sprawdź adres, odnośniki do połączenia, e-mail i dojazd. Zmiana nie wymaga SQL ani zmiany konfiguracji.
+
+### Planer dojazdu w Kontakcie
+
+Wgraj `utils/css/family-pages.css`, `utils/js/contact-route.js` i `CLASS/KubusContact.class.php`. Następnie wgraj `templates/kubus/contact-route.php`, `templates/kubus/contact-page-content.php` i `templates/kubus/layout.php`. Otwórz `/kontakt#dojazd`, wpisz adres startowy i sprawdź, czy mapa pokazuje trasę do wybranego celu. Do wdrożenia wystarczą pliki FTP, bez importu SQL i zmian konfiguracji.
+
+## Aktualizacje z 11 grudnia 2026
+
+### Odstępy w menu
+
+Wgraj `utils/css/site.css` i `templates/kubus/layout.php`. Aktualizacja nie wymaga SQL ani zmiany konfiguracji.
+
+### Cień nagłówka
+
+Wgraj `utils/css/site.css`, `utils/js/main.js` oraz `templates/kubus/layout.php`. Aktualizacja nie wymaga SQL ani zmiany konfiguracji.
+
+### Nazwa w stopce
+
+Wgraj `templates/kubus/footer.php`. Aktualizacja nie wymaga SQL ani zmiany konfiguracji.
+
+### Opisy podstron oferty
+
+W istniejącej bazie zaimportuj przez phpMyAdmin `database/aktualizacje/20261211-opisy-oferty.sql`. Aktualizacja obejmuje strony z treścią importowaną. Świeża instalacja zawiera opisy w `database/instalacja.sql` i `database/instalacja.sql.gz`.
+
+### Zajęcia plastyczne
+
+Wgraj `utils/css/site.css` oraz `templates/kubus/page.php` i `templates/kubus/layout.php`. Dla istniejącej bazy zaimportuj `database/aktualizacje/20261211-zajecia-plastyczne.sql` po wykonaniu kopii. Pełny pakiet zawiera tę zmianę.
+
+### Religia
+
+Wgraj `utils/css/site.css` oraz `templates/kubus/page.php` i `templates/kubus/layout.php`. Dla istniejącej bazy zaimportuj `database/aktualizacje/20261211-religia.sql` po wykonaniu kopii. Pełny pakiet zawiera tę zmianę.
+
+### Ilustracje nagłówków
+
+Najpierw wgraj sześć plików WebP z `utils/images/sekcje/`, następnie `utils/css/family-pages.css` i `templates/kubus/section-page-banner.php`, `templates/kubus/page.php` oraz `templates/kubus/layout.php`. Aktualizacja nie wymaga SQL ani zmiany konfiguracji.
+
+### Cztery wzorce jadłospisu
+
+Sprawdź obecność czterech źródłowych plików WebP w `uploads/import/images/newsy/` według `admin/templates/panel/meal-templates.php`. Wgraj `admin/utils/panel.js`, `admin/utils/panel.css`, potem `admin/templates/panel/meal-templates.php`, `admin/templates/panel/meals.php` i `CLASS/CmsAdmin.class.php`. Aktualizacja nie wymaga SQL ani zmiany konfiguracji.
+
+### Podgląd kart ważnych informacji
+
+Wgraj `admin/utils/panel.css` i `admin/utils/panel.js`, potem `admin/templates/panel/notice-fields.php` oraz `CLASS/CmsAdmin.class.php`. Aktualizacja nie wymaga SQL ani zmiany konfiguracji.

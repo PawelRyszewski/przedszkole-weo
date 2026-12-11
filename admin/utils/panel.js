@@ -866,11 +866,7 @@ document.querySelectorAll("[data-media-field]").forEach((field) => {
   pick.hidden = false;
   field.querySelector("[data-media-or]").hidden = false;
   const changed = (item) => field.dispatchEvent(new CustomEvent("media-change", { bubbles: true, detail: item }));
-  pick.addEventListener("click", async () => {
-    const items = await openMediaPicker({ kind, category: Number(field.dataset.category) ? field.dataset.category : "", format: field.dataset.format || "", current: value.value, title: label ? `${label.textContent}: wybierz z biblioteki` : "" });
-    pick.focus();
-    if (!items || !items.length) return;
-    const item = items[0];
+  const selectItem = (item) => {
     value.value = item.url;
     fileInput.value = "";
     preview.src = kind === "image" ? item.thumb || item.url : item.url;
@@ -878,6 +874,12 @@ document.querySelectorAll("[data-media-field]").forEach((field) => {
     fileText.textContent = item.title ? `${item.title} (${item.file})` : item.file;
     if (clear) clear.hidden = false;
     changed(item);
+  };
+  field.addEventListener("media-select", ({detail}) => selectItem(detail));
+  pick.addEventListener("click", async () => {
+    const items = await openMediaPicker({ kind, category: Number(field.dataset.category) ? field.dataset.category : "", format: field.dataset.format || "", current: value.value, title: label ? `${label.textContent}: wybierz z biblioteki` : "" });
+    pick.focus();
+    if (items?.length) selectItem(items[0]);
   });
   fileInput.addEventListener("change", () => {
     const file = fileInput.files && fileInput.files[0];
@@ -1077,26 +1079,62 @@ if (mealEditor) {
   });
 }
 
+const imageTemplate = mealEditor?.querySelector("[data-meal-image-template]");
+if (imageTemplate) {
+  const elements = mealEditor.elements;
+  const loadImage = mealEditor.querySelector("[data-load-meal-image-template]");
+  const imagePreview = mealEditor.querySelector("[data-meal-image-preview]");
+  const templateImage = imagePreview.querySelector("img");
+  const mediaField = elements.meal_image.closest("[data-media-field]");
+  const imageStatus = mealEditor.querySelector("[data-meal-image-template-status]");
+  imageTemplate.addEventListener("change", () => {
+    const source = imageTemplate.value;
+    loadImage.disabled = !source;
+    imagePreview.hidden = !source;
+    imagePreview.open = Boolean(source);
+    imageStatus.textContent = "";
+    if (source) {
+      templateImage.alt = `Jadłospis. ${imageTemplate.selectedOptions[0].textContent}`;
+      templateImage.src = source;
+    } else {
+      templateImage.removeAttribute("src");
+      templateImage.alt = "";
+    }
+  });
+  loadImage.addEventListener("click", () => {
+    const url = imageTemplate.value;
+    if (!url) return;
+    const title = imageTemplate.selectedOptions[0].textContent;
+    mediaField.dispatchEvent(new CustomEvent("media-select", {detail: {url, title, file: url.split("/").at(-1)}}));
+    elements.image_alt.value = templateImage.alt;
+    imageStatus.textContent = "Grafika wczytana. Ustaw daty obowiązywania i zapisz jadłospis.";
+  });
+}
+
 document.querySelectorAll("[data-notice-editor]").forEach((area) => {
   const form = area.form;
   const details = form.closest("details");
   const icon = form.querySelector("[data-notice-icon]");
   const preview = form.querySelector("[data-notice-icon-preview]");
   const templatePreview = form.querySelector("[data-notice-template-preview]");
+  const openPreview = form.querySelector("[data-open-notice-preview]");
   const frame = form.querySelector("[data-notice-preview-frame]");
   let richText = null;
   let loaded = false;
-  const showPreview = () => {
-    if (!details.open) return;
-    if (!loaded) {
-      loaded = true;
-      frame.srcdoc = `<!doctype html><html lang="pl"><meta charset="utf-8">
+  const resizePreview = () => {
+    const body = frame.contentDocument?.body;
+    if (templatePreview.open && body) frame.style.height = `${Math.ceil(body.getBoundingClientRect().height) + 2}px`;
+  };
+  const loadPreview = () => {
+    loaded = true;
+    frame.srcdoc = `<!doctype html><html lang="pl"><meta charset="utf-8">
         <link rel="stylesheet" href="/utils/css/base.css">
         <link rel="stylesheet" href="/utils/css/layers.css">
         <link rel="stylesheet" href="/utils/css/style.css?v=3">
-        <link rel="stylesheet" href="/utils/css/site.css?v=7">
+        <link rel="stylesheet" href="/utils/css/site.css?v=11">
         <style>
-          body{margin:0;padding:4px;min-height:0;background:transparent}
+          body{margin:0;padding:clamp(.65rem,3vw,1.25rem);min-height:0;background:transparent;overflow-wrap:anywhere}
+          .parents-grid{justify-content:center}
           .parents-grid>.pcard{flex:0 1 min(100%,24rem)}
           .parents-grid>.pcard--wide{flex-basis:100%}
           .parents-grid>.pcard--activities{flex-basis:min(100%,34rem)}
@@ -1105,15 +1143,13 @@ document.querySelectorAll("[data-notice-editor]").forEach((area) => {
         </style>
         <div id="preview-stage"><article id="preview-card">
           <div class="pcard__tag pcard__tag--icon" id="preview-icon"><img class="icon" alt="" width="24" height="24"></div>
-          <div class="notice-copy"><h3></h3><p></p></div>
+          <div id="preview-copy" class="notice-copy"><h3 id="preview-title"></h3><div id="preview-content"></div></div>
         </article></div></html>`;
-    }
-    templatePreview.hidden = false;
   };
   const updatePreview = () => {
     const doc = frame.contentDocument;
     const card = doc?.getElementById("preview-card");
-    if (!card || !details.open) return;
+    if (!card || !templatePreview.open) return;
     const choice = form.elements.notice_layout.value;
     const variant = choice === "auto" ? frame.dataset.defaultVariant : choice;
     doc.getElementById("preview-stage").className = variant === "banner" ? "" : "parents-grid";
@@ -1123,22 +1159,45 @@ document.querySelectorAll("[data-notice-editor]").forEach((area) => {
     mark.hidden = !chosenIcon || chosenIcon === "none";
     mark.className = variant === "banner" ? "" : "pcard__tag pcard__tag--icon";
     if (!mark.hidden) mark.querySelector("img").src = `/utils/vendor/lucide/${chosenIcon}.svg`;
-    const fallback = document.createElement("template");
-    fallback.innerHTML = area.value;
-    const text = (richText ? richText.getContent({format: "text"}) : fallback.content.textContent).trim();
-    doc.querySelector("h3").textContent = form.elements.notice_title.value.trim() || "Tytuł karty";
-    doc.querySelector(".notice-copy p").textContent = text.length > 360 ? `${text.slice(0, 360)}…` : text || "Tutaj pojawi się treść karty.";
-    frame.style.height = `${doc.body.getBoundingClientRect().height + 2}px`;
+    const copy = doc.getElementById("preview-copy");
+    const title = doc.getElementById("preview-title");
+    const content = doc.getElementById("preview-content");
+    title.textContent = form.elements.notice_title.value.trim() || "Tytuł karty";
+    if (variant === "banner") copy.prepend(title);
+    else card.insertBefore(title, copy);
+
+    const draft = document.createElement("template");
+    draft.innerHTML = richText ? richText.getContent() : area.value;
+    // Keep the text formatting of the draft without activating links or loading embedded resources.
+    draft.content.querySelectorAll("script,style,svg,iframe,object,embed,template").forEach((node) => node.remove());
+    draft.content.querySelectorAll("*").forEach((node) => {
+      if (!node.matches("p,div,br,b,strong,i,em,u,ul,ol,li,a,h2,h3,h4,blockquote,span")) {
+        node.replaceWith(...node.childNodes);
+        return;
+      }
+      const classes = Array.from(node.classList).filter(name => ["pcard__lead", "pcard__note", "activity-list", "activity", "activity__by", "facts", "chip-list"].includes(name));
+      Array.from(node.attributes).forEach(({name}) => node.removeAttribute(name));
+      if (classes.length) node.className = classes.join(" ");
+    });
+    content.replaceChildren(draft.content.textContent.trim() ? draft.content : "Tutaj pojawi się treść karty.");
+    resizePreview();
   };
-  frame.addEventListener("load", () => {
-    const body = frame.contentDocument?.body;
-    if (body && window.ResizeObserver) new ResizeObserver(updatePreview).observe(body);
-    updatePreview();
-  });
-  form.addEventListener("input", updatePreview);
-  form.addEventListener("change", updatePreview);
-  details.addEventListener("toggle", () => { showPreview(); updatePreview(); });
-  showPreview();
+  if (openPreview && typeof templatePreview.showModal === "function") {
+    const closePreview = templatePreview.querySelector("[data-close-notice-preview]");
+    openPreview.hidden = false;
+    openPreview.addEventListener("click", () => {
+      templatePreview.showModal();
+      if (!loaded) loadPreview();
+      else updatePreview();
+    });
+    closePreview.addEventListener("click", () => templatePreview.close());
+    templatePreview.addEventListener("close", () => openPreview.focus({preventScroll: true}));
+    frame.addEventListener("load", () => {
+      const body = frame.contentDocument?.body;
+      if (body && window.ResizeObserver) new ResizeObserver(resizePreview).observe(body);
+      updatePreview();
+    });
+  }
   icon.addEventListener("change", () => {
     preview.hidden = ["auto", "none"].includes(icon.value);
     if (!preview.hidden) preview.src = `/utils/vendor/lucide/${icon.value}.svg`;
@@ -1163,14 +1222,12 @@ document.querySelectorAll("[data-notice-editor]").forEach((area) => {
       setup(editor) {
         editor.on("init", () => {
           richText = editor;
-          updatePreview();
           const initial = editor.getContent();
           form.addEventListener("submit", () => {
             form.elements.notice_content_edited.value = editor.getContent() === initial ? "0" : "1";
             editor.save();
           }, {capture: true});
         });
-        editor.on("input change undo redo", updatePreview);
       },
     });
   };

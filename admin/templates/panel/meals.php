@@ -4,6 +4,7 @@ $post = $this->error && isset($_POST['mode']) ? $_POST : [];
 $mode = in_array($post['mode'] ?? '', ['table', 'image'], true) ? $post['mode'] : $menu['mode'];
 $tablePost = $post && $mode === 'table';
 $imagePost = $post && $mode === 'image';
+$catalog = require __DIR__ . '/meal-templates.php';
 ?>
 <form method="post" enctype="multipart/form-data" class="kubus-editor" data-meal-editor>
     <?php $this->csrf() ?>
@@ -32,6 +33,23 @@ $imagePost = $post && $mode === 'image';
     </fieldset>
     <fieldset class="pt-panel kubus-fieldset" data-meal-mode="image">
         <legend>Grafika jadłospisu</legend>
+        <div class="pt-category-row">
+            <div>
+                <label for="meal-image-template">Szablon graficzny</label>
+                <select id="meal-image-template" data-meal-image-template>
+                    <option value="">Wybierz z listy</option>
+                    <?php foreach ($catalog['images'] as $label => $image): ?>
+                    <option value="<?= $this->e($image) ?>"><?= $this->e($label) ?></option>
+                    <?php endforeach ?>
+                </select>
+            </div>
+            <button class="pt-button" type="button" data-load-meal-image-template disabled>Użyj grafiki</button>
+        </div>
+        <details class="pt-meal-template-preview" data-meal-image-preview hidden>
+            <summary>Podgląd grafiki</summary>
+            <img class="pt-meal-template-image" alt="" decoding="async">
+        </details>
+        <p role="status" data-meal-image-template-status></p>
         <?php $this->mediaField('meal_image', $imagePost && is_string($_POST['meal_image'] ?? null) ? $_POST['meal_image'] : $menu['image'], 'Grafika jadłospisu', 'image', '', ['fallback' => '', 'category' => $this->mealCategory()]); ?>
         <label for="meal-image-alt">Opis alternatywny grafiki <span class="pt-muted">(opcjonalnie)</span></label>
         <textarea id="meal-image-alt" name="image_alt" rows="2" maxlength="350"><?= $this->e($imagePost ? ($_POST['image_alt'] ?? '') : $menu['image_alt']) ?></textarea>
@@ -39,7 +57,6 @@ $imagePost = $post && $mode === 'image';
     <fieldset class="kubus-editor kubus-meal-fields" data-meal-mode="table">
         <legend class="pt-sr">Tabela posiłków</legend>
         <?php
-        $catalog = require __DIR__ . '/meal-templates.php';
         $templates = $catalog['weeks'];
         $renderWeek = static function (array $menu): void {
             require dirname(__DIR__, 3) . '/templates/kubus/meal-week.php';
@@ -65,7 +82,7 @@ $imagePost = $post && $mode === 'image';
                 <summary>Podgląd tygodnia</summary>
                 <div data-meal-preview-body></div>
             </details>
-            <?php foreach ($templates as $week):
+            <?php foreach ($templates as $label => $week):
                 $example = ['allergens' => $catalog['allergens'], 'fruit_days' => array_fill_keys(array_keys(KubusHome::DAYS), 'Owoce'), 'meals' => []];
                 foreach (['breakfast', 'lunch', 'snack'] as $column => $key) {
                     $example['meals'][$key] = [
@@ -74,7 +91,10 @@ $imagePost = $post && $mode === 'image';
                     ];
                 }
             ?>
-            <template data-meal-preview-template><?php $renderWeek($example); ?></template>
+            <template data-meal-preview-template>
+                <?php $renderWeek($example); ?>
+                <?php if (isset($catalog['images'][$label])): ?><p><a href="<?= $this->e($catalog['images'][$label]) ?>" target="_blank" rel="noopener">Otwórz grafikę źródłową</a></p><?php endif ?>
+            </template>
             <?php endforeach ?>
             <script type="application/json" data-meal-templates><?= json_encode(['weeks' => array_values($templates), 'allergens' => $catalog['allergens']], JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) ?></script>
         </section>

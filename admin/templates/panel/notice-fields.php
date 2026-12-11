@@ -22,11 +22,14 @@ $chosenLayout = $noticeValue('notice_layout', 'layout', 'auto');
     </div>
     <div>
         <label for="notice-layout-<?= $id ?>">Szablon karty</label>
-        <select id="notice-layout-<?= $id ?>" name="notice_layout">
-            <?php foreach (KubusHome::NOTICE_LAYOUTS as $key => $label): ?>
-            <option value="<?= $key ?>"<?= $key === $chosenLayout ? ' selected' : '' ?>><?= $this->e($label) ?></option>
-            <?php endforeach ?>
-        </select>
+        <div class="pt-notice-template-controls">
+            <select id="notice-layout-<?= $id ?>" name="notice_layout">
+                <?php foreach (KubusHome::NOTICE_LAYOUTS as $key => $label): ?>
+                <option value="<?= $key ?>"<?= $key === $chosenLayout ? ' selected' : '' ?>><?= $this->e($label) ?></option>
+                <?php endforeach ?>
+            </select>
+            <button type="button" class="pt-button pt-ghost" data-open-notice-preview aria-haspopup="dialog" aria-controls="notice-preview-<?= $id ?>" hidden>Podgląd szablonu</button>
+        </div>
     </div>
 </div>
 <div>
@@ -41,9 +44,12 @@ $previewIcon = match ($notice['icon'] ?? '') {
     'tablet' => 'tablet', 'shield' => 'shield-check', default => '',
 };
 ?>
-<div class="pt-notice-template-preview" data-notice-template-preview hidden>
-    <p class="pt-label">Podgląd szablonu</p>
-    <iframe title="Podgląd szablonu karty" sandbox="allow-same-origin" data-notice-preview-frame
+<dialog class="pt-picker pt-notice-template-preview" id="notice-preview-<?= $id ?>" aria-labelledby="notice-preview-title-<?= $id ?>" data-notice-template-preview>
+    <div class="pt-picker-head">
+        <h2 id="notice-preview-title-<?= $id ?>">Podgląd szablonu</h2>
+        <button type="button" class="pt-picker-close" data-close-notice-preview aria-label="Zamknij podgląd" autofocus><?= $this->icon('x') ?></button>
+    </div>
+    <iframe title="Podgląd szablonu karty" sandbox="allow-same-origin" tabindex="-1" data-notice-preview-frame
         data-default-variant="<?= $this->e(KubusHome::noticeVariant($notice, 'auto')) ?>"
         data-default-icon="<?= $this->e($previewIcon) ?>"></iframe>
-</div>
+</dialog>

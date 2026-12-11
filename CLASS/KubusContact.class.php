@@ -43,6 +43,12 @@ final class KubusContact
             $directions = 'https://www.google.com/maps/dir/?api=1&destination=' . rawurlencode($currentAddress);
         }
         $copy['directions'] = $directions;
+        if (in_array(parse_url($directions, PHP_URL_HOST), ['www.google.com', 'maps.google.com'], true)) {
+            parse_str((string) parse_url($directions, PHP_URL_QUERY), $parameters);
+            $destination = $parameters['destination'] ?? '';
+            if (is_string($destination)) { $currentAddress = self::line($destination) ?: $currentAddress; }
+        }
+        $copy['routeDestination'] = $currentAddress;
         return $copy;
     }
 

@@ -2,6 +2,12 @@
 $aboutPage = $canonicalPath === '/przedszkole';
 $offerPage = rtrim($canonicalPath, '/') === '/oferta-edukacyjna';
 $contactPage = rtrim($canonicalPath, '/') === '/kontakt';
+$illustratedSection = match (rtrim($canonicalPath, '/')) {
+    '/aktualnosci' => ['theme' => 'parents', 'base' => '/utils/images/sekcje/dla-rodzicow', 'alt' => 'Otwarty planer i drewniane zabawki na stole'],
+    '/galeria' => ['theme' => 'gallery', 'base' => '/utils/images/sekcje/galeria', 'alt' => 'Odbitki ze zdjęciami prac plastycznych i kolorowe kredki'],
+    '/dokumenty' => ['theme' => 'documents', 'base' => '/utils/images/sekcje/dokumenty', 'alt' => 'Kartki spięte na teczce i żółty ołówek'],
+    default => null,
+};
 if ($contactPage) {
     require_once dirname(__DIR__, 2) . '/CLASS/KubusContact.class.php';
     $contactCopy = KubusContact::content($page['content'], $settings);
@@ -29,14 +35,15 @@ $galleryImages = $page && !$home && !$mealPage && $pageNumber === 1 ? CmsPageIma
 <?php if (!$indexable): ?><meta name="robots" content="noindex,follow"><?php endif ?>
 <link rel="icon" href="/utils/images/favicon.svg" type="image/svg+xml">
 <?php foreach (['base','layers','style','wow','site'] as $stylesheet): ?>
-<link rel="stylesheet" href="/utils/css/<?= $stylesheet ?>.css?v=<?= $stylesheet === 'site' ? '7' : ($stylesheet === 'style' ? '3' : '1') ?>">
+<link rel="stylesheet" href="/utils/css/<?= $stylesheet ?>.css?v=<?= $stylesheet === 'site' ? '11' : ($stylesheet === 'style' ? '3' : '1') ?>">
 <?php endforeach ?>
-<script defer src="/utils/js/main.js?v=2"></script>
+<script defer src="/utils/js/main.js?v=3"></script>
 <script defer src="/utils/js/wow.js?v=1"></script>
 <?php if (($mealPage || ($home && KubusHome::enabled($settings, 'meal'))) && $menu['mode'] === 'table'): ?>
 <link rel="stylesheet" href="/utils/css/meal-week.css?v=1">
 <?php endif ?>
-<?php if ($offerPage || $contactPage): ?><link rel="stylesheet" href="/utils/css/family-pages.css?v=2"><?php endif ?>
+<?php if ($offerPage || $contactPage || $illustratedSection): ?><link rel="stylesheet" href="/utils/css/family-pages.css?v=4"><?php endif ?>
+<?php if ($contactPage && $contactCopy['routeDestination'] !== ''): ?><script defer src="/utils/js/contact-route.js?v=1"></script><?php endif ?>
 <?php if ($aboutPage): ?><link rel="stylesheet" href="/utils/css/about-page.css?v=1"><?php endif ?>
 <?php if ($galleryImages): ?>
 <link rel="stylesheet" href="/utils/vendor/photoswipe/photoswipe.css?v=5.4.4">

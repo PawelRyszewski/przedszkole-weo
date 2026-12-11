@@ -110,3 +110,38 @@ Ilustrację Kontaktu wygenerowano w ImageGen 10.12.2026. Przedstawia przykładow
 |---|---:|---|
 | `utils/images/kontakt/powitanie-1200.webp` | 1200 × 800 | `88b993182d96390b1135a3d0181d6692a6eaab9050587b2d6e3239fa6d9ffaa3` |
 | `utils/images/kontakt/powitanie-640.webp` | 640 × 427 | `071eb78870f8440f0bde69967ee3e100570c8fb03eb70a939894ddbb7152d989` |
+
+Na `/kontakt#dojazd` początkowym celem jest aktualny adres kontaktowy lub adres z zapisanego odnośnika do Map Google. Formularz przekazuje wpisane adresy do Map Google i aktualizuje osadzenie. Bez JavaScript otwiera tę samą trasę w pełnym widoku Map Google. Moduł nie wymaga klucza ani zapisu adresu wyjazdu w CMS.
+
+Próba dojazdu z dworca w Grodzisku Mazowieckim wyświetliła trasę samochodową w osadzonej mapie. Sprawdzono szerokości 320, 360, 390, 768, 1024 i 1440 px, powiększenie 200%, obsługę dotykiem, fokus po wyznaczeniu trasy i wysłanie formularza bez JavaScript.
+
+## Poprawki z 11 grudnia 2026
+
+- Zwiększono odstępy bez przewijania w poziomie na szerokościach 320–1920 px.
+
+- Sprawdzono cień przed przewinięciem, po przewinięciu i po powrocie na górę.
+
+- Ujednolicono widoczny podpis logo i jego nazwę dostępną z nagłówkiem.
+
+- Na MariaDB porównano pełny import z aktualizacją starszej bazy, powtórzono import i sprawdzono zachowanie ręcznie zmienionego wpisu.
+
+- Na stronie zajęć plastycznych przywrócono powiązanie podpisów z trzema pierwotnymi fotografiami i sprawdzono nawigację PhotoSwipe.
+
+- Religia korzysta z fotografii źródłowej i widoku dopasowanego do małego ekranu. Sprawdzono przekierowanie 301 do strony kanonicznej i powiększenie zdjęcia.
+
+- Sprawdzono trzy strony i zwykły album galerii. Indywidualna grafika zapisana w CMS ma pierwszeństwo przed ilustracją poglądową.
+
+Ilustracje poglądowe sekcji wygenerowano w ImageGen 11.12.2026 i wyeksportowano w dwóch rozmiarach WebP.
+
+| Plik | Rozmiar | SHA-256 |
+| --- | --- | --- |
+| `utils/images/sekcje/dla-rodzicow-1200.webp` | 1200 × 800 | `4ab6a58a9a929cec01456b82f11aa7d650c8315489ef220b76680f5ed8e051fe` |
+| `utils/images/sekcje/dla-rodzicow-640.webp` | 640 × 427 | `20960da76ed63c04034b896cc84192bb6f225196390fa75cccc6c48a4ae3492c` |
+| `utils/images/sekcje/dokumenty-1200.webp` | 1200 × 800 | `b728802d22464b3dc8261b65467da6329cc70758b26f218dc5103500fd120c83` |
+| `utils/images/sekcje/dokumenty-640.webp` | 640 × 427 | `6fda7a8bb32bcaf18696f8bb143cc59f5c477f1fbf110c560286c73c2b5520e5` |
+| `utils/images/sekcje/galeria-1200.webp` | 1200 × 800 | `f7a81e862784f2386250e2f0e554d96b313d0aef4678bed3c7a33d4becf520a0` |
+| `utils/images/sekcje/galeria-640.webp` | 640 × 427 | `add19a4aba2e0fc224482f472fddc985c714dff40f2bb1b1ef8712ec772dcac8` |
+
+- Sprawdzono cztery tabele i cztery oryginalne grafiki. Wybór szablonu zachowuje datę wpisaną w formularzu. Zapis grafiki potwierdzono w oknie jadłospisu na stronie głównej.
+
+- Sprawdzono cztery warianty, ikony, tekst formatowany, przewijanie długiego podglądu, zamykanie krzyżykiem i klawiszem Esc oraz powrót fokusu.

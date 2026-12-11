@@ -1,16 +1,20 @@
 <?php
 $heading = $mealPage ? 'Jadłospis' : $page['title'];
+$artPage = $canonicalPath === '/oferta-edukacyjna/zajecia-dydaktyczne/98/zajecia-plastyczne/';
+$religionPage = $canonicalPath === '/oferta-edukacyjna/zajecia-dydaktyczne/97/religia/';
 $hero = !empty($page['img']) ? CmsContent::image($page['img'], '') : '';
+if (($artPage || $religionPage) && isset($galleryImages[$hero])) { $hero = ''; }
 $decoration = $hero === '' && ($mealPage || $childCount > 0) ? CmsContent::image('/utils/images/klocki.webp', '') : '';
 ?>
 <?php if ($aboutPage): require __DIR__ . '/about-page-banner.php';
 elseif ($offerPage): require __DIR__ . '/offer-page-banner.php';
 elseif ($contactPage): require __DIR__ . '/contact-page-banner.php';
+elseif ($illustratedSection): require __DIR__ . '/section-page-banner.php';
 else: ?>
-<div class="page-banner">
+<div class="page-banner<?= $artPage ? ' page-banner--art' : ($religionPage ? ' page-banner--religion' : '') ?>">
     <div class="wrap page-banner-inner<?= $hero || $decoration ? ' page-banner-with-image' : '' ?>">
         <div>
-            <nav class="crumbs" aria-label="Ścieżka nawigacji"><a href="/">Strona główna</a><span aria-hidden="true">/</span><span aria-current="page"><?= e($heading) ?></span></nav>
+            <nav class="crumbs" aria-label="Ścieżka nawigacji"><a href="/">Strona główna</a><span aria-hidden="true">/</span><?php if ($artPage || $religionPage): ?><a href="/oferta-edukacyjna/">Oferta edukacyjna</a><span aria-hidden="true">/</span><?php endif ?><span aria-current="page"><?= e($heading) ?></span></nav>
             <h1><?= e($heading) ?></h1>
             <?php if ($mealPage) require __DIR__ . '/meal-range.php'; ?>
             <?php if (!empty($page['event_date'])): ?><time datetime="<?= e($page['event_date']) ?>"><?= e($page['event_date']) ?></time><?php endif ?>
@@ -34,6 +38,8 @@ else: ?>
             <?php require __DIR__ . '/contact-page-content.php'; ?>
         <?php elseif (!$offerPage && $page['content'] !== '' && $pageNumber === 1): ?>
             <?php $copyStyle = match (true) {
+                $artPage => ' page-copy--art',
+                $religionPage => ' page-copy--religion',
                 str_starts_with($canonicalPath, '/galeria/') => ' album',
                 $canonicalPath === '/dokumenty' => ' page-copy--documents',
                 default => '',

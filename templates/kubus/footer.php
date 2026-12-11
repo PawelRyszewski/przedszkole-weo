@@ -2,7 +2,7 @@
 <!-- LAYERS:site-footer:bg --><!-- /LAYERS:site-footer:bg -->
 <!-- LAYERS:site-footer:back --><!-- /LAYERS:site-footer:back -->
 <div class="wrap sec__content">
-<div class="footer-grid"><a aria-label="Przedszkole Publiczne Kubuś Puchatek – strona główna" class="brand" href="/"><span aria-hidden="true" class="brand__mark"><span></span><span></span><span></span><span></span></span><span class="brand__type"><strong>Przedszkole Publiczne<br/><span>Kubuś Puchatek</span></strong><span>Grodzisk Mazowiecki</span></span></a>
+<div class="footer-grid"><a aria-label="Prywatne Przedszkole Publiczne Kubuś Puchatek, strona główna" class="brand" href="/"><span aria-hidden="true" class="brand__mark"><span></span><span></span><span></span><span></span></span><span class="brand__type"><strong>Prywatne Przedszkole Publiczne<br/><span>Kubuś Puchatek</span></strong><span>Grodzisk Mazowiecki</span></span></a>
 <?php require __DIR__ . "/footer-menu.php"; ?>
 <?php
 $footerAddress = $settings['address'] ?? '';
