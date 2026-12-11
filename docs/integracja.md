@@ -120,3 +120,5 @@ Próba dojazdu z dworca w Grodzisku Mazowieckim wyświetliła trasę samochodow�
 - Zwiększono odstępy bez przewijania w poziomie na szerokościach 320–1920 px.
 
 - Sprawdzono cień przed przewinięciem, po przewinięciu i po powrocie na górę.
+
+- Ujednolicono widoczny podpis logo i jego nazwę dostępną z nagłówkiem.

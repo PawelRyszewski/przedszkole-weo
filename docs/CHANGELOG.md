@@ -2,6 +2,7 @@
 
 ## 2026-12-11
 
+- Zaktualizowano nazwę przedszkola w logo stopki.
 - Cień pływającego nagłówka pojawia się po rozpoczęciu przewijania.
 - Zwiększono odstępy w menu głównym na komputerze i w menu rozwijanym.
 ## 2026-12-10

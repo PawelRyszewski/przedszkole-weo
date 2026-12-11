@@ -156,3 +156,7 @@ Wgraj `utils/css/site.css` i `templates/kubus/layout.php`. Aktualizacja nie wyma
 ### Cień nagłówka
 
 Wgraj `utils/css/site.css`, `utils/js/main.js` oraz `templates/kubus/layout.php`. Aktualizacja nie wymaga SQL ani zmiany konfiguracji.
+
+### Nazwa w stopce
+
+Wgraj `templates/kubus/footer.php`. Aktualizacja nie wymaga SQL ani zmiany konfiguracji.
