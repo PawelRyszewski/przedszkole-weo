@@ -2,6 +2,7 @@
 
 ## 2026-12-11
 
+- Cień pływającego nagłówka pojawia się po rozpoczęciu przewijania.
 - Zwiększono odstępy w menu głównym na komputerze i w menu rozwijanym.
 ## 2026-12-10
 

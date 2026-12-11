@@ -1,5 +1,6 @@
 html { scroll-padding-block-start:calc(var(--site-header-height, 6rem) + var(--s3)); }
-.sec--site-header { position:sticky; inset-block-start:0; box-shadow:0 1px 5px #202b251c; }
+.sec--site-header { position:sticky; inset-block-start:0; }
+.sec--site-header.is-scrolled { box-shadow:0 1px 5px #202b251c; }
 .sec--site-header .brand__category,
 .sec--site-header .brand__name { display:block; }
 .sec--site-header .brand__category { font-size:.75rem; letter-spacing:normal; }

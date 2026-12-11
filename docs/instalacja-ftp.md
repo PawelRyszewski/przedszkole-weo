@@ -152,3 +152,7 @@ Wgraj `utils/css/family-pages.css`, `utils/js/contact-route.js` i `CLASS/KubusCo
 ### Odstępy w menu
 
 Wgraj `utils/css/site.css` i `templates/kubus/layout.php`. Aktualizacja nie wymaga SQL ani zmiany konfiguracji.
+
+### Cień nagłówka
+
+Wgraj `utils/css/site.css`, `utils/js/main.js` oraz `templates/kubus/layout.php`. Aktualizacja nie wymaga SQL ani zmiany konfiguracji.
