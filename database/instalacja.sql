@@ -16678,9 +16678,10 @@ START TRANSACTION;
 INSERT INTO media_categories (name, system_key) VALUES ('Galerie', 'galleries')
 ON DUPLICATE KEY UPDATE system_key = COALESCE(system_key, VALUES(system_key));
 
-SET @galleries_category = NULL;
-SELECT id INTO @galleries_category FROM media_categories WHERE system_key = 'galleries' FOR UPDATE;
-SELECT COUNT(*) INTO @galleries_applied FROM settings WHERE setting_key = 'migration_20261211_galerie';
+-- INSERT ... ON DUPLICATE KEY UPDATE blokuje wiersz kategorii do COMMIT.
+-- SET chroni przypisania przed dopisywaniem LIMIT przez phpMyAdmin.
+SET @galleries_category = (SELECT id FROM media_categories WHERE system_key = 'galleries');
+SET @galleries_applied = (SELECT COUNT(*) FROM settings WHERE setting_key = 'migration_20261211_galerie');
 
 INSERT IGNORE INTO media_assignments (image_id, category_id)
 SELECT i.id, @galleries_category
@@ -16696,4 +16697,4 @@ COMMIT;
 
 SELECT CASE WHEN @galleries_category IS NULL THEN 'Kolizja kategorii Galerie'
     WHEN @galleries_applied > 0 THEN 'Galerie: aktualizacja już wykonana'
-    ELSE 'Galerie: kategoria jest gotowa' END AS wynik;
+    ELSE 'Galerie: kategoria jest gotowa' END AS wynik FROM DUAL;

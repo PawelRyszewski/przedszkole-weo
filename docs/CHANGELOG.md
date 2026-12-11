@@ -2,6 +2,7 @@
 
 ## 2026-12-11
 
+- Poprawiono import aktualizacji galerii w phpMyAdmin po błędzie 1064 wywołanym przez automatycznie dopisany `LIMIT`. Zaktualizowano też pełny pakiet SQL i GZIP.
 - Dodano zakładkę Galerie z obsługą istniejących i nowych albumów, publikacją, wgrywaniem i wyborem zdjęć z biblioteki, usuwaniem zaznaczonych zdjęć oraz kategorią Galerie w Mediach.
 - Ujednolicono Media, filtry, rozmiary przycisków i zarządzanie kategoriami. Po usunięciu kategorii jej pliki pozostają w bibliotece.
 - Przycisk „Podgląd szablonu” otwiera okno z bieżącym wyglądem karty, treścią i ikoną.
