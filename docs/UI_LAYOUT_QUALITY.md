@@ -25,6 +25,7 @@ Panel obsługuje osoba bez znajomości HTML i CSS, dlatego każdy ekran używa t
 
 - Strona publiczna, listy podstron (wpisy, albumy, kadra): 24 karty na stronę, bo siatka `.page-cards` ma 2, 3 lub 4 kolumny. Karta nie powtarza tytułu listy na początku swojego tytułu.
 - Strona publiczna, wpis: ścieżka nawigacji Strona główna / strona nadrzędna / wpis. Nagłówek nie pokazuje zdjęcia, które jest już w treści. Akapity, listy i śródtytuły mają do 72 znaków w wierszu; tabele, zdjęcia i osadzone filmy zajmują pełną szerokość karty treści.
+- Strona publiczna, nagłówek sekcji: ilustracja poglądowa 1200 i 640 px WebP o proporcjach 16:10, przypisana do dokładnego adresu w `$illustratedSection` (`templates/kubus/layout.php`), z własnym odcieniem tła w `family-pages.css`. Zdjęcie główne z CMS ma pierwszeństwo, chyba że to samo zdjęcie jest w treści.
 - Daty na stronie publicznej mają zapis „16 listopada 2026” (`KubusHome::dateLabel()`), a atrybut `datetime` zachowuje format ISO.
 - Liczba elementów na stronie w Mediach i Galeriach: 24, 48, 96 lub wszystkie. Siatka ma 2, 3, 4, 6 lub 8 kolumn zależnie od szerokości kontenera, więc pełne strony wypełniają całe rzędy.
 - Pulpit: 4 kafle liczb (bez statystyk odwiedzin) w 2 lub 4 kolumnach, 6 kafli w 2, 3 lub 6 kolumnach. Liczby w kaflach stoją na jednej linii, nawet gdy etykieta zajmuje dwa wiersze.

@@ -215,3 +215,6 @@ Wgraj w tej kolejności `CLASS/CmsSite.class.php`, `CLASS/CmsAdmin.class.php` i 
 
 Wgraj w tej kolejności: `CLASS/KubusHome.class.php` i `utils/css/site.css`, potem `index.php`, a na końcu `templates/kubus/layout.php` (nowa wersja `site.css`), `templates/kubus/page.php` i `templates/kubus/not-found.php`. Szablon `page.php` korzysta z nowej funkcji dat i zmiennych z `index.php`, dlatego wgrywaj go po nich. Aktualizacja nie wymaga SQL ani zmiany konfiguracji. Po wgraniu sprawdź listę „Dla rodziców”, dowolny wpis z kroniki, album w galerii, Kadrę i nieistniejący adres (strona 404).
 
+### Ilustracje Kadry, Kroniki i Orkiestry
+
+Najpierw wgraj sześć nowych plików z `utils/images/sekcje/`: `kadra-1200.webp`, `kadra-640.webp`, `kronika-1200.webp`, `kronika-640.webp`, `orkiestra-1200.webp` i `orkiestra-640.webp`. Potem wgraj `utils/css/family-pages.css`, a na końcu `templates/kubus/layout.php` (nowa wersja `family-pages.css`). Aktualizacja nie wymaga SQL ani zmiany konfiguracji. Po wgraniu sprawdź nagłówki `/kadra-pedagogiczna/kadra-pedagogiczna/`, `/kronika/` i `/orkiestra-kubusia-puchatka/`.
