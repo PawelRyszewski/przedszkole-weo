@@ -92,7 +92,25 @@ html { scroll-padding-block-start:calc(var(--site-header-height, 6rem) + var(--s
 .page-copy th { background:var(--green-soft); }
 /* Readable line length for text; tables, images and embeds keep the full width of the box. */
 .page-copy > :where(p,ul,ol,blockquote,h2,h3,h4):not(:has(img,iframe,table,video)) { max-inline-size:72ch; }
-.page-copy :is(video,iframe) { width:100%; max-width:100%; aspect-ratio:16/9; border:0; border-radius:var(--r-md); }
+.page-copy :is(video,iframe) { width:100%; max-width:100%; aspect-ratio:16/9; border:0; border-radius:var(--r-md); background:var(--green-soft); }
+/* Photo and video sets in an article: a <div> of figures or of YouTube frames becomes a grid (no classes, so panel edits keep it). */
+.page-copy > div:has(> figure) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3); }
+.page-copy > div:has(> figure) > figure:first-child:nth-last-child(odd) { grid-column:1 / -1; }
+.page-copy > div > figure { margin:0; }
+.page-copy > div > figure > a { display:block; overflow:hidden; border-radius:var(--r-md); }
+.page-copy > div > figure > a:focus-visible { outline:3px solid #224e70; outline-offset:3px; }
+.page-copy > div > figure img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:0; transition:transform .3s ease; }
+.page-copy > div > figure > a:hover img { transform:scale(1.03); }
+.page-copy > div:has(> iframe) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:var(--s4); }
+@media (min-width:40rem) {
+  .page-copy > div:has(> figure) { grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s4); }
+  .page-copy > div:has(> figure) > figure:first-child:nth-last-child(odd) { grid-column:auto; }
+  .page-copy > div:has(> figure:only-child) { grid-template-columns:minmax(0,46rem); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .page-copy > div > figure img { transition:none; }
+  .page-copy > div > figure > a:hover img { transform:none; }
+}
 .page-copy--documents a[href^="/uploads/"] { font-weight:700; }
 .page-banner--art { background:#fce8de; }
 .page-copy--art > p { max-inline-size:68ch; }

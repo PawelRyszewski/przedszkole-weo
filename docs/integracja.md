@@ -155,6 +155,10 @@ Ilustracje poglądowe Kadry pedagogicznej, Kroniki i Orkiestry Kubusia Puchatka 
 
 Ilustracje przypisuje mapa `$illustratedSection` w `templates/kubus/layout.php` (dokładny adres strony). Kadra i Kronika nie mają w CMS zdjęcia głównego. Zdjęcie główne Orkiestry występuje w treści, więc nagłówek pokazuje ilustrację.
 
+Treść Orkiestry Kubusia Puchatka podzielono na cztery części ze śródtytułami. Zachowano dosłownie oba akapity wstępu, zdanie o koncercie w Urzędzie Miasta, kolejność 10 zdjęć i 3 filmów. Usunięto powtórzony tytuł strony i podtytuł „instrumentów nie tylko glinianych”, bo powtarzały nagłówek i pierwsze zdanie. Opisy alternatywne zdjęć napisano po obejrzeniu fotografii. Treść przeszła przez `CmsAdmin::cleanHtml()` bez zmian, więc zapis w panelu jej nie zmieni.
+
+Aktualizacja `database/aktualizacje/20261211-orkiestra.sql` zmienia treść tylko wtedy, gdy jej suma SHA-256 odpowiada stanowi z importu, i zapisuje znacznik `migration_20261211_orkiestra` w `settings`. Na MariaDB sprawdzono pełny import od zera, ponowienie aktualizacji („już wykonana”) oraz bazę z treścią zmienioną w panelu (aktualizacja pominięta, zmiana zachowana).
+
 - Sprawdzono cztery tabele i cztery oryginalne grafiki. Wybór szablonu zachowuje datę wpisaną w formularzu. Zapis grafiki potwierdzono w oknie jadłospisu na stronie głównej.
 
 - Sprawdzono cztery warianty, ikony, tekst formatowany, przewijanie długiego podglądu, zamykanie krzyżykiem i klawiszem Esc oraz powrót fokusu.

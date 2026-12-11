@@ -218,3 +218,7 @@ Wgraj w tej kolejności: `CLASS/KubusHome.class.php` i `utils/css/site.css`, pot
 ### Ilustracje Kadry, Kroniki i Orkiestry
 
 Najpierw wgraj sześć nowych plików z `utils/images/sekcje/`: `kadra-1200.webp`, `kadra-640.webp`, `kronika-1200.webp`, `kronika-640.webp`, `orkiestra-1200.webp` i `orkiestra-640.webp`. Potem wgraj `utils/css/family-pages.css`, a na końcu `templates/kubus/layout.php` (nowa wersja `family-pages.css`). Aktualizacja nie wymaga SQL ani zmiany konfiguracji. Po wgraniu sprawdź nagłówki `/kadra-pedagogiczna/kadra-pedagogiczna/`, `/kronika/` i `/orkiestra-kubusia-puchatka/`.
+
+### Orkiestra Kubusia Puchatka
+
+Wgraj `utils/css/site.css`, potem `templates/kubus/layout.php` (nowa wersja `site.css`). Następnie wykonaj eksport bazy i zaimportuj w phpMyAdmin `database/aktualizacje/20261211-orkiestra.sql`. Wynik „Orkiestra: treść uporządkowana” potwierdza zmianę. „Orkiestra: aktualizacja już wykonana” oznacza, że plik zaimportowano wcześniej. „Orkiestra: pominięto, bo treść zmieniono wcześniej w panelu” oznacza, że treść strony była edytowana po imporcie i pozostała bez zmian. Nowa instalacja zawiera tę treść w pełnym pakiecie `database/instalacja.sql` i `database/instalacja.sql.gz`. Zmiana nie wymaga konfiguracji. Po wgraniu sprawdź `/orkiestra-kubusia-puchatka/`, `/filmy/koncert` i `/oferta-edukacyjna/zajecia-dydaktyczne/98/zajecia-plastyczne/`.
