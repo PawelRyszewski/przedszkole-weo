@@ -3,7 +3,10 @@ $heading = $mealPage ? 'Jadłospis' : $page['title'];
 $hero = !empty($page['img']) ? CmsContent::image($page['img'], '') : '';
 $decoration = $hero === '' && ($mealPage || $childCount > 0) ? CmsContent::image('/utils/images/klocki.webp', '') : '';
 ?>
-<?php if ($aboutPage): require __DIR__ . '/about-page-banner.php'; else: ?>
+<?php if ($aboutPage): require __DIR__ . '/about-page-banner.php';
+elseif ($offerPage): require __DIR__ . '/offer-page-banner.php';
+elseif ($contactPage): require __DIR__ . '/contact-page-banner.php';
+else: ?>
 <div class="page-banner">
     <div class="wrap page-banner-inner<?= $hero || $decoration ? ' page-banner-with-image' : '' ?>">
         <div>
@@ -18,13 +21,18 @@ $decoration = $hero === '' && ($mealPage || $childCount > 0) ? CmsContent::image
     </div>
 </div>
 <?php endif ?>
-<div class="wrap page-main<?= $aboutPage ? ' about-page-main' : '' ?>">
+<div class="wrap page-main<?= $aboutPage ? ' about-page-main' : ($contactPage ? ' page-main--contact' : '') ?>">
     <?php if ($mealPage): ?>
         <?php require __DIR__ . '/weekly-menu.php' ?>
     <?php else: ?>
-        <?php if ($aboutPage && $page['content'] !== '' && $pageNumber === 1): ?>
+        <?php if ($offerPage && $children): require __DIR__ . '/offer-page-children.php'; endif ?>
+        <?php if ($offerPage && $offerHasProgram && $pageNumber === 1): ?>
+            <?php require __DIR__ . '/offer-page-content.php'; ?>
+        <?php elseif ($aboutPage && $page['content'] !== '' && $pageNumber === 1): ?>
             <?php require __DIR__ . '/about-page-content.php'; ?>
-        <?php elseif ($page['content'] !== '' && $pageNumber === 1): ?>
+        <?php elseif ($contactPage && $pageNumber === 1): ?>
+            <?php require __DIR__ . '/contact-page-content.php'; ?>
+        <?php elseif (!$offerPage && $page['content'] !== '' && $pageNumber === 1): ?>
             <?php $copyStyle = match (true) {
                 str_starts_with($canonicalPath, '/galeria/') => ' album',
                 $canonicalPath === '/dokumenty' => ' page-copy--documents',
@@ -35,7 +43,7 @@ $decoration = $hero === '' && ($mealPage || $childCount > 0) ? CmsContent::image
                 <?php if ($galleryImages): ?><script type="application/json" id="photo-gallery-sizes"><?= json_encode($galleryImages, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) ?></script><?php endif ?>
             </article>
         <?php endif ?>
-        <?php if ($children): ?>
+        <?php if ($children && !$offerPage): ?>
             <ul class="page-cards" role="list">
                 <?php foreach ($children as $item): ?>
                     <li><a class="page-card" href="<?= e(CmsSite::pagePath($item)) ?>">
