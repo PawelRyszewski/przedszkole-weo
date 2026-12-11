@@ -27,7 +27,6 @@ $sections = $aboutCopy['sections'];
             <?php if ($withImage): ?>
             <figure class="about-page-photo about-page-photo--activities">
                 <img src="/utils/images/przedszkole/zajecia-900.webp" srcset="/utils/images/przedszkole/zajecia-480.webp 480w, /utils/images/przedszkole/zajecia-900.webp 900w" sizes="(max-width: 760px) 88vw, 360px" width="900" height="600" alt="Ilustracja stołu do zajęć z ksylofonem i papierowym kolażem" loading="lazy" decoding="async">
-                <figcaption>Ilustracja poglądowa</figcaption>
             </figure>
             <?php endif ?>
             <div class="about-page-copy"><?= $section['html'] ?></div>

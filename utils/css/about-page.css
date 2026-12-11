@@ -38,12 +38,6 @@
   object-fit: cover;
   border-radius: var(--r-lg);
 }
-.about-page-photo figcaption {
-  margin-top: .35rem;
-  color: #50614e;
-  font-size: .79rem;
-  text-align: end;
-}
 .about-page-flow {
   display: grid;
   gap: clamp(1rem, 2.5vw, 2.4rem);
