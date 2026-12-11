@@ -210,3 +210,8 @@ Wgraj najpierw nowe ikony `admin/utils/vendor/lucide/pencil.svg` i `admin/utils/
 ### Menu bez wersji angielskiej
 
 Wgraj w tej kolejności `CLASS/CmsSite.class.php`, `CLASS/CmsAdmin.class.php` i `admin/templates/panel/menu.php`. Kolejność jest ważna: nowy szablon i klasa panelu korzystają ze stałej `CmsSite::LANGUAGES`. Aktualizacja nie wymaga SQL ani zmiany konfiguracji. Po wgraniu otwórz **Menu**, rozwiń „Edytuj” przy dowolnej pozycji i zapisz ją bez zmian.
+
+### Dopracowanie stron publicznych
+
+Wgraj w tej kolejności: `CLASS/KubusHome.class.php` i `utils/css/site.css`, potem `index.php`, a na końcu `templates/kubus/layout.php` (nowa wersja `site.css`), `templates/kubus/page.php` i `templates/kubus/not-found.php`. Szablon `page.php` korzysta z nowej funkcji dat i zmiennych z `index.php`, dlatego wgrywaj go po nich. Aktualizacja nie wymaga SQL ani zmiany konfiguracji. Po wgraniu sprawdź listę „Dla rodziców”, dowolny wpis z kroniki, album w galerii, Kadrę i nieistniejący adres (strona 404).
+

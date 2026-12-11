@@ -3,7 +3,8 @@ $heading = $mealPage ? 'Jadłospis' : $page['title'];
 $artPage = $canonicalPath === '/oferta-edukacyjna/zajecia-dydaktyczne/98/zajecia-plastyczne/';
 $religionPage = $canonicalPath === '/oferta-edukacyjna/zajecia-dydaktyczne/97/religia/';
 $hero = !empty($page['img']) ? CmsContent::image($page['img'], '') : '';
-if (($artPage || $religionPage) && isset($galleryImages[$hero])) { $hero = ''; }
+// The banner does not repeat a photo that the content already shows.
+if ($hero !== '' && (isset($galleryImages[$hero]) || str_contains($page['content'], 'src="' . $hero . '"'))) { $hero = ''; }
 $decoration = $hero === '' && ($mealPage || $childCount > 0) ? CmsContent::image('/utils/images/klocki.webp', '') : '';
 ?>
 <?php if ($aboutPage): require __DIR__ . '/about-page-banner.php';
@@ -14,10 +15,10 @@ else: ?>
 <div class="page-banner<?= $artPage ? ' page-banner--art' : ($religionPage ? ' page-banner--religion' : '') ?>">
     <div class="wrap page-banner-inner<?= $hero || $decoration ? ' page-banner-with-image' : '' ?>">
         <div>
-            <nav class="crumbs" aria-label="Ścieżka nawigacji"><a href="/">Strona główna</a><span aria-hidden="true">/</span><?php if ($artPage || $religionPage): ?><a href="/oferta-edukacyjna/">Oferta edukacyjna</a><span aria-hidden="true">/</span><?php endif ?><span aria-current="page"><?= e($heading) ?></span></nav>
+            <nav class="crumbs" aria-label="Ścieżka nawigacji"><a href="/">Strona główna</a><span aria-hidden="true">/</span><?php if ($parentPage): ?><a href="<?= e(CmsSite::pagePath($parentPage)) ?>"><?= e($parentPage['title']) ?></a><span aria-hidden="true">/</span><?php endif ?><span aria-current="page"><?= e($heading) ?></span></nav>
             <h1><?= e($heading) ?></h1>
             <?php if ($mealPage) require __DIR__ . '/meal-range.php'; ?>
-            <?php if (!empty($page['event_date'])): ?><time datetime="<?= e($page['event_date']) ?>"><?= e($page['event_date']) ?></time><?php endif ?>
+            <?php if (!empty($page['event_date'])): ?><time datetime="<?= e($page['event_date']) ?>"><?= e(KubusHome::dateLabel($page['event_date'])) ?></time><?php endif ?>
         </div>
         <?php if ($hero || $decoration): ?>
             <img src="<?= e($hero ?: $decoration) ?>" alt="<?= e($hero ? ($page['img_title'] ?? '') : '') ?>" width="640" height="360" decoding="async">
@@ -49,22 +50,25 @@ else: ?>
                 <?php if ($galleryImages): ?><script type="application/json" id="photo-gallery-sizes"><?= json_encode($galleryImages, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) ?></script><?php endif ?>
             </article>
         <?php endif ?>
-        <?php if ($children && !$offerPage): ?>
+        <?php if ($children && !$offerPage):
+            // A card does not repeat the list title: "Kadra - Jan Kowalski" under "Kadra" reads "Jan Kowalski".
+            $cardTitle = fn($title) => preg_replace('/^' . preg_quote($page['title'], '/') . '\s*[-:\x{2013}]\s+/u', '', $title) ?: $title;
+        ?>
             <ul class="page-cards" role="list">
                 <?php foreach ($children as $item): ?>
                     <li><a class="page-card" href="<?= e(CmsSite::pagePath($item)) ?>">
                         <?php if ($image = CmsContent::image($item['img'] ?? '', '')): ?><img src="<?= e($image) ?>" alt="" width="360" height="200" loading="lazy" decoding="async"><?php endif ?>
                         <span class="page-card-copy">
-                            <?php if ($item['event_date']): ?><time datetime="<?= e($item['event_date']) ?>"><?= e($item['event_date']) ?></time><?php endif ?>
-                            <strong><?= e($item['title']) ?></strong>
+                            <?php if ($item['event_date']): ?><time datetime="<?= e($item['event_date']) ?>"><?= e(KubusHome::dateLabel($item['event_date'])) ?></time><?php endif ?>
+                            <strong><?= e($cardTitle($item['title'])) ?></strong>
                             <?php if ($item['content_short']): ?><span><?= e($item['content_short']) ?></span><?php endif ?>
                         </span>
                     </a></li>
                 <?php endforeach ?>
             </ul>
         <?php endif ?>
-        <?php if ($childCount > 25):
-            $last = (int) ceil($childCount / 25);
+        <?php if ($childCount > $listPageSize):
+            $last = (int) ceil($childCount / $listPageSize);
             $pageHref = fn($number) => e($canonicalPath . ($number > 1 ? '?strona=' . $number : ''));
             $visible = array_unique([1, ...range(max(1, $pageNumber - 1), min($last, $pageNumber + 1)), $last]);
         ?>

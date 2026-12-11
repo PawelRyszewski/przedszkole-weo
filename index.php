@@ -80,9 +80,11 @@ try {
     $description = $page['description'] ?? '';
     $indexable = $canonicalPath !== '' && ($settings['site_ready'] ?? '') === '1' && empty($page['is_hide']);
     $pageNumber = max(1, min(1000, filter_var($_GET['strona'] ?? '', FILTER_VALIDATE_INT) ?: 1));
+    // 24 cards fill whole rows of the 2, 3 and 4 column list grid.
+    $listPageSize = 24;
     $children = $page ? CmsContent::query(
         "SELECT id,url,public_path,title,img,event_date,content_short
-         FROM pages WHERE parent_id=? AND type='subpage' AND is_published=1 ORDER BY queue,id LIMIT 25 OFFSET " . (25 * ($pageNumber - 1)),
+         FROM pages WHERE parent_id=? AND type='subpage' AND is_published=1 ORDER BY queue,id LIMIT $listPageSize OFFSET " . ($listPageSize * ($pageNumber - 1)),
         [$page['id']]
     ) : [];
     $childCount = $page ? (int) (CmsContent::query('SELECT COUNT(*) AS n FROM pages WHERE parent_id=? AND is_published=1', [$page['id']])[0]['n'] ?? 0) : 0;
@@ -94,6 +96,11 @@ try {
         $page = null;
         $home = false;
     }
+    // The list a page belongs to, for the breadcrumb trail (not shown for the home page).
+    $parentPage = $page && !empty($page['parent_id']) ? (CmsContent::query(
+        "SELECT id,title,url,public_path FROM pages WHERE id=? AND type='subpage' AND is_published=1 AND (route IS NULL OR route<>'home')",
+        [$page['parent_id']]
+    )[0] ?? null) : null;
     if ($page) {
         CmsPageStats::track((int) $page['id']);
     }
