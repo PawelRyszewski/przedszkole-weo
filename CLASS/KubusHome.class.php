@@ -116,6 +116,17 @@ final class KubusHome
         ];
     }
 
+    // A date written the Polish way, e.g. "16 listopada 2026". Other values come back unchanged.
+    public static function dateLabel($value): string
+    {
+        $date = self::menuDate($value);
+        if (!$date) {
+            return is_string($value) ? $value : '';
+        }
+        $months = [1 => 'stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
+        return $date->format('j') . ' ' . $months[(int) $date->format('n')] . ' ' . $date->format('Y');
+    }
+
     private static function menuDate($value): ?DateTimeImmutable
     {
         if (!is_string($value) || !preg_match('/^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}$/D', $value)) {

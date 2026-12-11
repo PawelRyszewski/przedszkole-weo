@@ -5,7 +5,7 @@ $path = explode('?', $_SERVER['REQUEST_URI'] ?? '/', 2)[0];
 $decodedPath = rawurldecode($path);
 $root = dirname(__DIR__);
 $asset = realpath($root . $decodedPath);
-$allowedStatic = preg_match('~^/(?:utils/(?:css|js|images)/|uploads/|admin/utils/(?:tinymice|vendor)/|admin/utils/panel\.(?:css|js)$|robots\.txt$)~D', $decodedPath);
+$allowedStatic = preg_match('~^/(?:utils/(?:css|js|images|vendor)/|uploads/|admin/utils/(?:tinymice|vendor)/|admin/utils/(?:panel\.(?:css|js)|library\.css)$|robots\.txt$)~D', $decodedPath);
 if ($asset && is_file($asset) && str_starts_with($asset, $root . '/') && $allowedStatic
     && !preg_match('~(?:^|/)\.|\.(?:php[0-9]?|phtml|phar|cgi|pl|sh)(?:\.|$)~i', $decodedPath)) {
     return false;

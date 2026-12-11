@@ -6,6 +6,9 @@ $illustratedSection = match (rtrim($canonicalPath, '/')) {
     '/aktualnosci' => ['theme' => 'parents', 'base' => '/utils/images/sekcje/dla-rodzicow', 'alt' => 'Otwarty planer i drewniane zabawki na stole'],
     '/galeria' => ['theme' => 'gallery', 'base' => '/utils/images/sekcje/galeria', 'alt' => 'Odbitki ze zdjęciami prac plastycznych i kolorowe kredki'],
     '/dokumenty' => ['theme' => 'documents', 'base' => '/utils/images/sekcje/dokumenty', 'alt' => 'Kartki spięte na teczce i żółty ołówek'],
+    '/kadra-pedagogiczna/kadra-pedagogiczna' => ['theme' => 'staff', 'base' => '/utils/images/sekcje/kadra', 'alt' => 'Drewniane figurki, książki i dzwonek na stole w sali przedszkolnej'],
+    '/kronika' => ['theme' => 'chronicle', 'base' => '/utils/images/sekcje/kronika', 'alt' => 'Otwarty album z rysunkami dzieci i suszonymi liśćmi'],
+    '/orkiestra-kubusia-puchatka' => ['theme' => 'orchestra', 'base' => '/utils/images/sekcje/orkiestra', 'alt' => 'Bębenek, cymbałki, tamburyn i marakasy w kąciku muzycznym'],
     default => null,
 };
 if ($contactPage) {
@@ -35,14 +38,14 @@ $galleryImages = $page && !$home && !$mealPage && $pageNumber === 1 ? CmsPageIma
 <?php if (!$indexable): ?><meta name="robots" content="noindex,follow"><?php endif ?>
 <link rel="icon" href="/utils/images/favicon.svg" type="image/svg+xml">
 <?php foreach (['base','layers','style','wow','site'] as $stylesheet): ?>
-<link rel="stylesheet" href="/utils/css/<?= $stylesheet ?>.css?v=<?= $stylesheet === 'site' ? '11' : ($stylesheet === 'style' ? '3' : '1') ?>">
+<link rel="stylesheet" href="/utils/css/<?= $stylesheet ?>.css?v=<?= $stylesheet === 'site' ? '13' : ($stylesheet === 'style' ? '3' : '1') ?>">
 <?php endforeach ?>
 <script defer src="/utils/js/main.js?v=3"></script>
 <script defer src="/utils/js/wow.js?v=1"></script>
 <?php if (($mealPage || ($home && KubusHome::enabled($settings, 'meal'))) && $menu['mode'] === 'table'): ?>
 <link rel="stylesheet" href="/utils/css/meal-week.css?v=1">
 <?php endif ?>
-<?php if ($offerPage || $contactPage || $illustratedSection): ?><link rel="stylesheet" href="/utils/css/family-pages.css?v=5"><?php endif ?>
+<?php if ($offerPage || $contactPage || $illustratedSection): ?><link rel="stylesheet" href="/utils/css/family-pages.css?v=6"><?php endif ?>
 <?php if ($contactPage && $contactCopy['routeDestination'] !== ''): ?><script defer src="/utils/js/contact-route.js?v=1"></script><?php endif ?>
 <?php if ($aboutPage): ?><link rel="stylesheet" href="/utils/css/about-page.css?v=2"><?php endif ?>
 <?php if ($galleryImages): ?>

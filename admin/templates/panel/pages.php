@@ -1,11 +1,10 @@
 <?php
 $list = $this->pageList;
 $custom = $list['rows'] ?? [];
-$status = fn($row) => '<span class="pt-badge ' . ((int) $row['is_published'] === 1 ? 'pt-badge-live">Widoczna' : 'pt-badge-draft">Ukryta') . '</span>';
 ?>
 <?php if (!$this->editing): ?>
  <section class="pt-panel" aria-labelledby="own-pages">
-  <div class="pt-panel-heading"><h2 id="own-pages">Podstrony i archiwum <span class="pt-count"><?= (int) $list['total'] ?></span></h2><a class="pt-button pt-small" href="/admin/cms?section=pages&new=1#editor">Dodaj podstronę</a></div>
+  <div class="pt-panel-heading"><h2 id="own-pages">Podstrony i archiwum <span class="pt-count"><?= (int) $list['total'] ?></span></h2></div>
   <p class="pt-help">Znajdź podstronę lub wpis z archiwum. Odnośniki zmienisz w sekcji <a href="/admin/cms?section=menu">Menu</a>.</p>
   <div class="pt-media-filters">
    <nav class="pt-segments" aria-label="Kategorie podstron">
@@ -27,7 +26,7 @@ $status = fn($row) => '<span class="pt-badge ' . ((int) $row['is_published'] ===
    <article class="pt-row pt-row-plain kubus-list-row<?= $live ? '' : ' is-hidden' ?>" id="row-<?= (int) $row['id'] ?>">
     <div class="pt-row-main">
      <h3><a href="/admin/cms?section=pages&id=<?= (int) $row['id'] ?>#editor"><?= $this->e($row['title']) ?></a></h3>
-     <p class="pt-row-tags"><?= str_replace('<span class="pt-badge', '<span data-status data-live-text="Widoczna" data-hidden-text="Ukryta" class="pt-badge', $status($row)) ?><?= $this->menuBadges('page', (int) $row['id']) ?><span class="pt-badge"><?= $this->e($row['page_category_label']) ?></span><span class="pt-address"><?= $this->e($this->pageLink($row)) ?></span></p>
+     <p class="pt-row-tags"><?= $this->menuBadges('page', (int) $row['id']) ?><span class="pt-badge"><?= $this->e($row['page_category_label']) ?></span><span class="pt-address"><?= $this->e($this->pageLink($row)) ?></span></p>
     </div>
     <?php $this->visibilityToggle($row['id'], $live, $row['title']); ?>
     <div class="pt-row-actions">
@@ -40,6 +39,7 @@ $status = fn($row) => '<span class="pt-badge ' . ((int) $row['is_published'] ===
   <?php if ($list['pages'] > 1): ?>
    <nav class="pt-tabs" aria-label="Strony listy podstron">
     <?php if ($list['page'] > 1): ?><a href="<?= $this->e($this->pageListQuery(['page' => $list['page'] - 1 > 1 ? $list['page'] - 1 : null])) ?>#own-pages">← Poprzednia strona</a><?php endif ?>
+    <span class="pt-muted">Strona <?= (int) $list['page'] ?> z <?= (int) $list['pages'] ?></span>
     <?php if ($list['page'] < $list['pages']): ?><a href="<?= $this->e($this->pageListQuery(['page' => $list['page'] + 1])) ?>#own-pages">Następna strona →</a><?php endif ?>
    </nav>
   <?php endif ?>

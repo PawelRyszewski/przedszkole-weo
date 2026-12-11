@@ -135,5 +135,5 @@ $catalog = require __DIR__ . '/meal-templates.php';
             <p class="pt-help">Podpis pojawi się pod tabelą jadłospisu.</p>
         </section>
     </fieldset>
-    <div><button class="pt-button pt-primary">Zapisz jadłospis</button></div>
+    <div class="pt-form-actions"><button class="pt-button pt-primary">Zapisz jadłospis</button></div>
 </form>

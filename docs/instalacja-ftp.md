@@ -202,3 +202,23 @@ Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/pages.php` i `admin/tem
 ### Podpisy ilustracji
 
 Wgraj `utils/css/about-page.css`, `utils/css/family-pages.css`, `templates/kubus/about-page-banner.php`, `templates/kubus/about-page-content.php`, `templates/kubus/family-page-illustration.php` i `templates/kubus/layout.php`. Aktualizacja nie wymaga importu SQL.
+
+### Spójność panelu
+
+Wgraj najpierw nowe ikony `admin/utils/vendor/lucide/pencil.svg` i `admin/utils/vendor/lucide/plus.svg`, potem `admin/utils/panel.css` i `CLASS/CmsAdmin.class.php` (nowy numer wersji stylów). Następnie wgraj `admin/templates/head-login.tpl`, `admin/templates/login.tpl` oraz z katalogu `admin/templates/panel/` pliki `dashboard.php`, `galleries.php`, `home-notices.php`, `meals.php`, `media.php`, `pages.php` i `settings.php`. Aktualizacja nie wymaga SQL ani zmiany konfiguracji. Po wgraniu odśwież panel i sprawdź logowanie, Pulpit, Stronę główną (karty ważnych informacji), Jadłospis, Podstrony, Media i Galerie.
+
+### Menu bez wersji angielskiej
+
+Wgraj w tej kolejności `CLASS/CmsSite.class.php`, `CLASS/CmsAdmin.class.php` i `admin/templates/panel/menu.php`. Kolejność jest ważna: nowy szablon i klasa panelu korzystają ze stałej `CmsSite::LANGUAGES`. Aktualizacja nie wymaga SQL ani zmiany konfiguracji. Po wgraniu otwórz **Menu**, rozwiń „Edytuj” przy dowolnej pozycji i zapisz ją bez zmian.
+
+### Dopracowanie stron publicznych
+
+Wgraj w tej kolejności: `CLASS/KubusHome.class.php` i `utils/css/site.css`, potem `index.php`, a na końcu `templates/kubus/layout.php` (nowa wersja `site.css`), `templates/kubus/page.php` i `templates/kubus/not-found.php`. Szablon `page.php` korzysta z nowej funkcji dat i zmiennych z `index.php`, dlatego wgrywaj go po nich. Aktualizacja nie wymaga SQL ani zmiany konfiguracji. Po wgraniu sprawdź listę „Dla rodziców”, dowolny wpis z kroniki, album w galerii, Kadrę i nieistniejący adres (strona 404).
+
+### Ilustracje Kadry, Kroniki i Orkiestry
+
+Najpierw wgraj sześć nowych plików z `utils/images/sekcje/`: `kadra-1200.webp`, `kadra-640.webp`, `kronika-1200.webp`, `kronika-640.webp`, `orkiestra-1200.webp` i `orkiestra-640.webp`. Potem wgraj `utils/css/family-pages.css`, a na końcu `templates/kubus/layout.php` (nowa wersja `family-pages.css`). Aktualizacja nie wymaga SQL ani zmiany konfiguracji. Po wgraniu sprawdź nagłówki `/kadra-pedagogiczna/kadra-pedagogiczna/`, `/kronika/` i `/orkiestra-kubusia-puchatka/`.
+
+### Orkiestra Kubusia Puchatka
+
+Wgraj `utils/css/site.css`, potem `templates/kubus/layout.php` (nowa wersja `site.css`). Następnie wykonaj eksport bazy i zaimportuj w phpMyAdmin `database/aktualizacje/20261211-orkiestra.sql`. Wynik „Orkiestra: treść uporządkowana” potwierdza zmianę. „Orkiestra: aktualizacja już wykonana” oznacza, że plik zaimportowano wcześniej. „Orkiestra: pominięto, bo treść zmieniono wcześniej w panelu” oznacza, że treść strony była edytowana po imporcie i pozostała bez zmian. Nowa instalacja zawiera tę treść w pełnym pakiecie `database/instalacja.sql` i `database/instalacja.sql.gz`. Zmiana nie wymaga konfiguracji. Po wgraniu sprawdź `/orkiestra-kubusia-puchatka/`, `/filmy/koncert` i `/oferta-edukacyjna/zajecia-dydaktyczne/98/zajecia-plastyczne/`.

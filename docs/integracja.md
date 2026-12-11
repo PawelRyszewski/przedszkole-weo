@@ -142,6 +142,23 @@ Ilustracje poglądowe sekcji wygenerowano w ImageGen 11.12.2026 i wyeksportowano
 | `utils/images/sekcje/galeria-1200.webp` | 1200 × 800 | `f7a81e862784f2386250e2f0e554d96b313d0aef4678bed3c7a33d4becf520a0` |
 | `utils/images/sekcje/galeria-640.webp` | 640 × 427 | `add19a4aba2e0fc224482f472fddc985c714dff40f2bb1b1ef8712ec772dcac8` |
 
+Ilustracje poglądowe Kadry pedagogicznej, Kroniki i Orkiestry Kubusia Puchatka wygenerowano 11.12.2026 (OpenAI Images, model `gpt-image-2.5-sunburst`, 1536 × 1024 PNG) i wyeksportowano w dwóch rozmiarach WebP. Przedstawiają przykładowe przedmioty, bez osób, tekstu i logotypów: stół nauczycieli z drewnianymi figurkami, album z rysunkami dzieci oraz kącik muzyczny. Nie są zdjęciami przedszkola.
+
+| Plik | Rozmiar | SHA-256 |
+| --- | --- | --- |
+| `utils/images/sekcje/kadra-1200.webp` | 1200 × 800 | `9dd419861892303fb7b08ce05846fe81cfcb4a0b6b7095d884896bce4664c65b` |
+| `utils/images/sekcje/kadra-640.webp` | 640 × 427 | `59ea42efa27283ecec068ccf296f46bc82cfcc719c96247fefdfbc865819df3b` |
+| `utils/images/sekcje/kronika-1200.webp` | 1200 × 800 | `3917cc26a0c0564b833d361d7d3580ef992f95ed3b45046d456099013a5af1f4` |
+| `utils/images/sekcje/kronika-640.webp` | 640 × 427 | `5a3aa4b329eef8492cd76c96f90633d2eeb215fd7908d6de0300439fbffa7979` |
+| `utils/images/sekcje/orkiestra-1200.webp` | 1200 × 800 | `7dadc9ab0db2f52dda4960ec42d12042cf8970b8335cba27b9ff15a1affaf0c3` |
+| `utils/images/sekcje/orkiestra-640.webp` | 640 × 427 | `33586ee1360cb0669a4e76cda1f08f7ecef329abedc952461d8a355e64ec3a70` |
+
+Ilustracje przypisuje mapa `$illustratedSection` w `templates/kubus/layout.php` (dokładny adres strony). Kadra i Kronika nie mają w CMS zdjęcia głównego. Zdjęcie główne Orkiestry występuje w treści, więc nagłówek pokazuje ilustrację.
+
+Treść Orkiestry Kubusia Puchatka podzielono na cztery części ze śródtytułami. Zachowano dosłownie oba akapity wstępu, zdanie o koncercie w Urzędzie Miasta, kolejność 10 zdjęć i 3 filmów. Usunięto powtórzony tytuł strony i podtytuł „instrumentów nie tylko glinianych”, bo powtarzały nagłówek i pierwsze zdanie. Opisy alternatywne zdjęć napisano po obejrzeniu fotografii. Treść przeszła przez `CmsAdmin::cleanHtml()` bez zmian, więc zapis w panelu jej nie zmieni.
+
+Aktualizacja `database/aktualizacje/20261211-orkiestra.sql` zmienia treść tylko wtedy, gdy jej suma SHA-256 odpowiada stanowi z importu, i zapisuje znacznik `migration_20261211_orkiestra` w `settings`. Na MariaDB sprawdzono pełny import od zera, ponowienie aktualizacji („już wykonana”) oraz bazę z treścią zmienioną w panelu (aktualizacja pominięta, zmiana zachowana).
+
 - Sprawdzono cztery tabele i cztery oryginalne grafiki. Wybór szablonu zachowuje datę wpisaną w formularzu. Zapis grafiki potwierdzono w oknie jadłospisu na stronie głównej.
 
 - Sprawdzono cztery warianty, ikony, tekst formatowany, przewijanie długiego podglądu, zamykanie krzyżykiem i klawiszem Esc oraz powrót fokusu.

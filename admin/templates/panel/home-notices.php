@@ -5,14 +5,14 @@ $failedId = $failedSave ? filter_var($_POST['id'] ?? '0', FILTER_VALIDATE_INT) :
 ?>
 <section class="pt-panel kubus-notices" aria-labelledby="notices-heading">
     <h2 id="notices-heading">Ważne informacje</h2>
-    <details class="kubus-note"<?= $failedId === 0 ? ' open' : '' ?>>
-        <summary>Dodaj kartę</summary>
+    <details class="kubus-note kubus-note-add"<?= $failedId === 0 ? ' open' : '' ?>>
+        <summary class="pt-button pt-primary"><?= $this->icon('plus') ?> Dodaj kartę</summary>
         <form method="post" class="kubus-editor kubus-note-form">
             <?php $this->csrf() ?>
             <input type="hidden" name="action" value="notice_save">
             <?php $notice = []; $id = 0; $retry = $failedId === 0; require __DIR__ . '/notice-fields.php'; ?>
             <label class="kubus-check"><input type="checkbox" name="notice_visible" value="1" <?= !$retry || isset($_POST['notice_visible']) ? 'checked' : '' ?>> Pokaż kartę na stronie</label>
-            <div><button class="pt-button pt-primary">Dodaj kartę</button></div>
+            <div><button class="pt-button pt-primary">Zapisz nową kartę</button></div>
         </form>
     </details>
 
@@ -29,7 +29,7 @@ $failedId = $failedSave ? filter_var($_POST['id'] ?? '0', FILTER_VALIDATE_INT) :
                 <span class="pt-badge <?= $visible ? 'pt-badge-live' : 'pt-badge-draft' ?>"><?= $visible ? 'Widoczna' : 'Ukryta' ?></span>
             </div>
             <details class="kubus-note-edit"<?= $retry ? ' open' : '' ?>>
-                <summary class="pt-button pt-primary pt-small"><?= $this->icon('check') ?> Edytuj kartę</summary>
+                <summary class="pt-button pt-primary pt-small"><?= $this->icon('pencil') ?> Edytuj kartę</summary>
                 <form method="post" class="kubus-editor kubus-note-form">
                     <?php $this->csrf() ?>
                     <input type="hidden" name="action" value="notice_save">
@@ -44,7 +44,7 @@ $failedId = $failedSave ? filter_var($_POST['id'] ?? '0', FILTER_VALIDATE_INT) :
                     <input type="hidden" name="action" value="notice_visibility">
                     <input type="hidden" name="id" value="<?= $id ?>">
                     <input type="hidden" name="notice_visible" value="<?= $visible ? '0' : '1' ?>">
-                    <button class="pt-button pt-small <?= $visible ? 'pt-warning' : '' ?>"><?= $this->icon($visible ? 'eye-off' : 'eye') ?> <?= $visible ? 'Ukryj kartę' : 'Pokaż kartę' ?></button>
+                    <button class="pt-button pt-small"><?= $this->icon($visible ? 'eye-off' : 'eye') ?> <?= $visible ? 'Ukryj kartę' : 'Pokaż kartę' ?></button>
                 </form>
                 <details class="kubus-notice-delete">
                     <summary class="pt-button pt-small pt-danger"><?= $this->icon('trash-2') ?> Usuń kartę</summary>

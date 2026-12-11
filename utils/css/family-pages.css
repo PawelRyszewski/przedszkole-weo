@@ -14,7 +14,10 @@
 .family-hero--parents { --family-tint:#edf3e6; }
 .family-hero--gallery { --family-tint:#eaf3fb; }
 .family-hero--documents { --family-tint:#fff3d4; }
-.family-hero:is(.family-hero--parents,.family-hero--gallery,.family-hero--documents) .family-illustration img {
+.family-hero--staff { --family-tint:#eef4ee; }
+.family-hero--chronicle { --family-tint:#f7efe4; }
+.family-hero--orchestra { --family-tint:#fcece4; }
+.family-hero:is(.family-hero--parents,.family-hero--gallery,.family-hero--documents,.family-hero--staff,.family-hero--chronicle,.family-hero--orchestra) .family-illustration img {
   aspect-ratio:16/10;
 }
 .family-hero__copy {
