@@ -80,12 +80,6 @@
   object-fit: cover;
   border-radius: var(--r-lg);
 }
-.family-illustration figcaption {
-  margin-top: .35rem;
-  color: #41525c;
-  font-size: .79rem;
-  text-align: end;
-}
 @media (min-width: 48rem) {
   .family-hero__inner:has(.family-illustration) {
     grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);

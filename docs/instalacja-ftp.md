@@ -198,3 +198,7 @@ Jeśli import zatrzymał się na błędzie 1064 przy `FOR UPDATE LIMIT 0, 25`, p
 ### Albumy wyłączone z listy podstron
 
 Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/pages.php` i `admin/templates/panel/page-editor.php`. Aktualizacja nie wymaga importu SQL.
+
+### Podpisy ilustracji
+
+Wgraj `utils/css/about-page.css`, `utils/css/family-pages.css`, `templates/kubus/about-page-banner.php`, `templates/kubus/about-page-content.php`, `templates/kubus/family-page-illustration.php` i `templates/kubus/layout.php`. Aktualizacja nie wymaga importu SQL.

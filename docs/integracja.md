@@ -157,3 +157,5 @@ Sprawdzono dotychczasowy album, tworzenie i publikację szkicu, zapis zdjęć, d
 Po zgłoszeniu z phpMyAdmin odtworzono błąd 1064 przy `FOR UPDATE LIMIT 0, 25`. Przypisania zmiennych przeniesiono do `SET` z podzapytaniami, a blokada wiersza pozostaje w instrukcji zapisu kategorii. Na MariaDB 11.8.9 sprawdzono świeży import GZIP, ponowienie aktualizacji po błędzie i po wcześniejszym utworzeniu kategorii oraz komunikat wyniku z dopisanym `LIMIT`.
 
 Albumy są wyłączone z listy, liczników i wyszukiwania w „Podstronach”. Stary adres edycji albumu w panelu prowadzi do zakładki „Galerie”. Podstronę główną `/galeria` nadal można edytować jako zwykłą podstronę, między innymi w celu aktualizacji nagłówka i metadanych.
+
+Usunięto widoczne etykiety ilustracji w widokach O przedszkolu, Oferta, Kontakt, Dla rodziców, Galeria i Dokumenty. Opisy alternatywne są dostępne w znacznikach obrazów, a pochodzenie grafik opisano w manifeście powyżej.
