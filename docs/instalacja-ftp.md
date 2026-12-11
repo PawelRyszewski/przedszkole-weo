@@ -184,3 +184,7 @@ Sprawdź obecność czterech źródłowych plików WebP w `uploads/import/images
 ### Podgląd kart ważnych informacji
 
 Wgraj `admin/utils/panel.css` i `admin/utils/panel.js`, potem `admin/templates/panel/notice-fields.php` oraz `CLASS/CmsAdmin.class.php`. Aktualizacja nie wymaga SQL ani zmiany konfiguracji.
+
+### Panel Mediów
+
+Wgraj `admin/utils/library.css`, `admin/utils/panel.js`, `admin/templates/panel/layout.php`, `admin/templates/panel/media.php`, `admin/templates/panel/media-details.php` i `CLASS/CmsAdmin.class.php`. Ta poprawka nie wymaga SQL.

@@ -30,7 +30,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261211-podglad-karty';
+    public const VERSION = '20261211-panel-mediow';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
     public $section;
@@ -457,7 +457,7 @@ class CmsAdmin
         if ($action === 'media_category_remove' || $action === 'media_category_save') {
             $row = $id ? $this->existing('media_categories', $id, ' FOR UPDATE') : null;
             if ($row && $row['system_key'] !== null) {
-                throw new InvalidArgumentException('Kategorie jadłospisów mają stałe nazwy.');
+                throw new InvalidArgumentException('Kategorie systemowe mają stałe nazwy i są potrzebne do działania panelu.');
             }
             if ($action === 'media_category_remove') {
                 if (!$row) { throw new InvalidArgumentException('Wybierz kategorię do usunięcia.'); }
@@ -471,7 +471,7 @@ class CmsAdmin
                 else { $this->execute('INSERT INTO media_categories (name) VALUES (?)', [$name]); }
                 $this->message = $id ? 'Zapisano nazwę kategorii.' : 'Dodano kategorię.';
             }
-            $this->redirect = $this->mediaQuery() . '#media-categories';
+            $this->redirect = $this->mediaQuery(['manage' => 'categories']) . '#media-categories';
             return;
         }
 

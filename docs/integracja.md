@@ -145,3 +145,5 @@ Ilustracje poglądowe sekcji wygenerowano w ImageGen 11.12.2026 i wyeksportowano
 - Sprawdzono cztery tabele i cztery oryginalne grafiki. Wybór szablonu zachowuje datę wpisaną w formularzu. Zapis grafiki potwierdzono w oknie jadłospisu na stronie głównej.
 
 - Sprawdzono cztery warianty, ikony, tekst formatowany, przewijanie długiego podglądu, zamykanie krzyżykiem i klawiszem Esc oraz powrót fokusu.
+
+- Sprawdzono Media w Chromium przy 320, 360, 390, 768, 1024 i 1440 px, w tym listę, szczegóły i usunięcie kategorii z zachowaniem przypisanego pliku.

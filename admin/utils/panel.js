@@ -1024,6 +1024,7 @@ if (mediaPageSize) {
 if (mediaBulk) {
   const all = mediaBulk.querySelector("[data-media-select-all]");
   const update = mediaBulk.querySelector("[data-media-selected]");
+  const submit = mediaBulk.querySelector("[data-media-bulk-submit]");
   const boxes = Array.from(document.querySelectorAll('input[name="media_ids[]"][form="media-bulk"]'));
   mediaBulk.querySelector("[data-media-select-all-label]").hidden = false;
   const refreshSelection = () => {
@@ -1031,6 +1032,7 @@ if (mediaBulk) {
     all.checked = checked === boxes.length;
     all.indeterminate = checked > 0 && checked < boxes.length;
     update.textContent = checked ? `Zaznaczono: ${checked}` : "";
+    if (submit) submit.disabled = checked === 0;
   };
   all.addEventListener("change", () => {
     boxes.forEach((box) => { box.checked = all.checked; });
