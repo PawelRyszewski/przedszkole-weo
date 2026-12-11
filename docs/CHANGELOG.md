@@ -98,3 +98,7 @@
 ### Podstrona „Kontakt”
 
 - Wyróżniono telefony i e-mail oraz oddzielono dane dojazdu od danych do płatności. Nowy układ korzysta z publicznych ustawień kontaktowych CMS i zachowuje pozostałą treść strony. Nagłówek ma ilustrację poglądową w dwóch rozmiarach WebP.
+
+### Planowanie dojazdu w Kontakcie
+
+- Dodano formularz z adresem wyjazdu i uzupełnionym adresem przedszkola. Mapa satelitarna po wysłaniu formularza pokazuje trasę samochodową na stronie. Pełne wskazówki są dostępne w Mapach Google.

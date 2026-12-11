@@ -36,7 +36,8 @@ $galleryImages = $page && !$home && !$mealPage && $pageNumber === 1 ? CmsPageIma
 <?php if (($mealPage || ($home && KubusHome::enabled($settings, 'meal'))) && $menu['mode'] === 'table'): ?>
 <link rel="stylesheet" href="/utils/css/meal-week.css?v=1">
 <?php endif ?>
-<?php if ($offerPage || $contactPage): ?><link rel="stylesheet" href="/utils/css/family-pages.css?v=2"><?php endif ?>
+<?php if ($offerPage || $contactPage): ?><link rel="stylesheet" href="/utils/css/family-pages.css?v=3"><?php endif ?>
+<?php if ($contactPage && $contactCopy['routeDestination'] !== ''): ?><script defer src="/utils/js/contact-route.js?v=1"></script><?php endif ?>
 <?php if ($aboutPage): ?><link rel="stylesheet" href="/utils/css/about-page.css?v=1"><?php endif ?>
 <?php if ($galleryImages): ?>
 <link rel="stylesheet" href="/utils/vendor/photoswipe/photoswipe.css?v=5.4.4">

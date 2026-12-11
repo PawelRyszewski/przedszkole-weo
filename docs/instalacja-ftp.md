@@ -142,3 +142,7 @@ Wgraj katalog `utils/images/oferta/`, plik `utils/css/family-pages.css` i klasę
 ### Podstrona „Kontakt”
 
 Wgraj katalog `utils/images/kontakt/`, `utils/css/family-pages.css`, `utils/vendor/lucide/wallet-cards.svg` i `CLASS/KubusContact.class.php`. Następnie wgraj `templates/kubus/contact-page-banner.php`, `contact-page-content.php` oraz `family-page-illustration.php` z tego samego katalogu. Na końcu wgraj `templates/kubus/layout.php` i `templates/kubus/page.php`. Jeśli obie podstrony wdrażasz razem, użyj wspólnych plików z najnowszej wersji. Otwórz `/kontakt` i sprawdź adres, odnośniki do połączenia, e-mail i dojazd. Zmiana nie wymaga SQL ani zmiany konfiguracji.
+
+### Planer dojazdu w Kontakcie
+
+Wgraj `utils/css/family-pages.css`, `utils/js/contact-route.js` i `CLASS/KubusContact.class.php`. Następnie wgraj `templates/kubus/contact-route.php`, `templates/kubus/contact-page-content.php` i `templates/kubus/layout.php`. Otwórz `/kontakt#dojazd`, wpisz adres startowy i sprawdź, czy mapa pokazuje trasę do wybranego celu. Do wdrożenia wystarczą pliki FTP, bez importu SQL i zmian konfiguracji.

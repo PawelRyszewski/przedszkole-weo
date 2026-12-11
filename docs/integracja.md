@@ -110,3 +110,7 @@ Ilustrację Kontaktu wygenerowano w ImageGen 10.12.2026. Przedstawia przykładow
 |---|---:|---|
 | `utils/images/kontakt/powitanie-1200.webp` | 1200 × 800 | `88b993182d96390b1135a3d0181d6692a6eaab9050587b2d6e3239fa6d9ffaa3` |
 | `utils/images/kontakt/powitanie-640.webp` | 640 × 427 | `071eb78870f8440f0bde69967ee3e100570c8fb03eb70a939894ddbb7152d989` |
+
+Na `/kontakt#dojazd` początkowym celem jest aktualny adres kontaktowy lub adres z zapisanego odnośnika do Map Google. Formularz przekazuje wpisane adresy do Map Google i aktualizuje osadzenie. Bez JavaScript otwiera tę samą trasę w pełnym widoku Map Google. Moduł nie wymaga klucza ani zapisu adresu wyjazdu w CMS.
+
+Próba dojazdu z dworca w Grodzisku Mazowieckim wyświetliła trasę samochodową w osadzonej mapie. Sprawdzono szerokości 320, 360, 390, 768, 1024 i 1440 px, powiększenie 200%, obsługę dotykiem, fokus po wyznaczeniu trasy i wysłanie formularza bez JavaScript.
