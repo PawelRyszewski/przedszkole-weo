@@ -6,7 +6,7 @@ $status = fn($row) => '<span class="pt-badge ' . ((int) $row['is_published'] ===
 <?php if (!$this->editing): ?>
  <section class="pt-panel" aria-labelledby="own-pages">
   <div class="pt-panel-heading"><h2 id="own-pages">Podstrony i archiwum <span class="pt-count"><?= (int) $list['total'] ?></span></h2><a class="pt-button pt-small" href="/admin/cms?section=pages&new=1#editor">Dodaj podstronę</a></div>
-  <p class="pt-help">Znajdź podstronę, album lub wpis z archiwum. Odnośniki zmienisz w sekcji <a href="/admin/cms?section=menu">Menu</a>.</p>
+  <p class="pt-help">Znajdź podstronę lub wpis z archiwum. Odnośniki zmienisz w sekcji <a href="/admin/cms?section=menu">Menu</a>.</p>
   <div class="pt-media-filters">
    <nav class="pt-segments" aria-label="Kategorie podstron">
     <?php foreach ($this->pageCategoryLabels() as $key => $label): ?>

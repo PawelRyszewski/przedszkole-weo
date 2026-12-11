@@ -194,3 +194,7 @@ Wgraj `admin/utils/library.css`, `admin/utils/panel.js`, `admin/templates/panel/
 W istniejącej instalacji wykonaj eksport bazy. Po wcześniejszej aktualizacji kategorii mediów zaimportuj w phpMyAdmin `database/aktualizacje/20261211-galerie.sql`. Ten sam plik można uruchomić przez klienta `mariadb`. Następnie wgraj `admin/utils/library.css`, `admin/utils/panel.js`, `CLASS/CmsAlbum.class.php`, `admin/templates/panel/galleries.php`, `CLASS/CmsAdmin.class.php` i `admin/templates/panel/layout.php`. Nowa instalacja zawiera kategorię w pełnym pakiecie SQL i GZIP.
 
 Jeśli import zatrzymał się na błędzie 1064 przy `FOR UPDATE LIMIT 0, 25`, pobierz poprawiony `database/aktualizacje/20261211-galerie.sql` i zaimportuj go do tej samej bazy. To wystarczy również wtedy, gdy phpMyAdmin wyświetlił błąd na końcu pełnego pakietu po zaimportowaniu podstawowych tabel. Wynik „Galerie: kategoria jest gotowa” potwierdza wykonanie aktualizacji. Wynik „Galerie: aktualizacja już wykonana” oznacza, że można korzystać z kategorii. Poprawka nie wymaga ponownego wgrywania panelu przez FTP.
+
+### Albumy wyłączone z listy podstron
+
+Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/pages.php` i `admin/templates/panel/page-editor.php`. Aktualizacja nie wymaga importu SQL.

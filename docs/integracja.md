@@ -155,3 +155,5 @@ Nowy album można zapisać jako szkic lub opublikować. Zdjęcia wgrywane w albu
 Sprawdzono dotychczasowy album, tworzenie i publikację szkicu, zapis zdjęć, dobór z biblioteki, zmianę rozmiaru listy i usuwanie. Import aktualizacji i pełnego pakietu zweryfikowano w odrębnych bazach MariaDB. Ponowny import zachował kategorię przypisaną ręcznie. Przy potrzebie cofnięcia aktualizacji przywróć kopię bazy do osobnej bazy i przełącz konfigurację po sprawdzeniu jej zawartości.
 
 Po zgłoszeniu z phpMyAdmin odtworzono błąd 1064 przy `FOR UPDATE LIMIT 0, 25`. Przypisania zmiennych przeniesiono do `SET` z podzapytaniami, a blokada wiersza pozostaje w instrukcji zapisu kategorii. Na MariaDB 11.8.9 sprawdzono świeży import GZIP, ponowienie aktualizacji po błędzie i po wcześniejszym utworzeniu kategorii oraz komunikat wyniku z dopisanym `LIMIT`.
+
+Albumy są wyłączone z listy, liczników i wyszukiwania w „Podstronach”. Stary adres edycji albumu w panelu prowadzi do zakładki „Galerie”. Podstronę główną `/galeria` nadal można edytować jako zwykłą podstronę, między innymi w celu aktualizacji nagłówka i metadanych.
