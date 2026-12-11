@@ -126,3 +126,5 @@ Próba dojazdu z dworca w Grodzisku Mazowieckim wyświetliła trasę samochodow�
 - Na MariaDB porównano pełny import z aktualizacją starszej bazy, powtórzono import i sprawdzono zachowanie ręcznie zmienionego wpisu.
 
 - Na stronie zajęć plastycznych przywrócono powiązanie podpisów z trzema pierwotnymi fotografiami i sprawdzono nawigację PhotoSwipe.
+
+- Religia korzysta z fotografii źródłowej i widoku dopasowanego do małego ekranu. Sprawdzono przekierowanie 301 do strony kanonicznej i powiększenie zdjęcia.

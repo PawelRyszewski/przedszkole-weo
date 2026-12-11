@@ -110,6 +110,19 @@ html { scroll-padding-block-start:calc(var(--site-header-height, 6rem) + var(--s
 .page-copy--art figure a:focus-visible { outline-offset:-4px; }
 .page-copy--art figure img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:0; }
 .page-copy--art figcaption { padding:.65rem .85rem; font-size:.9em; }
+.page-banner--religion { background:#e9f1e4; }
+.page-copy--religion { display:flow-root; }
+.page-copy--religion > :is(p,h2,ul,ol) { max-inline-size:62ch; }
+.page-copy--religion > a:first-child:has(> img:only-child) { display:block; }
+.page-copy--religion > a:first-child > img:only-child { display:block; width:100%; }
+@media (min-width:48rem) {
+  .page-copy--religion > a:first-child:has(> img:only-child) {
+    float:right;
+    width:min(48%,37rem);
+    margin-inline-start:clamp(1.25rem,4vw,3rem);
+  }
+  .page-copy--religion > a:first-child + p { margin-block-start:0; }
+}
 .page-copy.album { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:var(--s4); align-items:start; }
 .page-copy.album > * { margin:0; }
 .page-copy.album img { width:100%; aspect-ratio:4/3; object-fit:cover; }

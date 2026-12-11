@@ -168,3 +168,7 @@ W istniejącej bazie zaimportuj przez phpMyAdmin `database/aktualizacje/20261211
 ### Zajęcia plastyczne
 
 Wgraj `utils/css/site.css` oraz `templates/kubus/page.php` i `templates/kubus/layout.php`. Dla istniejącej bazy zaimportuj `database/aktualizacje/20261211-zajecia-plastyczne.sql` po wykonaniu kopii. Pełny pakiet zawiera tę zmianę.
+
+### Religia
+
+Wgraj `utils/css/site.css` oraz `templates/kubus/page.php` i `templates/kubus/layout.php`. Dla istniejącej bazy zaimportuj `database/aktualizacje/20261211-religia.sql` po wykonaniu kopii. Pełny pakiet zawiera tę zmianę.
