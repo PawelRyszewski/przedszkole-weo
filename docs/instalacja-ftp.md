@@ -238,3 +238,7 @@ Wgraj `CLASS/KubusHome.class.php` oraz `admin/templates/panel/meals.php`. Aktual
 ## Układ bloków strony głównej
 
 Wgraj nowy widok `templates/kubus/meal-dialog.php`, potem `utils/css/style.css` i `utils/css/site.css`. Następnie wgraj razem `templates/kubus/home.php`, `templates/kubus/quick.php`, `templates/kubus/meal-card.php` i `templates/kubus/layout.php`. Aktualizacja nie wymaga importu SQL.
+
+## Układ na szerokich ekranach
+
+Wgraj `utils/css/style.css` i `templates/kubus/layout.php`, który odświeża wersję arkusza w pamięci podręcznej. Aktualizacja nie wymaga importu SQL.

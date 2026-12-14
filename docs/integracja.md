@@ -192,3 +192,5 @@ Opcja „Pokaż owoce w jadłospisie” steruje kolumną „Owoce” po zapisani
 ## Układ strony głównej 14 grudnia 2026
 
 Jadłospis i trzy skróty tworzą jedną siatkę. Niżej są „Ważne informacje”, a następnie blok o przedszkolu i aktualności na wspólnej szerokości kontenera. Układ dopasowuje się po wyłączeniu sekcji w panelu. Okno jadłospisu ma osobny widok w `templates/kubus/meal-dialog.php`.
+
+Na stronie publicznej próg 2000 px oznacza szerokość okna w pikselach CSS. Powyżej tego progu kontener używa limitu 1920 px, a większy bazowy rozmiar czcionki skaluje elementy wyrażone w `rem`. Sprawdzono stronę główną, O przedszkolu, Ofertę, Kontakt, Jadłospis i jego okno w Chromium przy szerokościach 390–3840 px.
