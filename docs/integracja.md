@@ -176,3 +176,7 @@ Po zgłoszeniu z phpMyAdmin odtworzono błąd 1064 przy `FOR UPDATE LIMIT 0, 25`
 Albumy są wyłączone z listy, liczników i wyszukiwania w „Podstronach”. Stary adres edycji albumu w panelu prowadzi do zakładki „Galerie”. Podstronę główną `/galeria` nadal można edytować jako zwykłą podstronę, między innymi w celu aktualizacji nagłówka i metadanych.
 
 Usunięto widoczne etykiety ilustracji w widokach O przedszkolu, Oferta, Kontakt, Dla rodziców, Galeria i Dokumenty. Opisy alternatywne są dostępne w znacznikach obrazów, a pochodzenie grafik opisano w manifeście powyżej.
+
+## Logowanie do panelu 14 grudnia 2026
+
+Pole logowania przyjmuje nazwę użytkownika lub adres e-mail zapisany jako `users.login`. W Chromium sprawdzono logowanie w obu formatach i odrzucenie błędnego hasła na kontach testowych.
