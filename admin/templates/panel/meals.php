@@ -6,6 +6,7 @@ $tablePost = $post && $mode === 'table';
 $imagePost = $post && $mode === 'image';
 $catalog = require __DIR__ . '/meal-templates.php';
 ?>
+<?php require __DIR__ . '/meal-export.php'; ?>
 <form method="post" enctype="multipart/form-data" class="kubus-editor" data-meal-editor>
     <?php $this->csrf() ?>
     <input type="hidden" name="action" value="meal_menu">

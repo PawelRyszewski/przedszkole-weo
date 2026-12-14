@@ -226,3 +226,7 @@ Wgraj `utils/css/site.css`, potem `templates/kubus/layout.php` (nowa wersja `sit
 ## Logowanie zwykłą nazwą użytkownika
 
 Wgraj `admin/templates/login.tpl`. W formularzu można wpisać login istniejącego konta w tabeli `users`. Zmiana nie wymaga importu SQL.
+
+## PDF i drukowanie jadłospisu
+
+Wgraj `admin/utils/vendor/lucide/download.svg`, `admin/utils/vendor/lucide/printer.svg` i cały katalog `admin/utils/vendor/meal-pdf/`. Następnie wgraj `admin/utils/meal-export.css`, `admin/utils/meal-export.js`, `CLASS/KubusHome.class.php` i `templates/kubus/meal-week.php`. Na końcu wgraj `admin/templates/panel/meal-export.php`, `admin/templates/panel/meals.php` i `admin/templates/panel/layout.php`. Do lokalnego routera dołącz `scripts/dev-router.php`. Aktualizacja nie wymaga importu SQL ani konfiguracji serwera.

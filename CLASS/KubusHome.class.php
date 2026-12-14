@@ -116,6 +116,29 @@ final class KubusHome
         ];
     }
 
+    public static function menuTable(array $menu): array
+    {
+        $columns = [];
+        foreach (self::MEALS as $key => $label) {
+            $meal = $menu['meals'][$key] ?? [];
+            $days = array_filter($meal['days'] ?? [], fn($text) => $text !== '');
+            if (!empty($meal['enabled']) && $days) {
+                $columns[$key] = ['label' => $label, 'days' => $days, 'time' => !empty($meal['show_time']) ? ($meal['time'] ?? '') : ''];
+            }
+        }
+        $fruit = array_filter($menu['fruit_days'] ?? [], fn($text) => $text !== '');
+        if ($fruit) {
+            $columns = array_intersect_key($columns, ['breakfast' => true])
+                + ['fruit' => ['label' => 'Owoce', 'days' => $fruit, 'time' => '']] + $columns;
+        }
+        $rows = [];
+        foreach (self::DAYS as $day => $name) {
+            $row = array_map(fn($column) => $column['days'][$day] ?? '', $columns);
+            if (array_filter($row, fn($text) => $text !== '')) { $rows[$name] = $row; }
+        }
+        return [$columns, $rows];
+    }
+
     // A date written the Polish way, e.g. "16 listopada 2026". Other values come back unchanged.
     public static function dateLabel($value): string
     {

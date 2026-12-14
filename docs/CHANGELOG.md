@@ -2,6 +2,7 @@
 
 ## 2026-12-14
 
+- W panelu Jadłospis dodano przyciski pobierania PDF i drukowania zapisanej tabeli posiłków. Dokument obejmuje okres, widoczne posiłki i informację o alergenach.
 - Formularz logowania do panelu przyjmuje zwykły login zapisany w bazie oraz adres e-mail.
 
 ## 2026-12-11

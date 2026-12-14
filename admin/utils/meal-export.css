@@ -1,0 +1,33 @@
+.pt-meal-export-bar, .pt-meal-export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+}
+.pt-meal-export-bar { justify-content: space-between; }
+.pt-meal-export-bar h2 { margin: 0 0 .25rem; }
+.pt-meal-export-bar .pt-help { margin: 0; }
+.pt-meal-export [data-meal-export-status] { margin: .75rem 0 0; }
+.pt-meal-export [data-meal-export-status]:empty { margin: 0; }
+
+@media print {
+  @page weekly-meal { size: A4 landscape; margin: 12mm; }
+  body:has(.pt-meal-print) { background: white; color: black; }
+  body:has(.pt-meal-print) > .pt-skip,
+  .pt-shell:has(.pt-meal-print) > :not(.pt-main),
+  .pt-main:has(.pt-meal-print) > :not(.pt-meal-print) { display: none !important; }
+  .pt-shell:has(.pt-meal-print) { display: block; min-height: 0; }
+  .pt-main:has(.pt-meal-print) { page: weekly-meal; max-width: none; padding: 0; }
+  .pt-main > .pt-meal-print[hidden] { display: block !important; }
+  .pt-meal-print h1 { font-size: 20pt; line-height: 1.2; margin: 0 0 4mm; text-transform: none; letter-spacing: normal; }
+  .pt-meal-print-period { font-size: 11pt; font-weight: 700; margin: 0 0 4mm; }
+  .pt-meal-print .week-plan-container { container-type: normal; }
+  .pt-meal-print .week-plan { font-size: 10pt; border-collapse: collapse; }
+  .pt-meal-print thead { display: table-header-group; }
+  .pt-meal-print th { text-align: left; }
+  .pt-meal-print :is(th,td) { padding: 2.5mm; border: 1px solid #c0c7ba; }
+  .pt-meal-print .week-plan tr { break-inside: avoid; }
+  .pt-meal-print .week-plan__allergens { background: white; padding: 0; margin-top: 5mm; }
+  .pt-meal-print .week-plan__allergens strong { display: block; break-after: avoid; }
+  .pt-meal-print .week-plan__allergens p { font-size: 9pt; white-space: normal; }
+}
