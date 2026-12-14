@@ -1,0 +1,98 @@
+const assets = new URL('./vendor/meal-pdf/', import.meta.url);
+const exportPanel = document.querySelector('[data-meal-export]');
+const fonts = [
+  ['DejaVuSans.ttf', 'normal'],
+  ['DejaVuSans-Bold.ttf', 'bold'],
+];
+
+function loadScript(filename) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = new URL(filename, assets);
+    script.onload = resolve;
+    script.onerror = () => {
+      script.remove();
+      reject(new Error(`Nie udało się wczytać ${filename}.`));
+    };
+    document.head.append(script);
+  });
+}
+
+async function loadFont(filename) {
+  const response = await fetch(new URL(filename, assets));
+  if (!response.ok) throw new Error(`Nie udało się wczytać fontu ${filename}.`);
+  const blob = await response.blob();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(',')[1]);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function createPdf(menu, fontFiles) {
+  if (!window.jspdf?.jsPDF) await loadScript('jspdf.min.js');
+  const { jsPDF } = window.jspdf;
+  if (typeof jsPDF.API.autoTable !== 'function') await loadScript('autotable.min.js');
+  const pdf = new jsPDF({orientation: 'landscape', format: 'a4', putOnlyUsedFonts: true, compress: true});
+  fonts.forEach(([filename, style], index) => {
+    pdf.addFileToVFS(filename, fontFiles[index]);
+    pdf.addFont(filename, 'DejaVu Sans', style);
+  });
+
+  pdf.setProperties({title: 'Jadłospis'});
+  pdf.setFont('DejaVu Sans', 'bold');
+  pdf.setFontSize(20);
+  pdf.text('Jadłospis', 12, 19);
+  if (menu.period) {
+    pdf.setFontSize(11);
+    pdf.text(menu.period, 12, 26);
+  }
+
+  const margin = {top: 12, right: 12, bottom: 12, left: 12};
+  pdf.autoTable({
+    head: [menu.head],
+    body: menu.body,
+    startY: menu.period ? 31 : 25,
+    margin,
+    theme: 'grid',
+    styles: {font: 'DejaVu Sans', fontSize: 10, cellPadding: 2.7, lineWidth: 0.15, lineColor: [192, 199, 186], textColor: [30, 40, 32]},
+    headStyles: {fillColor: [232, 241, 220], textColor: [30, 40, 32]},
+    columnStyles: {0: {cellWidth: 32, fontStyle: 'bold'}},
+  });
+  if (menu.allergens) {
+    pdf.autoTable({
+      head: [['Informacja o alergenach']],
+      body: [[menu.allergens]],
+      startY: pdf.lastAutoTable.finalY + 5,
+      margin,
+      theme: 'plain',
+      showHead: 'everyPage',
+      styles: {font: 'DejaVu Sans', fontSize: 9, cellPadding: 1.5},
+    });
+  }
+  return pdf;
+}
+
+const download = exportPanel.querySelector('[data-meal-download]');
+const status = exportPanel.querySelector('[data-meal-export-status]');
+let fontFiles;
+
+exportPanel.querySelector('[data-meal-print]').addEventListener('click', () => window.print());
+download.addEventListener('click', async () => {
+  download.disabled = true;
+  status.textContent = 'Przygotowywanie PDF…';
+  try {
+    const menu = JSON.parse(exportPanel.querySelector('[data-meal-export-data]').textContent);
+    fontFiles ??= await Promise.all(fonts.map(([filename]) => loadFont(filename)));
+    const pdf = await createPdf(menu, fontFiles);
+    pdf.save(menu.filename);
+    status.textContent = 'PDF jest gotowy do pobrania.';
+  } catch (error) {
+    console.error('Nie udało się przygotować PDF jadłospisu.', error);
+    status.textContent = 'Nie udało się pobrać PDF. Spróbuj ponownie lub wybierz Drukuj.';
+  } finally {
+    download.disabled = false;
+  }
+});
+exportPanel.hidden = false;

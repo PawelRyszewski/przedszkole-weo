@@ -1,5 +1,10 @@
 # Zmiany
 
+## 2026-12-14
+
+- W panelu Jadłospis dodano przyciski pobierania PDF i drukowania zapisanej tabeli posiłków. Dokument obejmuje okres, widoczne posiłki i informację o alergenach.
+- Formularz logowania do panelu przyjmuje zwykły login zapisany w bazie oraz adres e-mail.
+
 ## 2026-12-11
 
 - Uporządkowano podstronę Orkiestra Kubusia Puchatka: śródtytuły „I zaczęło się”, „Własnoręcznie tworzymy instrumenty muzyczne”, „W Urzędzie Miasta” i „Nasze koncerty”, zdjęcia w siatce z opisami alternatywnymi i powiększeniem, filmy obok siebie. Usunięto powtórzony w treści tytuł strony i podtytuł. Zmiana treści jest w `database/aktualizacje/20261211-orkiestra.sql` oraz w pełnym pakiecie SQL i GZIP. Grupa zdjęć lub filmów w treści dowolnej podstrony (`<div>` ze zdjęciami albo ramkami YouTube) układa się teraz w siatkę bez dodatkowych klas, a puste ramki filmów mają tło.

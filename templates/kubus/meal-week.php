@@ -1,19 +1,6 @@
 <?php
 $weekEscape = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$columns = [];
-foreach (KubusHome::MEALS as $mealKey => $mealLabel) {
-    $meal = $menu['meals'][$mealKey] ?? [];
-    $days = array_filter($meal['days'] ?? [], fn($text) => $text !== '');
-    if (!empty($meal['enabled']) && $days) {
-        $columns[$mealKey] = ['label' => $mealLabel, 'days' => $days, 'time' => !empty($meal['show_time']) ? ($meal['time'] ?? '') : ''];
-    }
-}
-$fruit = array_filter($menu['fruit_days'] ?? [], fn($text) => $text !== '');
-if ($fruit) {
-    $fruitColumn = ['fruit' => ['label' => 'Owoce', 'days' => $fruit, 'time' => '']];
-    $breakfast = array_intersect_key($columns, ['breakfast' => true]);
-    $columns = $breakfast + $fruitColumn + $columns;
-}
+[$columns, $rows] = KubusHome::menuTable($menu);
 ?>
 <?php if ($columns): ?>
 <div class="week-plan-container">
@@ -30,10 +17,7 @@ if ($fruit) {
         </tr>
     </thead>
     <tbody role="rowgroup">
-        <?php foreach (KubusHome::DAYS as $day => $dayLabel):
-            $row = array_map(fn($column) => $column['days'][$day] ?? '', $columns);
-            if (!array_filter($row, fn($text) => $text !== '')) { continue; }
-        ?>
+        <?php foreach ($rows as $dayLabel => $row): ?>
         <tr role="row">
             <th scope="row" role="rowheader"><?= $dayLabel ?></th>
             <?php foreach ($row as $key => $text):

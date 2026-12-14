@@ -176,3 +176,13 @@ Po zgłoszeniu z phpMyAdmin odtworzono błąd 1064 przy `FOR UPDATE LIMIT 0, 25`
 Albumy są wyłączone z listy, liczników i wyszukiwania w „Podstronach”. Stary adres edycji albumu w panelu prowadzi do zakładki „Galerie”. Podstronę główną `/galeria` nadal można edytować jako zwykłą podstronę, między innymi w celu aktualizacji nagłówka i metadanych.
 
 Usunięto widoczne etykiety ilustracji w widokach O przedszkolu, Oferta, Kontakt, Dla rodziców, Galeria i Dokumenty. Opisy alternatywne są dostępne w znacznikach obrazów, a pochodzenie grafik opisano w manifeście powyżej.
+
+## Logowanie do panelu 14 grudnia 2026
+
+Pole logowania przyjmuje nazwę użytkownika lub adres e-mail zapisany jako `users.login`. W Chromium sprawdzono logowanie w obu formatach i odrzucenie błędnego hasła na kontach testowych.
+
+## PDF i drukowanie jadłospisu
+
+Panel udostępnia eksport, gdy ostatnio zapisany jadłospis ma format tabeli i zawiera widoczne wpisy. PDF i wydruk korzystają z tych samych danych co publiczna tabela. Wydruk używa poziomego formatu A4 i pomija kontrolki panelu.
+
+Biblioteki PDF są ładowane z serwera witryny po kliknięciu przycisku „Pobierz PDF”. Katalog `admin/utils/vendor/meal-pdf/` zawiera jsPDF 4.2.1 oraz jsPDF-AutoTable 5.0.9 na licencji MIT, a także DejaVu Sans 2.37 i tekst licencji Bitstream Vera. Fonty zachowują zestaw znaków oryginału. Usunięto z nich instrukcje rasteryzacji, żeby zmniejszyć rozmiar plików. W Chromium sprawdzono polskie znaki, zapis PDF, układ wydruku i przejście długiego jadłospisu na kolejne strony.
