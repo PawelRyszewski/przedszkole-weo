@@ -111,6 +111,7 @@ final class KubusHome
             'image' => $data['image'] ?? '',
             'image_alt' => $data['image_alt'] ?? '',
             'allergens' => $data['allergens'] ?? '',
+            'fruit_enabled' => (bool) ($data['fruit_enabled'] ?? true),
             'fruit_days' => is_array($data['fruit_days'] ?? null) ? $data['fruit_days'] : [],
             'meals' => is_array($data['meals'] ?? null) ? $data['meals'] : [],
         ];
@@ -127,7 +128,7 @@ final class KubusHome
             }
         }
         $fruit = array_filter($menu['fruit_days'] ?? [], fn($text) => $text !== '');
-        if ($fruit) {
+        if (($menu['fruit_enabled'] ?? true) && $fruit) {
             $columns = array_intersect_key($columns, ['breakfast' => true])
                 + ['fruit' => ['label' => 'Owoce', 'days' => $fruit, 'time' => '']] + $columns;
         }
@@ -185,6 +186,12 @@ final class KubusHome
             throw new InvalidArgumentException('Nieprawidłowe dane posiłków.');
         }
 
+        if (isset($input['fruit_enabled'])) {
+            if (!in_array($input['fruit_enabled'], ['0', '1'], true)) {
+                throw new InvalidArgumentException('Nieprawidłowe ustawienie widoczności owoców.');
+            }
+            $result['fruit_enabled'] = $input['fruit_enabled'] === '1';
+        }
         if (isset($input['fruit_days'])) {
             if (!is_array($input['fruit_days'])) { throw new InvalidArgumentException('Nieprawidłowe dane owoców.'); }
             foreach (self::DAYS as $day => $name) {

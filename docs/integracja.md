@@ -186,3 +186,5 @@ Pole logowania przyjmuje nazwę użytkownika lub adres e-mail zapisany jako `use
 Panel udostępnia eksport, gdy ostatnio zapisany jadłospis ma format tabeli i zawiera widoczne wpisy. PDF i wydruk korzystają z tych samych danych co publiczna tabela. Wydruk używa poziomego formatu A4 i pomija kontrolki panelu.
 
 Biblioteki PDF są ładowane z serwera witryny po kliknięciu przycisku „Pobierz PDF”. Katalog `admin/utils/vendor/meal-pdf/` zawiera jsPDF 4.2.1 oraz jsPDF-AutoTable 5.0.9 na licencji MIT, a także DejaVu Sans 2.37 i tekst licencji Bitstream Vera. Fonty zachowują zestaw znaków oryginału. Usunięto z nich instrukcje rasteryzacji, żeby zmniejszyć rozmiar plików. W Chromium sprawdzono polskie znaki, zapis PDF, układ wydruku i przejście długiego jadłospisu na kolejne strony.
+
+Opcja „Pokaż owoce w jadłospisie” steruje kolumną „Owoce” po zapisaniu tabeli. Stan zapisuje się obok dziennych wpisów w `weekly_menu`. Starsze tabele mają tę opcję domyślnie włączoną, a pusta kolumna jest pomijana.
