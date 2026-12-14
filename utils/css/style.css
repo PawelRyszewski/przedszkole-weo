@@ -91,6 +91,9 @@ h2 { font-size:var(--text-h2); margin-bottom:var(--s4); }
 .sec--hero .stage--back { z-index:10; }
 .sec--hero .stage__wrap { left:calc((100% - var(--wrap-w)) / 2); width:var(--wrap-w); }
 #ly-hero-bear { left:auto; right:1%; top:auto; bottom:8%; width:36%; height:84%; object-fit:contain; object-position:bottom right; z-index:30; }
+@media screen and (width > 2000px) {
+  #ly-hero-bear { bottom:3%; height:94%; }
+}
 #ly-hero-bee { left:55%; top:12%; width:6%; height:auto; aspect-ratio:104.38/105.83; z-index:31; overflow:visible; }
 #ly-hero-bee-trail { left:57%; top:27%; width:12%; height:auto; z-index:10; }
 #ly-hero-grass-back { right:0; top:auto; bottom:0; width:49%; height:35%; object-fit:contain; object-position:bottom right; }

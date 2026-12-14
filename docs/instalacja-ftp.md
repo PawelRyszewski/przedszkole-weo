@@ -241,4 +241,4 @@ Wgraj nowy widok `templates/kubus/meal-dialog.php`, potem `utils/css/style.css` 
 
 ## Układ na szerokich ekranach
 
-Wgraj `utils/css/style.css` i `templates/kubus/layout.php`, który odświeża wersję arkusza w pamięci podręcznej. Aktualizacja nie wymaga importu SQL.
+Wgraj `utils/css/style.css` z układem szerokiego ekranu i powiększonym misiem, a następnie `templates/kubus/layout.php`, który odświeża wersję arkusza w pamięci podręcznej. Aktualizacja nie wymaga importu SQL ani zmian konfiguracji.

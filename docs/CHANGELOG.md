@@ -2,6 +2,7 @@
 
 ## 2026-12-14
 
+- Na ekranach szerszych niż 2000 px ilustracja misia w nagłówku strony głównej jest większa o około 12%.
 - Na ekranach szerszych niż 2000 px publiczny obszar roboczy ma do 1920 px, a typografia i odstępy rosną wraz z szerokością okna.
 - Wyrównano kafelek jadłospisu i odstępy w rzędzie skrótów. Bezpośrednio pod skrótami są „Ważne informacje”. Blok o przedszkolu i aktualności zajmują pełną szerokość kontenera poniżej.
 - Dodano przełącznik widoczności owoców w jadłospisie. Ukrycie kolumny zachowuje wpisy i obowiązuje także w PDF oraz na wydruku.
