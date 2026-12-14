@@ -4,6 +4,7 @@ $post = $this->error && isset($_POST['mode']) ? $_POST : [];
 $mode = in_array($post['mode'] ?? '', ['table', 'image'], true) ? $post['mode'] : $menu['mode'];
 $tablePost = $post && $mode === 'table';
 $imagePost = $post && $mode === 'image';
+$fruitEnabled = $tablePost && isset($post['fruit_enabled']) ? $post['fruit_enabled'] === '1' : $menu['fruit_enabled'];
 $catalog = require __DIR__ . '/meal-templates.php';
 ?>
 <?php require __DIR__ . '/meal-export.php'; ?>
@@ -120,7 +121,11 @@ $catalog = require __DIR__ . '/meal-templates.php';
         <?php endforeach ?>
         <fieldset class="pt-panel kubus-fieldset">
             <legend>Owoce</legend>
-            <p class="pt-help">Puste pola pozostawią dany dzień bez wpisu. Jeśli wszystkie są puste, kolumna nie pojawi się w tabeli.</p>
+            <div class="kubus-controls">
+                <input type="hidden" name="fruit_enabled" value="0">
+                <label class="kubus-check"><input type="checkbox" name="fruit_enabled" value="1"<?= $fruitEnabled ? ' checked' : '' ?>> Pokaż owoce w jadłospisie</label>
+            </div>
+            <p class="pt-help">Ukrycie kolumny zachowuje wpisy. Kolumna pojawia się, gdy opcja jest włączona i uzupełniono co najmniej jeden dzień.</p>
             <div class="kubus-day-fields">
             <?php foreach (KubusHome::DAYS as $day => $name): ?>
                 <div>
