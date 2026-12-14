@@ -36,8 +36,6 @@ html { scroll-padding-block-start:calc(var(--site-header-height, 6rem) + var(--s
   .nav-list { justify-content:flex-end; flex-wrap:wrap; gap:var(--s2) clamp(1.35rem, 2vw, 2rem); }
 }
 .home-heading { padding-block:var(--s8); }
-.main-grid:has(> :only-child), .information-grid:has(> :only-child) { grid-template-columns:minmax(0,1fr); }
-.main-grid > .meal-card:only-child { max-width:32rem; }
 .meal-summary { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s2); margin:0; padding:var(--s3) 0; border-bottom:1px solid var(--line); }
 .meal-summary time, .week-table time { color:var(--muted); font-weight:500; white-space:nowrap; }
 .notice-copy > * + * { margin-top:.75em; }
@@ -202,7 +200,7 @@ html { scroll-padding-block-start:calc(var(--site-header-height, 6rem) + var(--s
 @media (min-width:48rem) {
   .page-banner-with-image { grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr); align-items:center; }
 }
-.meal-body { padding:0 var(--s5) var(--s5); }
+.meal-body { padding:0 var(--s4) var(--s4); }
 .meal-body .meal-link { margin-top:var(--s4); }
 .page-copy.album > a { display:block; min-width:0; }
 

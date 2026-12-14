@@ -188,3 +188,7 @@ Panel udostępnia eksport, gdy ostatnio zapisany jadłospis ma format tabeli i z
 Biblioteki PDF są ładowane z serwera witryny po kliknięciu przycisku „Pobierz PDF”. Katalog `admin/utils/vendor/meal-pdf/` zawiera jsPDF 4.2.1 oraz jsPDF-AutoTable 5.0.9 na licencji MIT, a także DejaVu Sans 2.37 i tekst licencji Bitstream Vera. Fonty zachowują zestaw znaków oryginału. Usunięto z nich instrukcje rasteryzacji, żeby zmniejszyć rozmiar plików. W Chromium sprawdzono polskie znaki, zapis PDF, układ wydruku i przejście długiego jadłospisu na kolejne strony.
 
 Opcja „Pokaż owoce w jadłospisie” steruje kolumną „Owoce” po zapisaniu tabeli. Stan zapisuje się obok dziennych wpisów w `weekly_menu`. Starsze tabele mają tę opcję domyślnie włączoną, a pusta kolumna jest pomijana.
+
+## Układ strony głównej 14 grudnia 2026
+
+Jadłospis i trzy skróty tworzą jedną siatkę. Niżej są „Ważne informacje”, a następnie blok o przedszkolu i aktualności na wspólnej szerokości kontenera. Układ dopasowuje się po wyłączeniu sekcji w panelu. Okno jadłospisu ma osobny widok w `templates/kubus/meal-dialog.php`.
