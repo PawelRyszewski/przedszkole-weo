@@ -2,6 +2,7 @@
 
 ## 2026-12-14
 
+- Wyrównano kafelek jadłospisu i odstępy w rzędzie skrótów. Bezpośrednio pod skrótami są „Ważne informacje”. Blok o przedszkolu i aktualności zajmują pełną szerokość kontenera poniżej.
 - Dodano przełącznik widoczności owoców w jadłospisie. Ukrycie kolumny zachowuje wpisy i obowiązuje także w PDF oraz na wydruku.
 - W panelu Jadłospis dodano przyciski pobierania PDF i drukowania zapisanej tabeli posiłków. Dokument obejmuje okres, widoczne posiłki i informację o alergenach.
 - Formularz logowania do panelu przyjmuje zwykły login zapisany w bazie oraz adres e-mail.

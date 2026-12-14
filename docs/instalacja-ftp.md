@@ -234,3 +234,7 @@ Wgraj `admin/utils/vendor/lucide/download.svg`, `admin/utils/vendor/lucide/print
 ## Widoczność owoców w jadłospisie
 
 Wgraj `CLASS/KubusHome.class.php` oraz `admin/templates/panel/meals.php`. Aktualizacja nie wymaga importu SQL.
+
+## Układ bloków strony głównej
+
+Wgraj nowy widok `templates/kubus/meal-dialog.php`, potem `utils/css/style.css` i `utils/css/site.css`. Następnie wgraj razem `templates/kubus/home.php`, `templates/kubus/quick.php`, `templates/kubus/meal-card.php` i `templates/kubus/layout.php`. Aktualizacja nie wymaga importu SQL.
