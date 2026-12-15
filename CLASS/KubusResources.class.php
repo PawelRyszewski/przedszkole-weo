@@ -23,6 +23,7 @@ final class KubusResources
     public const FILE_PREFIX = '/materialy-dla-rodzicow/';
     public const ROUTINE_AGE = '5 i 6-latków';
     public const MAX_BUTTON_LABEL = 120;
+    public const MAX_SUBTITLE = 120;
     public const MAX_ROWS = 40;
     public const MAX_CELL_LENGTH = 1000;
     public const MAX_UPLOAD = 10 * 1024 * 1024;

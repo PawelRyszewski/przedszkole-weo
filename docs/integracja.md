@@ -211,6 +211,8 @@ Porównanie z załącznikami potwierdziło 26 zajęć w 20 komórkach dla cztere
 
 Plan startowy ma rok szkolny 2026/2027. Wartość zapisana w CMS ma pierwszeństwo. Migracja `20261215-plan-zajec.sql` sprawdza adres, identyfikator i sumę SHA-256 treści podstrony, aktualizuje `pages.content` i zapisuje znacznik w `settings` w jednej transakcji. Ten sam plik można uruchomić przez phpMyAdmin lub klienta MariaDB na wybranej bazie. Aby cofnąć zmianę, odtwórz kopię sprzed importu w osobnej bazie, sprawdź dane i przełącz połączenie.
 
+W „Ramowym rozkładzie dnia” pole „Podpis grup” zapisuje się jako `subtitle` w ustawieniach rozkładu. Starsze wpisy korzystają z podpisu „Grupy Kangurki i Sowy”. Wyczyszczenie pola ukrywa podpis na stronie, na wydruku i w PDF z tabeli.
+
 Sumy SHA-256 oryginałów w `templates/kubus/resources/`
 
 | Plik | SHA-256 |

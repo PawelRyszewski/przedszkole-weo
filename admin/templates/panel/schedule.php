@@ -3,7 +3,7 @@ $key = $this->section;
 $type = KubusResources::SCHEDULES[$key];
 $schedule = KubusResources::schedule($this->settings, $key);
 $scheduleTitle = KubusResources::scheduleTitle($key, $schedule);
-$scheduleSubtitle = $key === 'daily-routine' ? 'Grupy Kangurki i Sowy' : '';
+$scheduleSubtitle = $schedule['subtitle'] ?? '';
 $post = $this->error && ($_POST['action'] ?? '') === 'parent_schedule';
 $postMode = $post ? ($_POST['mode'] ?? null) : null;
 $mode = in_array($postMode, ['table', 'file'], true) ? $postMode : $schedule['mode'];
@@ -62,6 +62,11 @@ $renderRow = function ($row, $index) use ($columns): void {
         <?php if ($key === 'activity-plan'): ?>
             <label for="schedule-year">Rok lub rok szkolny</label>
             <input id="schedule-year" name="year" type="text" maxlength="9" placeholder="2026 lub 2026/2027" value="<?= $this->e($post ? ($_POST['year'] ?? '') : $schedule['year']) ?>" required>
+        <?php elseif ($key === 'daily-routine'): ?>
+            <label for="schedule-subtitle">Podpis grup</label>
+            <input id="schedule-subtitle" name="subtitle" type="text" maxlength="<?= KubusResources::MAX_SUBTITLE ?>"
+                value="<?= $this->e($post ? ($_POST['subtitle'] ?? $scheduleSubtitle) : $scheduleSubtitle) ?>" aria-describedby="schedule-subtitle-help">
+            <p class="pt-help" id="schedule-subtitle-help">Podpis pojawi się pod tytułem na stronie, na wydruku i w PDF tabeli. Pozostaw puste, aby go ukryć.</p>
         <?php endif ?>
         <label class="kubus-check"><input type="checkbox" name="resource_visible" value="1" <?= ($post ? isset($_POST['resource_visible']) : $schedule['visible']) ? 'checked' : '' ?>> Pokaż na stronie</label>
         <div class="kubus-controls">

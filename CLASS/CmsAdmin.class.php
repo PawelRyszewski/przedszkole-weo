@@ -11,7 +11,7 @@ class CmsAdmin
         'settings' => ['Strona główna', 'Zmieniaj powitanie, ważne informacje i widoczność poszczególnych bloków.'],
         'meals' => ['Jadłospis', 'Wybierz grafikę lub tabelę i ustaw daty obowiązywania.'],
         'activity-plan' => ['Plan zajęć', 'Ustaw rok i opublikuj tygodniowy plan zajęć.'],
-        'daily-routine' => ['Ramowy rozkład dnia', 'Opublikuj rozkład dnia dla grup Kangurki i Sowy.'],
+        'daily-routine' => ['Ramowy rozkład dnia', 'Ustaw podpis grup i opublikuj rozkład dnia.'],
         'pages' => ['Podstrony', 'Treść, publikacja oraz metadane podstron.'],
         'media' => ['Media', 'Zdjęcia i grafiki dostępne w edytorze oraz na podstronach.'],
         'galleries' => ['Galerie', 'Twórz albumy i zarządzaj zdjęciami w publicznej galerii.'],
@@ -21,6 +21,7 @@ class CmsAdmin
     // Human names for fields in validation messages.
     private const FIELD_LABELS = [
         'button_label' => 'Nazwa przycisku',
+        'subtitle' => 'Podpis grup',
         'category_name' => 'Nazwa kategorii', 'page_group_new' => 'Nazwa kategorii', 'notice_title' => 'Tytuł karty', 'notice_content' => 'Treść karty',
         'title' => 'Nazwa', 'slug' => 'Adres strony', 'starts_at' => 'Data i godzina', 'lineup' => 'Lineup',
         'description_pl' => 'Opis po polsku', 'description_en' => 'Opis po angielsku', 'ticket_url' => 'Link do biletów', 'poster' => 'Plakat',
@@ -1215,6 +1216,8 @@ class CmsAdmin
                     throw new InvalidArgumentException('Podaj rok lub dwa kolejne lata, np. 2026 lub 2026/2027.');
                 }
                 $data['year'] = $year;
+            } elseif ($key === 'daily-routine' && isset($_POST['subtitle'])) {
+                $data['subtitle'] = $this->text('subtitle', KubusResources::MAX_SUBTITLE);
             }
             if ($mode === 'table') {
                 $data['rows'] = KubusResources::validateRows($_POST['rows'] ?? [], count(KubusResources::SCHEDULES[$key]['columns']));

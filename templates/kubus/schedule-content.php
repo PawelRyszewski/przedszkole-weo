@@ -1,7 +1,7 @@
 <?php
 $type = KubusResources::SCHEDULES[$scheduleKey];
 $scheduleTitle = KubusResources::scheduleTitle($scheduleKey, $schedule);
-$scheduleSubtitle = $scheduleKey === 'daily-routine' ? 'Grupy Kangurki i Sowy' : '';
+$scheduleSubtitle = $schedule['subtitle'] ?? '';
 $escape = 'e';
 ?>
 <section class="schedule-content" aria-labelledby="schedule-heading">

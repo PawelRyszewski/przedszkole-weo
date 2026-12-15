@@ -18,4 +18,4 @@ $exportData = [
     <p class="schedule-export-status" role="status" data-meal-export-status></p>
     <script type="application/json" data-meal-export-data><?= json_encode($exportData, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) ?></script>
 </div>
-<script type="module" src="/admin/utils/meal-export.js?v=3"></script>
+<script type="module" src="/admin/utils/meal-export.js?v=4"></script>
