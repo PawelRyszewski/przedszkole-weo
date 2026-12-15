@@ -23,6 +23,7 @@ Panel obsługuje osoba bez znajomości HTML i CSS, dlatego każdy ekran używa t
 
 ## Decyzje układu
 
+- Strona publiczna powyżej 2000 px szerokości okna korzysta z kontenera do 1920 px. Bazowy rozmiar czcionki skaluje się od 112,5% do 125% ustawienia przeglądarki. Typografia, ikony i odstępy oparte na `rem` rosną proporcjonalnie.
 - Strona główna: skróty i Jadłospis mają równe kolumny oraz wspólny odstęp. Przy czterech kafelkach układ ma 1, 2 lub 4 kolumny. Po „Ważnych informacjach” blok o przedszkolu i aktualności wykorzystują pełną szerokość kontenera.
 - Strona publiczna, listy podstron (wpisy, albumy, kadra): 24 karty na stronę, bo siatka `.page-cards` ma 2, 3 lub 4 kolumny. Karta nie powtarza tytułu listy na początku swojego tytułu.
 - Strona publiczna, wpis: ścieżka nawigacji Strona główna / strona nadrzędna / wpis. Nagłówek nie pokazuje zdjęcia, które jest już w treści. Akapity, listy i śródtytuły mają do 72 znaków w wierszu; tabele, zdjęcia i osadzone filmy zajmują pełną szerokość karty treści.
