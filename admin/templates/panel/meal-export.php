@@ -39,4 +39,4 @@ foreach ($exportRows as $day => $row) {
     <?php if ($period !== ''): ?><p class="pt-meal-print-period"><?= $this->e($period) ?></p><?php endif ?>
     <?php require dirname(__DIR__, 3) . '/templates/kubus/meal-week.php'; ?>
 </section>
-<script type="module" src="/admin/utils/meal-export.js?v=1"></script>
+<script type="module" src="/admin/utils/meal-export.js?v=2"></script>

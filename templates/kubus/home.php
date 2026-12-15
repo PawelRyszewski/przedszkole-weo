@@ -1,7 +1,7 @@
 <?php if (KubusHome::enabled($settings, 'hero')): ?>
     <?php require __DIR__ . '/hero.php' ?>
 <?php else: ?>
-    <div class="wrap home-heading"><h1><?= e($settings['brand_name']) ?></h1></div>
+    <div class="wrap home-heading"><h1><?= e($brandName) ?></h1></div>
 <?php endif ?>
 
 <?php
@@ -17,6 +17,8 @@ $showNews = KubusHome::enabled($settings, 'news');
             <?php if ($showMeal) require __DIR__ . '/meal-card.php'; ?>
         </nav>
     <?php endif ?>
+
+    <?php require __DIR__ . '/parent-resources.php'; ?>
 
     <?php if (KubusHome::enabled($settings, 'announcements')) require __DIR__ . '/notices.php'; ?>
 

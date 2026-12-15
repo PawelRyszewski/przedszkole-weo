@@ -3205,6 +3205,27 @@ fieldset:not(.pt-panel) > legend:not(.pt-sr) {
   border-top: 1px solid var(--line);
   background: var(--bg);
 }
+.pt-procedures, .pt-schedule-cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+.pt-procedures > form { display: flex; min-width: 0; }
+.pt-procedures fieldset, .pt-schedule-row {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: .85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.pt-procedures :is(legend, a) { overflow-wrap: anywhere; }
+.pt-procedures .kubus-check { margin-block: .75rem; }
+.pt-schedule-rows { display: grid; gap: .75rem; margin-bottom: 1rem; }
+.pt-schedule-row textarea { margin-top: .25rem; }
+.pt-schedule-cells--week { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+.pt-schedule-row [data-schedule-remove] { margin-top: .65rem; }
+.pt-schedule-preview h2 { margin: 0; }
 .pt-jump {
   display: flex;
   flex-wrap: wrap;

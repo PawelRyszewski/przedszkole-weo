@@ -1,0 +1,108 @@
+.resource-links {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s3);
+}
+.resource-link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+  min-height: 4.25rem;
+  padding: .85rem 1rem;
+  border: 1px solid #d5e5c7;
+  border-radius: var(--r-sm);
+  background: #f2f7ea;
+  color: #233a22;
+  font-weight: 750;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.resource-link:hover { background: #e6f1d9; }
+.resource-link > img, .resource-link > .icon { width: 1.2rem; height: 1.2rem; }
+.resource-link small {
+  display: block;
+  margin-top: .2rem;
+  color: #4a6446;
+  font-size: .75rem;
+  font-weight: 700;
+}
+@media (min-width: 38rem) {
+  .resource-links--2, .resource-links--3, .resource-links--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .resource-links--3 > :last-child { grid-column: 1 / -1; }
+}
+@media (min-width: 66rem) {
+  .resource-links--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .resource-links--3 > :last-child { grid-column: auto; }
+  .resource-links--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.schedule-content {
+  display: grid;
+  gap: 1rem;
+  margin-block: 1.5rem;
+}
+.schedule-bar, .schedule-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem 1rem;
+}
+.schedule-bar { justify-content: space-between; }
+.schedule-bar h2, .schedule-bar p { margin: 0; }
+.schedule-actions .schedule-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: .55rem .95rem;
+  font-weight: 750;
+  color: #244322;
+  background: #e6f1d9;
+  border: 1px solid #bdd5ac;
+  border-radius: .55rem;
+}
+.schedule-actions .schedule-button:hover { background: #d7e9c5; }
+.schedule-export-status:empty { display: none; }
+.schedule-print-title { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
+.schedule-scroll { overflow-x: auto; }
+.schedule-table { border-collapse: collapse; width: 100%; color: #233a22; }
+.schedule-table--week { min-width: 46rem; }
+.schedule-table :is(th, td) {
+  text-align: left;
+  vertical-align: top;
+  padding: .65em .8em;
+  border: 1px solid #d5e5c7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.schedule-table thead th { background: #e6f1d9; }
+.schedule-table tbody tr:nth-child(even) { background: #f7faf4; }
+.schedule-table tbody th { width: 9em; }
+@media print {
+  @page schedule-week { size: A4 landscape; margin: 12mm; }
+  @page schedule-day { size: A4 portrait; margin: 12mm; }
+  body:has(.schedule-content .schedule-table) > :not(main),
+  main:has(.schedule-content .schedule-table) > :not(.page-main),
+  .page-main:has(.schedule-content .schedule-table) > :not(.schedule-content),
+  .schedule-content .schedule-actions, .schedule-content .schedule-export { display: none !important; }
+  .schedule-content:has(.schedule-table) {
+    page: schedule-day;
+    display: block;
+    margin: 0;
+  }
+  .schedule-content:has(.schedule-table--week) { page: schedule-week; }
+  .page-main:has(.schedule-content .schedule-table) { width: 100%; max-width: none; padding: 0; }
+  .schedule-content .schedule-bar { margin-bottom: 4mm; }
+  .schedule-content .schedule-print-title { position: static; clip-path: none; width: auto; height: auto; }
+  .schedule-scroll { overflow: visible; }
+  .schedule-table { min-width: 0; font-size: 10pt; }
+  .schedule-table tr { break-inside: avoid; }
+  body:has(.pt-schedule-print) > .pt-skip,
+  .pt-shell:has(.pt-schedule-print) > :not(.pt-main),
+  .pt-main:has(.pt-schedule-print) > :not(.pt-schedule-print) { display: none !important; }
+  body:has(.pt-schedule-print) { background: white; color: black; }
+  .pt-shell:has(.pt-schedule-print) { display: block; min-height: 0; }
+  .pt-main:has(.pt-schedule-print) { max-width: none; padding: 0; }
+  .pt-main > .pt-schedule-print[hidden] { display: block !important; page: schedule-day; }
+  .pt-main > .pt-schedule-print--week[hidden] { page: schedule-week; }
+  .pt-schedule-print h1 { margin: 0 0 4mm; font-size: 20pt; line-height: 1.2; text-transform: none; }
+}

@@ -94,6 +94,7 @@ class CmsSite
 
     public static function reservedPageSlugs(): array
     {
-        return ['start','index','admin','utils','uploads','database','docs','scripts','templates','szablon','wzorzec','stopka'];
+        return ['start','index','admin','utils','uploads','database','docs','scripts','templates','szablon','wzorzec','stopka',
+            'ramowy-rozklad-dnia','materialy-dla-rodzicow'];
     }
 }

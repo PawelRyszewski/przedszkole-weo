@@ -1,6 +1,6 @@
 # Instalacja CMS przez FTP
 
-Wymagania obejmują PHP 8.1 lub nowszy z PDO MySQL, DOM, mbstring i GD z WebP, bazę MariaDB 10.3+ lub MySQL 8 i serwer Apache 2.4 lub LiteSpeed obsługujący reguły `.htaccess`.
+Wymagania obejmują PHP 8.1 lub nowszy z PDO MySQL, DOM, mbstring, GD z WebP i fileinfo do przesyłania dokumentów, bazę MariaDB 10.3+ lub MySQL 8 i serwer Apache 2.4 lub LiteSpeed obsługujący reguły `.htaccess`.
 
 1. Utwórz nową, pustą bazę. W phpMyAdmin wczytaj `database/instalacja.sql.gz` lub odpowiadający mu plik `database/instalacja.sql`. Pakiet nie zawiera kont administratorów. Dotychczasową bazę oraz pliki zachowaj w kopii do czasu odbioru.
 2. Do katalogu domeny wgraj `.htaccess`, `index.php`, `bootstrap.php`, `robots.txt`, `CLASS/`, `admin/`, `phpmailer/`, `templates/`, `utils/` i `uploads/`. Dołącz ukryte pliki `.htaccess` z `admin/` i `uploads/`. Katalog `uploads/import/` ma około 394 MiB. Pomiń źródłowe `wzorzec/`, `szablon/`, `stopka/` oraz `database/`, `docs/`, `scripts/`, katalogi Git i pliki agenta. Zachowaj istniejące dyrektywy hostingu dotyczące wersji PHP i certyfikatów.
@@ -242,3 +242,13 @@ Wgraj nowy widok `templates/kubus/meal-dialog.php`, potem `utils/css/style.css` 
 ## Układ na szerokich ekranach
 
 Wgraj `utils/css/style.css` z układem szerokiego ekranu i powiększonym misiem, a następnie `templates/kubus/layout.php`, który odświeża wersję arkusza w pamięci podręcznej. Aktualizacja nie wymaga importu SQL ani zmian konfiguracji.
+
+## Procedury i plany dla rodziców
+
+1. Wgraj cały katalog `templates/kubus/resources/` z czterema dokumentami i danymi początkowymi tabel. Wgraj `uploads/dokumenty-panelu/.htaccess` razem z katalogiem i nadaj PHP prawo zapisu w tym katalogu. Ukryty plik `.htaccess` blokuje bezpośredni dostęp do plików przesłanych przez panel.
+2. Wgraj `utils/css/parent-resources.css`, `admin/utils/panel.css`, `admin/utils/panel.js` i `admin/utils/meal-export.js`. Sprawdź obecność katalogu `admin/utils/vendor/meal-pdf/` z instalacji eksportu jadłospisu.
+3. Wgraj `CLASS/KubusResources.class.php`, `CLASS/CmsSite.class.php` i `CLASS/CmsAdmin.class.php`, a potem `bootstrap.php`.
+4. Wgraj widoki publiczne `templates/kubus/parent-resources.php`, `templates/kubus/routine-page.php`, `templates/kubus/schedule-content.php`, `templates/kubus/schedule-table.php` i `templates/kubus/schedule-export.php`. Następnie wgraj `templates/kubus/home.php`, `templates/kubus/page.php`, `templates/kubus/layout.php`, `templates/kubus/header.php` i `templates/kubus/footer.php`.
+5. Wgraj widoki panelu `admin/templates/panel/home-procedures.php`, `admin/templates/panel/resource-file.php`, `admin/templates/panel/schedule.php`, `admin/templates/panel/settings.php`, `admin/templates/panel/meal-export.php` i `admin/templates/panel/layout.php`. Na końcu wgraj `index.php`. Do lokalnego routera dołącz `scripts/dev-router.php`.
+
+Przesyłanie dokumentów wymaga rozszerzenia PHP `fileinfo`. Aktualizacja korzysta z istniejącej tabeli `settings` i jest gotowa do wgrania bez importu SQL. Po wdrożeniu sprawdź oba PDF-y, zapis tabeli i przesłanie dokumentu w panelu. Nowe ustawienia pojawią się w bazie przy pierwszym zapisie danego materiału.

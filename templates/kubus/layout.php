@@ -2,6 +2,15 @@
 $aboutPage = $canonicalPath === '/przedszkole';
 $offerPage = rtrim($canonicalPath, '/') === '/oferta-edukacyjna';
 $contactPage = rtrim($canonicalPath, '/') === '/kontakt';
+$scheduleKey = match ($canonicalPath) {
+    KubusResources::SCHEDULES['activity-plan']['url'] => 'activity-plan',
+    KubusResources::SCHEDULES['daily-routine']['url'] => !empty($routinePage) ? 'daily-routine' : null,
+    default => null,
+};
+$schedule = $scheduleKey ? KubusResources::schedule($settings, $scheduleKey) : null;
+$showSchedule = $schedule && KubusResources::scheduleVisible($scheduleKey, $schedule);
+$brandName = $settings['brand_name'] ?? 'Przedszkole Publiczne Kubuś Puchatek';
+$brandCategory = str_ends_with($brandName, ' Kubuś Puchatek') ? substr($brandName, 0, -strlen(' Kubuś Puchatek')) : '';
 $illustratedSection = match (rtrim($canonicalPath, '/')) {
     '/aktualnosci' => ['theme' => 'parents', 'base' => '/utils/images/sekcje/dla-rodzicow', 'alt' => 'Otwarty planer i drewniane zabawki na stole'],
     '/galeria' => ['theme' => 'gallery', 'base' => '/utils/images/sekcje/galeria', 'alt' => 'Odbitki ze zdjęciami prac plastycznych i kolorowe kredki'],
@@ -40,6 +49,7 @@ $galleryImages = $page && !$home && !$mealPage && $pageNumber === 1 ? CmsPageIma
 <?php foreach (['base','layers','style','wow','site'] as $stylesheet): ?>
 <link rel="stylesheet" href="/utils/css/<?= $stylesheet ?>.css?v=<?= $stylesheet === 'site' ? '14' : ($stylesheet === 'style' ? '6' : '1') ?>">
 <?php endforeach ?>
+<?php if ($home || $showSchedule): ?><link rel="stylesheet" href="/utils/css/parent-resources.css?v=1"><?php endif ?>
 <script defer src="/utils/js/main.js?v=3"></script>
 <script defer src="/utils/js/wow.js?v=1"></script>
 <?php if (($mealPage || ($home && KubusHome::enabled($settings, 'meal'))) && $menu['mode'] === 'table'): ?>
@@ -60,6 +70,8 @@ $galleryImages = $page && !$home && !$mealPage && $pageNumber === 1 ? CmsPageIma
 <?php
 if ($home) {
     require __DIR__ . '/home.php';
+} elseif (!empty($routinePage)) {
+    require __DIR__ . '/routine-page.php';
 } elseif ($page || $mealPage) {
     require __DIR__ . '/page.php';
 } else {
