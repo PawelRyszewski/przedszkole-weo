@@ -295,3 +295,10 @@ Wgraj najpierw `utils/images/sekcje/filmy-640.webp` i `utils/images/sekcje/filmy
 ## Zdjęcie w nagłówku Orkiestry
 
 Wgraj `templates/kubus/page.php` i `admin/templates/panel/page-editor.php`. Nagłówek odczyta wcześniej zapisane zdjęcie bez ponownego zapisu. Sprawdź `/orkiestra-kubusia-puchatka/`. Aktualizacja nie wymaga SQL ani zmian konfiguracji.
+
+## Okna planu zajęć i rozkładu dnia
+
+1. Wgraj nowe widoki `templates/kubus/schedule-dialog.php` i `templates/kubus/schedule-file-actions.php`.
+2. Wgraj `utils/css/site.css`, `utils/css/parent-resources.css` i `admin/utils/meal-export.js`.
+3. Wgraj `templates/kubus/schedule-content.php`, `templates/kubus/schedule-export.php`, `templates/kubus/parent-resources.php`, `templates/kubus/home.php` i `templates/kubus/layout.php`.
+4. Otwórz oba okna ze strony głównej i sprawdź format opublikowany w panelu. Aktualizacja nie wymaga SQL ani zmian konfiguracji.

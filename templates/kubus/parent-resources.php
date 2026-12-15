@@ -1,11 +1,12 @@
 <?php
 $resourceLinks = [];
+$scheduleDialogs = [];
 foreach (KubusResources::PROCEDURES as $slug => [, $icon]) {
     $procedure = KubusResources::procedure($settings, $slug);
     if ($procedure['visible'] && KubusResources::filePath($slug, $procedure['file']) !== '') {
         $resourceLinks[] = [
             KubusResources::buttonLabel($slug, $procedure), $icon, KubusResources::fileUrl($slug),
-            strtoupper(KubusResources::fileExtension($procedure['file'])),
+            strtoupper(KubusResources::fileExtension($procedure['file'])), '',
         ];
     }
 }
@@ -13,7 +14,9 @@ foreach (KubusResources::SCHEDULES as $key => $type) {
     $data = KubusResources::schedule($settings, $key);
     if (KubusResources::scheduleVisible($key, $data) && ($key !== 'activity-plan' || CmsSite::find($type['url']))) {
         $label = KubusResources::buttonLabel($key, $data);
-        $resourceLinks[] = [$label, $key === 'activity-plan' ? 'calendar-days' : 'info', $type['url'], ''];
+        $dialogId = $key . '-dialog';
+        $scheduleDialogs[$key] = $data;
+        $resourceLinks[] = [$label, $key === 'activity-plan' ? 'calendar-days' : 'info', $type['url'], '', $dialogId];
     }
 }
 ?>
@@ -27,8 +30,8 @@ foreach (KubusResources::SCHEDULES as $key => $type) {
     <?php endif ?>
     <?php if ($resourceLinks): ?>
         <nav class="wrap resource-links resource-links--<?= count($resourceLinks) ?>" aria-label="Materiały dla rodziców">
-            <?php foreach ($resourceLinks as [$label, $icon, $url, $format]): ?>
-                <a class="resource-link" href="<?= e($url) ?>"<?= $format === 'PDF' ? ' target="_blank" rel="noopener noreferrer"' : '' ?>>
+            <?php foreach ($resourceLinks as [$label, $icon, $url, $format, $dialogId]): ?>
+                <a class="resource-link" href="<?= e($url) ?>"<?= $format === 'PDF' ? ' target="_blank" rel="noopener noreferrer"' : '' ?><?php if ($dialogId !== ''): ?> data-dialog="<?= e($dialogId) ?>"<?php endif ?>>
                     <img src="/utils/vendor/lucide/<?= e($icon) ?>.svg" width="24" height="24" alt="">
                     <span><?= e($label) ?><?php if ($format !== ''): ?><small><?= e($format) ?></small><?php endif ?></span>
                     <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>

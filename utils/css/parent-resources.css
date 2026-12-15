@@ -64,6 +64,16 @@
 }
 .schedule-actions .schedule-button:hover { background: #d7e9c5; }
 .schedule-export-status:empty { display: none; }
+.schedule-dialog { width: min(52rem, calc(100% - 1.5rem)); }
+.schedule-dialog--week { width: min(68rem, calc(100% - 1.5rem)); }
+.schedule-dialog .dialog-body > * + * { margin-top: var(--s3); }
+.schedule-scroll-hint { display: none; font-size: .875rem; }
+@media screen and (max-width: 51rem) {
+  .schedule-scroll-hint { display: block; }
+  .schedule-dialog .schedule-table--week tbody th { width: 7em; }
+}
+.schedule-dialog .dialog-header p { margin: var(--s2) 0 0; }
+.schedule-page-link { display: inline-block; text-decoration: underline; }
 .schedule-print-title { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
 .schedule-scroll { overflow-x: auto; }
 .schedule-table { border-collapse: collapse; width: 100%; color: #233a22; }
@@ -79,9 +89,30 @@
 .schedule-table thead th { background: #e6f1d9; }
 .schedule-table tbody tr:nth-child(even) { background: #f7faf4; }
 .schedule-table tbody th { width: 9em; }
+.schedule-dialog .schedule-table:not(.schedule-table--week) tr > :first-child { width: 7em; min-width: 7em; }
 @media print {
   @page schedule-week { size: A4 landscape; margin: 12mm; }
   @page schedule-day { size: A4 portrait; margin: 12mm; }
+  body:has(.schedule-dialog[open] .schedule-table) { page: schedule-day; }
+  body:has(.schedule-dialog--week[open] .schedule-table) { page: schedule-week; }
+  body:has(.schedule-dialog[open] .schedule-table) > :not(main),
+  main:has(.schedule-dialog[open] .schedule-table) > :not(.schedule-dialog[open]),
+  .schedule-dialog .dialog-close, .schedule-dialog .schedule-page-link,
+  .schedule-dialog .schedule-export { display: none !important; }
+  .schedule-dialog[open]:has(.schedule-table) {
+    display: block;
+    position: static;
+    width: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    box-shadow: none;
+  }
+  .schedule-dialog[open]::backdrop { display: none; }
+  .schedule-dialog[open] .dialog-body { display: block; overflow: visible; }
+  .schedule-dialog .dialog-header h2 { font-size: 20pt; }
   body:has(.schedule-content .schedule-table) > :not(main),
   main:has(.schedule-content .schedule-table) > :not(.page-main),
   .page-main:has(.schedule-content .schedule-table) > :not(.schedule-content),
