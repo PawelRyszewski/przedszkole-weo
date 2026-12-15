@@ -62,6 +62,19 @@ async function checkPages() {
     assert.equal(await rows.count(), 0);
     assert.equal(await page.locator('#pages-bulk').count(), 0);
     await checkWidths();
+
+    // The seeded orchestra cover also belongs to the page gallery.
+    const orchestra = '/orkiestra-kubusia-puchatka/';
+    await page.goto(url + '&q=orkiestra-kubusia-puchatka');
+    await rows.filter({ has: page.locator('a[href="' + orchestra + '"]') }).locator('h3 a').click();
+    const cover = await page.locator('[name="page_image"]').inputValue();
+    await checkWidths();
+    await page.goto(base + orchestra, { waitUntil: 'domcontentloaded' });
+    const banner = page.locator('.family-hero--orchestra img');
+    assert.equal(await banner.getAttribute('src'), cover || '/utils/images/sekcje/orkiestra-1200.webp');
+    if (cover) assert.equal(await banner.getAttribute('srcset'), null);
+    await banner.evaluate(image => image.decode());
+    await checkWidths();
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

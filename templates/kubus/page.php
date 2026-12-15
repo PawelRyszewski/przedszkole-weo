@@ -3,8 +3,11 @@ $heading = $mealPage ? 'Jadłospis' : $page['title'];
 $artPage = $canonicalPath === '/oferta-edukacyjna/zajecia-dydaktyczne/98/zajecia-plastyczne/';
 $religionPage = $canonicalPath === '/oferta-edukacyjna/zajecia-dydaktyczne/97/religia/';
 $hero = !empty($page['img']) ? CmsContent::image($page['img'], '') : '';
-// The banner does not repeat a photo that the content already shows.
-if ($hero !== '' && (isset($galleryImages[$hero]) || str_contains($page['content'], 'src="' . $hero . '"'))) { $hero = ''; }
+// The orchestra banner can use a photo from its own gallery.
+if ($hero !== '' && ($illustratedSection['theme'] ?? '') !== 'orchestra'
+    && (isset($galleryImages[$hero]) || str_contains($page['content'], 'src="' . $hero . '"'))) {
+    $hero = '';
+}
 $decoration = $hero === '' && ($mealPage || $childCount > 0) ? CmsContent::image('/utils/images/klocki.webp', '') : '';
 ?>
 <?php if ($aboutPage): require __DIR__ . '/about-page-banner.php';

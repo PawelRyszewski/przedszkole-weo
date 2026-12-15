@@ -156,7 +156,7 @@ Ilustracje poglądowe Kadry pedagogicznej, Kroniki i Orkiestry Kubusia Puchatka 
 | `utils/images/sekcje/orkiestra-1200.webp` | 1200 × 800 | `7dadc9ab0db2f52dda4960ec42d12042cf8970b8335cba27b9ff15a1affaf0c3` |
 | `utils/images/sekcje/orkiestra-640.webp` | 640 × 427 | `33586ee1360cb0669a4e76cda1f08f7ecef329abedc952461d8a355e64ec3a70` |
 
-Ilustracje przypisuje mapa `$illustratedSection` w `templates/kubus/layout.php` (dokładny adres strony). Kadra i Kronika nie mają w CMS zdjęcia głównego. Zdjęcie główne Orkiestry występuje w treści, więc nagłówek pokazuje ilustrację.
+Ilustracje przypisuje mapa `$illustratedSection` w `templates/kubus/layout.php` (dokładny adres strony). Kadra i Kronika nie mają w CMS zdjęcia głównego. Od 15.12.2026 w Orkiestrze zdjęcie główne z CMS ma pierwszeństwo również wtedy, gdy występuje w treści. Zastępuje to wcześniejszą regułę ukrywania powtórzonego zdjęcia w tym nagłówku. Aby wrócić do ilustracji instrumentów, w polu „Zdjęcie w nagłówku” kliknij „Usuń wybór” i zapisz podstronę. Galeria pozostanie bez zmian.
 
 Ilustrację nagłówka `/filmy` wygenerowano 15.12.2026 w OpenAI Images (PNG 1536 × 1024). Przedstawia drewnianą kamerę i klaps na stoliku w świetle dziennym, w kolorach drewna i szałwii. ALT „Drewniana kamera na statywie i klaps filmowy na stoliku z kredkami”. Własne zdjęcie główne ustawione w CMS ma pierwszeństwo, o ile nie powtarza obrazu z treści. Aby odtworzyć warianty, przeskaluj oryginał 3:2 do szerokości 1200 i 640 px, usuń metadane i zapisz jako WebP z jakością 83.
 

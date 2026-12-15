@@ -291,3 +291,7 @@ Wgraj `admin/utils/panel.css`, `CLASS/CmsAdmin.class.php` oraz `admin/templates/
 ## Zdjęcie w nagłówku strony Filmy
 
 Wgraj najpierw `utils/images/sekcje/filmy-640.webp` i `utils/images/sekcje/filmy-1200.webp`, potem `utils/css/family-pages.css`, a na końcu `templates/kubus/layout.php`. Sprawdź nagłówek pod adresem `/filmy`. Zmiana nie wymaga SQL ani zmian konfiguracji.
+
+## Zdjęcie w nagłówku Orkiestry
+
+Wgraj `templates/kubus/page.php` i `admin/templates/panel/page-editor.php`. Nagłówek odczyta wcześniej zapisane zdjęcie bez ponownego zapisu. Sprawdź `/orkiestra-kubusia-puchatka/`. Aktualizacja nie wymaga SQL ani zmian konfiguracji.

@@ -2,6 +2,8 @@
 
 ## 2026-12-15
 
+- Nagłówek Orkiestry pokazuje zdjęcie wybrane w panelu również wtedy, gdy jest ono częścią galerii na tej samej stronie. „Usuń wybór” przywraca domyślną ilustrację po zapisie.
+
 - Nagłówek „Filmy” ma teraz taki sam rozmiar zdjęcia jak „Galeria”. Zamiast klocków domyślnie pokazuje drewnianą kamerę i klaps filmowy.
 
 - Na liście podstron można usuwać pojedyncze lub zaznaczone pozycje. Ekran potwierdzenia pokazuje tytuły i adresy. Panel sprawdza zaznaczenie jeszcze raz przed zapisem i zachowuje zdjęcia oraz niezaznaczone podstrony podrzędne.
