@@ -252,3 +252,7 @@ Wgraj `utils/css/style.css` z układem szerokiego ekranu i powiększonym misiem,
 5. Wgraj widoki panelu `admin/templates/panel/home-procedures.php`, `admin/templates/panel/resource-file.php`, `admin/templates/panel/schedule.php`, `admin/templates/panel/settings.php`, `admin/templates/panel/meal-export.php` i `admin/templates/panel/layout.php`. Na końcu wgraj `index.php`. Do lokalnego routera dołącz `scripts/dev-router.php`.
 
 Przesyłanie dokumentów wymaga rozszerzenia PHP `fileinfo`. Aktualizacja korzysta z istniejącej tabeli `settings` i jest gotowa do wgrania bez importu SQL. Po wdrożeniu sprawdź oba PDF-y, zapis tabeli i przesłanie dokumentu w panelu. Nowe ustawienia pojawią się w bazie przy pierwszym zapisie danego materiału.
+
+## Odstępy w skrótach
+
+Wgraj `utils/css/parent-resources.css`, następnie razem `templates/kubus/parent-resources.php`, `templates/kubus/home.php` i `templates/kubus/layout.php`. Wystarczy aktualizacja plików bez SQL i zmian konfiguracji.

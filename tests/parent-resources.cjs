@@ -33,6 +33,16 @@ async function testPublicResources() {
         getComputedStyle(element).gridTemplateColumns.split(' ').length
       );
       assert.equal(columns, count, `Resource columns at ${width}px`);
+      const gaps = await page.locator('.home-shortcuts').evaluate(group => {
+        const quick = group.querySelector('.quick-links');
+        const resources = group.querySelector('.resource-links');
+        return [
+          resources.getBoundingClientRect().top - quick.getBoundingClientRect().bottom,
+          parseFloat(getComputedStyle(quick).gap),
+          parseFloat(getComputedStyle(resources).gap),
+        ];
+      });
+      assert.ok(gaps.every(gap => gap > 0 && Math.abs(gap - gaps[0]) < 1), `Shortcut spacing at ${width}px`);
     }
 
     const pdf = await page.request.get(new URL('/materialy-dla-rodzicow/procedura-powypadkowa', baseUrl).href);
