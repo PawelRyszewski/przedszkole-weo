@@ -1,5 +1,10 @@
 # Zmiany
 
+## 2026-12-15
+
+- Dodano pod skrótami strony głównej obie procedury, Plan zajęć 2026 i Rozkład dnia 5- i 6-latków. W panelu można wymienić dokumenty, ukryć przyciski i opublikować plany w formie dokumentu lub edytowalnej tabeli z wydrukiem i PDF.
+- Nagłówek i stopka używają nazwy placówki z ustawień CMS. Nazwa w danych startowych to „Przedszkole Publiczne Kubuś Puchatek”.
+
 ## 2026-12-14
 
 - Na ekranach szerszych niż 2000 px ilustracja misia w nagłówku strony głównej jest większa o około 12%.

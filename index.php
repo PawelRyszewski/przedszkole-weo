@@ -43,6 +43,13 @@ try {
     }
 
     $settings = CmsContent::settings();
+    $routinePath = KubusResources::SCHEDULES['daily-routine']['url'];
+    if (!$blocked && str_starts_with($requestPath, KubusResources::FILE_PREFIX)) {
+        $slug = substr($requestPath, strlen(KubusResources::FILE_PREFIX));
+        if ($file = KubusResources::publicFile($settings, $slug)) {
+            KubusResources::serve($slug, $file, ($_GET['pobierz'] ?? '') === '1');
+        }
+    }
     $base = rtrim((string) getenv('SITE_URL'), '/');
     if (!preg_match('~^https?://[a-z0-9.-]+(?::[0-9]+)?$~iD', $base)) {
         $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
@@ -57,26 +64,34 @@ try {
             foreach (CmsSite::indexablePages() as $item) {
                 echo '<url><loc>' . e($base . CmsSite::pagePath($item)) . '</loc></url>';
             }
+            if (KubusResources::scheduleVisible('daily-routine', KubusResources::schedule($settings, 'daily-routine'))) {
+                echo '<url><loc>' . e($base . $routinePath) . '</loc></url>';
+            }
         }
         echo '</urlset>';
         exit;
     }
 
-    $page = $blocked ? null : CmsSite::find($requestPath);
+    $routinePage = !$blocked && rtrim($requestPath, '/') === $routinePath
+        && KubusResources::scheduleVisible('daily-routine', KubusResources::schedule($settings, 'daily-routine'));
+    $page = $blocked || $routinePage ? null : CmsSite::find($requestPath);
     $mealPage = !$blocked && rtrim($requestPath, '/') === '/jadlospis';
-    if (!$page && !$blocked && !$mealPage && ($alias = CmsSite::alias($requestPath))) {
+    if (!$page && !$blocked && !$mealPage && !$routinePage && ($alias = CmsSite::alias($requestPath))) {
         redirectTo($alias);
     }
     $home = ($page['route'] ?? '') === 'home';
-    $canonicalPath = $page ? CmsSite::pagePath($page) : ($mealPage ? '/jadlospis' : '');
+    $canonicalPath = $page ? CmsSite::pagePath($page) : ($mealPage ? '/jadlospis' : ($routinePage ? $routinePath : ''));
     if ($canonicalPath && $requestPath !== $canonicalPath) {
         redirectTo($canonicalPath);
     }
-    if (!$page && !$mealPage) {
+    if (!$page && !$mealPage && !$routinePage) {
         http_response_code($blocked && ($_SERVER['REDIRECT_STATUS'] ?? '') === '403' ? 403 : 404);
     }
     $menu = KubusHome::menuData($settings);
     $title = ($page['title_seo'] ?? '') ?: ($page ? ($home ? $page['title'] : $page['title'] . ' | Kubuś Puchatek') : ($mealPage ? 'Jadłospis | Kubuś Puchatek' : 'Nie znaleziono strony | Kubuś Puchatek'));
+    if ($routinePage) {
+        $title = 'Ramowy rozkład dnia ' . KubusResources::ROUTINE_AGE . ' | Kubuś Puchatek';
+    }
     $description = $page['description'] ?? '';
     $indexable = $canonicalPath !== '' && ($settings['site_ready'] ?? '') === '1' && empty($page['is_hide']);
     $pageNumber = max(1, min(1000, filter_var($_GET['strona'] ?? '', FILTER_VALIDATE_INT) ?: 1));
@@ -95,6 +110,7 @@ try {
         $title = 'Nie znaleziono strony | Kubuś Puchatek';
         $page = null;
         $home = false;
+        $routinePage = false;
     }
     // The list a page belongs to, for the breadcrumb trail (not shown for the home page).
     $parentPage = $page && !empty($page['parent_id']) ? (CmsContent::query(

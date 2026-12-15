@@ -50,6 +50,7 @@ else: ?>
                 <?php if ($galleryImages): ?><script type="application/json" id="photo-gallery-sizes"><?= json_encode($galleryImages, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) ?></script><?php endif ?>
             </article>
         <?php endif ?>
+        <?php if (!empty($showSchedule)): require __DIR__ . '/schedule-content.php'; endif ?>
         <?php if ($children && !$offerPage):
             // A card does not repeat the list title: "Kadra - Jan Kowalski" under "Kadra" reads "Jan Kowalski".
             $cardTitle = fn($title) => preg_replace('/^' . preg_quote($page['title'], '/') . '\s*[-:\x{2013}]\s+/u', '', $title) ?: $title;

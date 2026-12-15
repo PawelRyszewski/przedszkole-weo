@@ -7,6 +7,7 @@ $root = dirname(__DIR__);
 $asset = realpath($root . $decodedPath);
 $allowedStatic = preg_match('~^/(?:utils/(?:css|js|images|vendor)/|uploads/|admin/utils/(?:tinymice|vendor)/|admin/utils/(?:(?:panel|meal-export)\.(?:css|js)|library\.css)$|robots\.txt$)~D', $decodedPath);
 if ($asset && is_file($asset) && str_starts_with($asset, $root . '/') && $allowedStatic
+    && !preg_match('~^/uploads/dokumenty-panelu(?:/|$)~i', $decodedPath)
     && !preg_match('~(?:^|/)\.|\.(?:php[0-9]?|phtml|phar|cgi|pl|sh)(?:\.|$)~i', $decodedPath)) {
     return false;
 }
@@ -23,7 +24,7 @@ if (preg_match('~^/admin(?:/(cms|przypomnij-haslo|zmien-haslo|index\.php)?)?(?:/
     require $root . '/admin/index.php';
     return true;
 }
-if (preg_match('~^/(?:CLASS|database|docs|templates|scripts|phpmailer|wzorzec|szablon|stopka|tests)(?:/|$)|(?:^|/)\.|^/admin/|^/(?:env(?:\.example)?|bootstrap)\.php$~iD', $decodedPath)) {
+if (preg_match('~^/(?:CLASS|database|docs|templates|scripts|phpmailer|wzorzec|szablon|stopka|tests|uploads/dokumenty-panelu)(?:/|$)|(?:^|/)\.|^/admin/|^/(?:env(?:\.example)?|bootstrap)\.php$~iD', $decodedPath)) {
     $_SERVER['REDIRECT_STATUS'] = '403';
 }
 require $root . '/index.php';

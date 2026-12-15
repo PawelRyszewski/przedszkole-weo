@@ -2,5 +2,7 @@
 /admin/templates_c/
 /admin/cache/
 /uploads/media/
+/uploads/dokumenty-panelu/*
+!/uploads/dokumenty-panelu/.htaccess
 /.local/
 /uploads/thumb/media/

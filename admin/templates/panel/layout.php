@@ -24,6 +24,7 @@ $primaryActions = [
 <link rel="stylesheet" href="/utils/css/meal-week.css?v=1">
 <link rel="stylesheet" href="/admin/utils/meal-export.css?v=1">
 <?php endif ?>
+<?php if (isset(KubusResources::SCHEDULES[$this->section])): ?><link rel="stylesheet" href="/utils/css/parent-resources.css?v=1"><?php endif ?>
 <?php if (in_array($this->section, ['menu'], true) && !$this->editing): ?><script src="/admin/utils/vendor/sortable/Sortable.min.js?v=1.15.6" defer></script>
 <?php endif ?>
 <script src="/admin/utils/panel.js?v=<?= self::VERSION ?>" defer></script>
@@ -66,7 +67,7 @@ $primaryActions = [
   </header>
   <?php if ($this->flash): ?><div class="pt-alert pt-alert-success" role="status"><?= $this->e($this->flash) ?></div><?php endif ?>
   <?php if ($this->error): ?><div class="pt-alert pt-alert-error" role="alert"><?= $this->e($this->error) ?></div><?php endif ?>
-  <?php require __DIR__ . '/' . $this->section . '.php'; ?>
+  <?php require __DIR__ . '/' . (isset(KubusResources::SCHEDULES[$this->section]) ? 'schedule' : $this->section) . '.php'; ?>
  </main>
  <?php if ((in_array($this->section, ['pages', 'meals'], true) || ($this->section === 'galleries' && $this->record)) && CmsMedia::galleryId(CmsContent::db())) { require __DIR__ . '/media-picker.php'; } ?>
 </div>

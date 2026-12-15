@@ -34,16 +34,17 @@ async function createPdf(menu, fontFiles) {
   if (!window.jspdf?.jsPDF) await loadScript('jspdf.min.js');
   const { jsPDF } = window.jspdf;
   if (typeof jsPDF.API.autoTable !== 'function') await loadScript('autotable.min.js');
-  const pdf = new jsPDF({orientation: 'landscape', format: 'a4', putOnlyUsedFonts: true, compress: true});
+  const pdf = new jsPDF({orientation: menu.orientation ?? 'landscape', format: 'a4', putOnlyUsedFonts: true, compress: true});
   fonts.forEach(([filename, style], index) => {
     pdf.addFileToVFS(filename, fontFiles[index]);
     pdf.addFont(filename, 'DejaVu Sans', style);
   });
 
-  pdf.setProperties({title: 'Jadłospis'});
+  const title = menu.title ?? 'Jadłospis';
+  pdf.setProperties({title});
   pdf.setFont('DejaVu Sans', 'bold');
   pdf.setFontSize(20);
-  pdf.text('Jadłospis', 12, 19);
+  pdf.text(title, 12, 19);
   if (menu.period) {
     pdf.setFontSize(11);
     pdf.text(menu.period, 12, 26);
@@ -89,7 +90,7 @@ download.addEventListener('click', async () => {
     pdf.save(menu.filename);
     status.textContent = 'PDF jest gotowy do pobrania.';
   } catch (error) {
-    console.error('Nie udało się przygotować PDF jadłospisu.', error);
+    console.error('Nie udało się przygotować PDF.', error);
     status.textContent = 'Nie udało się pobrać PDF. Spróbuj ponownie lub wybierz Drukuj.';
   } finally {
     download.disabled = false;

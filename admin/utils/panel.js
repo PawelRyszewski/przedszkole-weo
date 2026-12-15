@@ -1006,19 +1006,54 @@ if (menuTarget && menuLink) {
 }
 
 const mealEditor = document.querySelector("[data-meal-editor]");
-if (mealEditor) {
-  const updateMealMode = () => {
-    const mode = mealEditor.elements.mode.value;
-    mealEditor.querySelectorAll("[data-meal-mode]").forEach((section) => {
-      const inactive = section.dataset.mealMode !== mode;
+const scheduleEditor = document.querySelector("[data-schedule-editor]");
+[[mealEditor, "data-meal-mode"], [scheduleEditor, "data-schedule-mode"]].forEach(([editor, attribute]) => {
+  if (!editor) return;
+  const updateMode = () => {
+    const mode = editor.elements.mode.value;
+    editor.querySelectorAll(`[${attribute}]`).forEach((section) => {
+      const inactive = section.getAttribute(attribute) !== mode;
       section.hidden = inactive;
       section.disabled = inactive;
     });
   };
-  mealEditor.addEventListener("change", (event) => {
-    if (event.target.name === "mode") updateMealMode();
+  editor.addEventListener("change", (event) => {
+    if (event.target.name === "mode") updateMode();
   });
-  updateMealMode();
+  updateMode();
+});
+
+if (scheduleEditor) {
+  const rows = scheduleEditor.querySelector("[data-schedule-rows]");
+  const template = scheduleEditor.querySelector("[data-schedule-template]");
+  const add = scheduleEditor.querySelector("[data-schedule-add]");
+  const updateRows = () => {
+    Array.from(rows.children).forEach((row, index) => {
+      row.querySelector("[data-schedule-row-number]").textContent = index + 1;
+      const remove = row.querySelector("[data-schedule-remove]");
+      remove.hidden = false;
+      remove.setAttribute("aria-label", `Usuń wiersz ${index + 1}`);
+      row.querySelectorAll("[data-schedule-cell]").forEach((cell) => {
+        cell.name = `rows[${index}][${cell.dataset.scheduleCell}]`;
+      });
+    });
+    add.disabled = rows.childElementCount >= Number(scheduleEditor.dataset.rowLimit);
+  };
+  add.hidden = false;
+  add.addEventListener("click", () => {
+    rows.append(template.content.cloneNode(true));
+    updateRows();
+    rows.lastElementChild.querySelector("textarea").focus();
+  });
+  rows.addEventListener("click", (event) => {
+    if (!event.target.closest("[data-schedule-remove]")) return;
+    const row = event.target.closest("[data-schedule-row]");
+    const next = row.nextElementSibling || row.previousElementSibling;
+    row.remove();
+    updateRows();
+    (next?.querySelector("textarea") || add).focus();
+  });
+  updateRows();
 }
 
 const mediaPageSize = document.querySelector("[data-media-page-size]");

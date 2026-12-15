@@ -10,6 +10,8 @@ class CmsAdmin
         'dashboard' => ['Pulpit', 'Zarządzaj stroną przedszkola.'],
         'settings' => ['Strona główna', 'Zmieniaj powitanie, ważne informacje i widoczność poszczególnych bloków.'],
         'meals' => ['Jadłospis', 'Wybierz grafikę lub tabelę i ustaw daty obowiązywania.'],
+        'activity-plan' => ['Plan zajęć', 'Ustaw rok i opublikuj tygodniowy plan zajęć.'],
+        'daily-routine' => ['Ramowy rozkład dnia', 'Opublikuj rozkład dnia dla grup Kangurki i Sowy.'],
         'pages' => ['Podstrony', 'Treść, publikacja oraz metadane podstron.'],
         'media' => ['Media', 'Zdjęcia i grafiki dostępne w edytorze oraz na podstronach.'],
         'galleries' => ['Galerie', 'Twórz albumy i zarządzaj zdjęciami w publicznej galerii.'],
@@ -32,7 +34,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261211-spojnosc-panelu';
+    public const VERSION = '20261215-materialy-dla-rodzicow';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
     public $section;
@@ -67,6 +69,8 @@ class CmsAdmin
     // Extra data for background requests (editor image uploads, photo order).
     private $payload = [];
     private $retiredImages = [];
+    private string $newDocument = '';
+    private string $retiredDocument = '';
 
     public function __construct()
     {
@@ -83,13 +87,16 @@ class CmsAdmin
         $this->section = is_string($section) && isset(self::SECTIONS[$section]) ? $section : 'dashboard';
         if (!is_string($_SESSION['cms_csrf'] ?? null)) { $_SESSION['cms_csrf'] = bin2hex(random_bytes(32)); }
         $this->settings = CmsContent::settings();
+        if (in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true) && isset($_GET['document'])) {
+            $this->previewResource();
+        }
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             // Scripts that save in the background get JSON instead of a redirect.
             $background = ($_SERVER['HTTP_X_CMS_AJAX'] ?? '') === '1';
             try {
                 if (empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
                     http_response_code(413);
-                    throw new InvalidArgumentException('Przesłane pliki przekraczają limit serwera. Wybierz mniej lub mniejsze zdjęcia i spróbuj ponownie.');
+                    throw new InvalidArgumentException('Przesłane pliki przekraczają limit serwera. Wybierz mniejsze pliki i spróbuj ponownie.');
                 }
                 if (!is_string($_POST['csrf'] ?? null) || !hash_equals($_SESSION['cms_csrf'], $_POST['csrf'])) {
                     http_response_code(403);
@@ -117,7 +124,7 @@ class CmsAdmin
             } catch (Throwable $e) {
                 http_response_code(500);
                 error_log('Cms admin write failed: ' . $e->getMessage());
-                $this->error = 'Nie udało się zapisać zmian. Sprawdź dostęp do katalogu zdjęć lub spróbuj ponownie.';
+                $this->error = 'Nie udało się zapisać zmian. Sprawdź dostęp do katalogu plików lub spróbuj ponownie.';
             }
             if ($background) { $this->json(http_response_code(), ['error' => $this->error]); }
         }
@@ -816,9 +823,11 @@ class CmsAdmin
         } catch (Throwable $e) {
             if ($this->pdo->inTransaction()) { $this->pdo->rollBack(); }
             foreach ($this->newImages as $path) { $this->removeOwnedImage($path); }
+            KubusResources::removeUpload($this->newDocument);
             throw $e;
         }
         foreach (array_unique($this->retiredImages) as $path) { $this->removeUnreferencedImage($path); }
+        KubusResources::removeUpload($this->retiredDocument);
         $this->newImages = [];
     }
 
@@ -830,6 +839,10 @@ class CmsAdmin
             $this->saveHomeSettings();
         } elseif ($action === 'home_news' && $this->section === 'settings') {
             $this->saveHomeNews();
+        } elseif ($action === 'parent_procedure' && $this->section === 'settings') {
+            $this->saveResource(false);
+        } elseif ($action === 'parent_schedule' && isset(KubusResources::SCHEDULES[$this->section])) {
+            $this->saveResource(true);
         } elseif ($this->section === 'settings' && in_array($action, ['notice_save', 'notice_visibility', 'notice_delete'], true)) {
             $this->manageNotice($action, $id);
         } elseif ($action === 'meal_menu' && $this->section === 'meals') {
@@ -1156,6 +1169,75 @@ class CmsAdmin
     private function setting(string $key, string $value): void
     {
         $this->execute('INSERT INTO settings (setting_key,value) VALUES (?,?) ON DUPLICATE KEY UPDATE value=?', [$key, $value, $value]);
+    }
+
+    private function previewResource(): void
+    {
+        $slug = $_GET['document'];
+        if (is_string($slug) && $this->section === 'settings' && isset(KubusResources::PROCEDURES[$slug])) {
+            $data = KubusResources::procedure($this->settings, $slug);
+        } elseif (isset(KubusResources::SCHEDULES[$this->section]) && $slug === KubusResources::SCHEDULES[$this->section]['slug']) {
+            $data = KubusResources::schedule($this->settings, $this->section);
+        } else {
+            return;
+        }
+        // The panel's HTML buffer adds tokens to forms. Keep document bytes intact.
+        ob_end_clean();
+        KubusResources::serve($slug, $data['file'], false);
+    }
+
+    private function saveResource(bool $isSchedule): void
+    {
+        $key = $isSchedule ? $this->section : $this->text('resource', 80);
+        if (!$isSchedule && !isset(KubusResources::PROCEDURES[$key])) {
+            throw new InvalidArgumentException('Wybierz właściwą procedurę.');
+        }
+        $setting = KubusResources::settingKey($key);
+        $this->execute("INSERT IGNORE INTO settings (setting_key,value) VALUES (?,'')", [$setting]);
+        $this->settings[$setting] = (string) $this->execute('SELECT value FROM settings WHERE setting_key=? FOR UPDATE', [$setting])->fetchColumn();
+        $data = $isSchedule ? KubusResources::schedule($this->settings, $key) : KubusResources::procedure($this->settings, $key);
+        $slug = $isSchedule ? KubusResources::SCHEDULES[$key]['slug'] : $key;
+        $data['visible'] = $this->checked('resource_visible') === 1;
+        if ($isSchedule) {
+            $mode = $_POST['mode'] ?? null;
+            if (!in_array($mode, ['table', 'file'], true)) {
+                throw new InvalidArgumentException('Wybierz format tabeli lub dokumentu.');
+            }
+            $data['mode'] = $mode;
+            if ($key === 'activity-plan') {
+                $year = $_POST['year'] ?? null;
+                if (!is_string($year) || !preg_match('/^20[0-9]{2}$/D', $year)) {
+                    throw new InvalidArgumentException('Podaj czterocyfrowy rok od 2000 do 2099.');
+                }
+                $data['year'] = $year;
+            }
+            if ($mode === 'table') {
+                $data['rows'] = KubusResources::validateRows($_POST['rows'] ?? [], count(KubusResources::SCHEDULES[$key]['columns']));
+                if ($data['visible'] && !$data['rows']) {
+                    throw new InvalidArgumentException('Dodaj co najmniej jeden wiersz przed wyświetleniem tabeli na stronie.');
+                }
+            }
+        }
+        if (!$isSchedule || $data['mode'] === 'file') {
+            $file = $_FILES['resource_file'] ?? [];
+            if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                $this->newDocument = KubusResources::upload($file);
+                $this->retiredDocument = $data['file'];
+                $data['file'] = $this->newDocument;
+            }
+            if ($data['visible'] && KubusResources::filePath($slug, $data['file']) === '') {
+                throw new InvalidArgumentException('Wgraj dokument przed wyświetleniem go na stronie.');
+            }
+        }
+        $value = json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if (strlen($value) > 60000) {
+            throw new InvalidArgumentException('Tabela jest za obszerna. Skróć treść lub wgraj dokument.');
+        }
+        $this->setting($setting, $value);
+        $this->message = $isSchedule ? 'Rozkład został zapisany.' : 'Procedura została zapisana.';
+        if (!$isSchedule) {
+            $this->redirect = '/admin/cms?section=settings#home-procedures';
+        }
     }
 
     private function saveHomeNews(): void

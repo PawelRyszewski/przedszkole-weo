@@ -196,3 +196,20 @@ Jadłospis i trzy skróty tworzą jedną siatkę. Niżej są „Ważne informacj
 Na stronie publicznej próg 2000 px oznacza szerokość okna w pikselach CSS. Powyżej tego progu kontener używa limitu 1920 px, a większy bazowy rozmiar czcionki skaluje elementy wyrażone w `rem`. Sprawdzono stronę główną, O przedszkolu, Ofertę, Kontakt, Jadłospis i jego okno w Chromium przy szerokościach 390–3840 px.
 
 Powyżej tego samego progu miś po prawej zajmuje 94% wysokości nagłówka i zachowuje proporcje ilustracji.
+
+## Materiały dla rodziców
+
+Pod skrótami strony głównej znajdują się dwie procedury, plan zajęć i rozkład dnia 5- i 6-latków. Plan tygodniowy jest częścią istniejącej podstrony w ofercie edukacyjnej. Tabela rozkładu obejmuje część „Kangurki i Sowy” z dostarczonego ODT. Oryginał ODT zawiera również rozkład drugiej grupy wiekowej i jest dostępny w panelu obok oryginału DOCX z planem zajęć. Wydruk i PDF tabeli zajęć mają orientację poziomą, a wydruk i PDF rozkładu dnia pionową.
+
+Panel zapisuje tryb, widoczność, plik, dane tabeli oraz rok planu w kluczach `parent_resource_*` tabeli `settings`. Pliki źródłowe i domyślne tabele są dostarczane z widokami. Dokumenty przesłane w panelu trafiają do `uploads/dokumenty-panelu/`. CMS udostępnia publicznie widoczne procedury i aktualnie wybrany dokument planu lub rozkładu. Kopia zapasowa tej funkcji obejmuje bazę i katalog przesłanych dokumentów.
+
+Na osobnej bazie sprawdzono zapis tabeli i roku, przełączanie formatów, podmianę PDF, przesyłanie DOCX i ODT, odrzucenie pliku o błędnym formacie, widoczność przycisków oraz wydruk i pobranie PDF. Test układu jest w `tests/parent-resources.cjs` i korzysta z Playwright oraz zmiennych `BASE_URL` i `CHROMIUM_PATH`. Uruchamia się go na lokalnej instalacji z początkowymi materiałami.
+
+Sumy SHA-256 oryginałów w `templates/kubus/resources/`
+
+| Plik | SHA-256 |
+|---|---|
+| `procedura-postepowania-z-dzieckiem-przejawiajacym-agresje.pdf` | `c93a912c12fa5686e8a2cdc5ffbe07b74c62d7c065d3643ca82d6db72a74e2bc` |
+| `procedura-powypadkowa.pdf` | `be2259af54070cdcb9164348ff0bb4f8045e1006548689f51a1e4a0b3236abd4` |
+| `plan-zajec.docx` | `0915e54795448bd3370159b995ec3768090a9254eb8759d421085c1db325447c` |
+| `ramowy-rozklad-dnia.odt` | `202fbb1ce33847c24a3ca3e80ec4f2e156b7d56627fcab2e5bfb6b8893449ac0` |

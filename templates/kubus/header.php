@@ -4,10 +4,10 @@
 <!-- LAYERS:site-header:back --><!-- /LAYERS:site-header:back -->
 <div class="wrap sec__content">
 <div class="header-inner">
-<a aria-label="Prywatne Przedszkole Publiczne Kubuś Puchatek, strona główna" class="brand" href="/">
+<a aria-label="<?= e($brandName) ?>, strona główna" class="brand" href="/">
     <span aria-hidden="true" class="brand__mark"><span></span><span></span><span></span><span></span></span>
     <span class="brand__type">
-        <strong><span class="brand__category">Prywatne Przedszkole Publiczne</span><span class="brand__name">Kubuś Puchatek</span></strong>
+        <strong><?php if ($brandCategory !== ''): ?><span class="brand__category"><?= e($brandCategory) ?></span><?php endif ?><span class="brand__name"><?= e($brandCategory !== '' ? 'Kubuś Puchatek' : $brandName) ?></span></strong>
         <span>Grodzisk Mazowiecki</span>
     </span>
 </a>
