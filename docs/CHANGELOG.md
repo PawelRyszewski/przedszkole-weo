@@ -2,8 +2,8 @@
 
 ## 2026-12-15
 
+- Na liście podstron można usuwać pojedyncze lub zaznaczone pozycje. Ekran potwierdzenia pokazuje tytuły i adresy. Panel sprawdza zaznaczenie jeszcze raz przed zapisem i zachowuje zdjęcia oraz niezaznaczone podstrony podrzędne.
 - Lista podstron pozwala wybrać 25, 50, 100 lub wszystkie wyniki. Panel zapamiętuje wybór niezależnie od Mediów i Galerii.
-
 - W zakładce „Plan zajęć” można edytować opis nad tabelą lub dokumentem. Obie zakładki, „Plan zajęć” i „Podstrony”, korzystają z tej samej treści i ostrzegają o konflikcie edycji.
 - W „Ramowym rozkładzie dnia” można zmienić lub ukryć podpis grup na stronie, w PDF i na wydruku tabeli.
 - Po porównaniu z DOCX uzupełniono rok szkolny 2026/2027 i nazwę wydawnictwa WSiP w opisie planu. Panel obsługuje pojedynczy rok i rok szkolny. Migracja `20261215-plan-zajec.sql` pomija opisy zmienione w CMS. Sprawdzono ponowny import i oba pakiety pełnej instalacji.

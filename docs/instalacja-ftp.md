@@ -283,3 +283,7 @@ Wgraj kolejno `admin/utils/panel.js`, `CLASS/CmsAdmin.class.php`, `admin/templat
 ## Liczba wyników w Podstronach
 
 Wgraj `admin/utils/panel.css`, `CLASS/CmsAdmin.class.php` i `admin/templates/panel/pages.php`. Zmiana nie wymaga SQL ani zmian konfiguracji.
+
+## Usuwanie podstron
+
+Wgraj `admin/utils/panel.css`, `CLASS/CmsAdmin.class.php` oraz `admin/templates/panel/pages.php`. Te same trzy pliki zawierają też wybór liczby wyników. Nie trzeba importować SQL ani zmieniać konfiguracji. Aby sprawdzić wdrożenie bez usuwania danych, zaznacz dwie pozycje, kliknij „Usuń zaznaczone”, sprawdź tytuły i wybierz „Anuluj”.

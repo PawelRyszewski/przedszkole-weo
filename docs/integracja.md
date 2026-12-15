@@ -19,6 +19,8 @@
 - **Strona główna → Teksty i kontakt** ma jeden zestaw pól używany w stopce całej witryny. Dane początkowe potwierdzono ponownie 10.12.2026 na stronie [Kontakt](https://kubuspuchatek-grodzisk.pl/kontakt.php).
 - **Podstrony** umożliwiają wyszukanie wpisów, edycję treści, zmianę publikacji i edycję SEO. Importowane adresy są stałe. **Menu** i **Media** służą do obsługi odnośników oraz zdjęć.
 - Pole „Na stronie” ustawia liczbę podstron na liście. Domyślnie panel wyświetla 25 wyników. Przeglądarka zapamiętuje wybór przez rok. Zmiana limitu zachowuje kategorię i wyszukiwanie, a listę otwiera od pierwszej strony.
+- W „Podstronach” przycisk „Usuń” dotyczy tylko danego wiersza. „Zaznacz stronę” obejmuje dostępne pozycje z bieżącej strony wyników. Aby wybrać wszystkie pasujące podstrony, ustaw najpierw „Wszystkie” w polu „Na stronie”. Zmiana filtrów lub strony wyników rozpoczyna nowe zaznaczenie.
+- „Usuń na stałe” usuwa wskazane podstrony, przypisania do grup, statystyki, przekierowania i powiązane wpisy menu oraz aktualizuje ręczny wybór aktualności. Sprawdź osobno odnośniki wpisane w treści. Zdjęcia zostają w Mediach. Niezaznaczone podstrony podrzędne tracą przypisanie do usuniętej strony. Panel chroni stronę główną, główne strony Galerii i aktualności („Dla rodziców”) oraz Plan zajęć. Albumami zarządza się w „Galeriach”.
 
 ## Obrazy
 

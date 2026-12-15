@@ -46,6 +46,10 @@ Przed uznaniem zmiany układu za gotową:
 - stany: pusta lista, lista z wieloma stronami, otwarty i zamknięty formularz w `details`, komunikat błędu po zapisie;
 - zrzuty całej strony zniekształcają elementy przyklejone (menu boczne, pasek zapisu), więc ich położenie oceniaj na zrzucie okna.
 
+## Lista podstron
+
+Test `node tests/admin-pages.cjs` wymaga lokalnej instalacji z danymi startowymi, zmiennej `BASE_URL` i identyfikatora zalogowanej sesji testowej w `CMS_SESSION_ID`. Opcjonalnie można wskazać `CHROMIUM_PATH`. Test przechodzi przez limity, zaznaczanie klawiaturą i dotykiem, listę pustą, podgląd usuwania oraz anulowanie. Kończy się przed trwałym usunięciem danych.
+
 ## Znane ograniczenia
 
 - Nie sprawdzono przeglądarek Safari i Firefox ani rzeczywistych urządzeń.

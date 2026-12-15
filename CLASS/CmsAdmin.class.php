@@ -36,7 +36,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261215-limit-podstron';
+    public const VERSION = '20261215-usuwanie-podstron';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
     public $section;
@@ -51,6 +51,7 @@ class CmsAdmin
     public $records = [];
     // The list of own subpages: one page of rows, the chosen group, search and counts.
     public $pageList = [];
+    public array $pageDeletion = [];
     public array $pageGroups = [];
     public const PAGE_LIMITS = ['25' => '25', '50' => '50', '100' => '100', 'all' => 'Wszystkie'];
     public const PAGE_GROUPS = ['all' => 'Wszystkie', 'offer' => 'Oferta edukacyjna', 'articles' => 'Aktualności i kronika', 'other' => 'Pozostałe'];
@@ -103,6 +104,10 @@ class CmsAdmin
                 if (!is_string($_POST['csrf'] ?? null) || !hash_equals($_SESSION['cms_csrf'], $_POST['csrf'])) {
                     http_response_code(403);
                     throw new InvalidArgumentException('Sesja formularza wygasła. Odśwież stronę i spróbuj ponownie.');
+                }
+                if ($this->section === 'pages' && ($_POST['action'] ?? '') === 'delete_page') {
+                    $this->pageDeletion = $this->pagesForDeletion(false);
+                    return;
                 }
                 $this->save();
                 if ($background) { $this->json(200, ['message' => $this->message] + $this->payload); }
@@ -367,6 +372,10 @@ class CmsAdmin
     // Address of the subpage list with the current group, search and page, changed as given.
     public function pageListQuery(array $change = [])
     {
+        if (!$this->pageList) {
+            $filters = array_intersect_key($_GET, array_flip(['group', 'page_group', 'q', 'page', 'per_page']));
+            return '/admin/cms?' . http_build_query(['section' => 'pages'] + array_filter($filters, 'is_string'));
+        }
         $list = $this->pageList;
         $query = array_filter(['section' => 'pages', 'group' => $list['group'] ?? 'all', 'q' => $list['q'] ?? '', 'page' => $list['page'] ?? 1, 'per_page' => $list['per_page'] ?? ''], fn($value, $key) => !($key === 'group' && $value === 'all') && $value !== '' && !($key === 'page' && (int) $value === 1), ARRAY_FILTER_USE_BOTH);
         $query = array_filter(array_replace($query, $change), fn($value) => $value !== null && $value !== '');
@@ -922,13 +931,8 @@ class CmsAdmin
             if (!isset($_FILES['file'])) { throw new InvalidArgumentException('Wybierz zdjęcie do wstawienia.'); }
             $this->payload = ['location' => $this->upload($_FILES['file'], ['image'], $this->uploadCategory('media_category'))];
             $this->message = 'Zdjęcie dodane do treści.';
-        } elseif ($action === 'delete_page' && $this->section === 'pages') {
-            $row = $this->editableSubpage($id);
-            if (!empty($row['route']) || $this->isHiddenPage($row)) { throw new InvalidArgumentException('Tej strony nie można usunąć, bo korzysta z niej strona serwisu.'); }
-            $this->execute('UPDATE pages SET parent_id=NULL WHERE parent_id=?', [$id]);
-            $this->execute("DELETE FROM pages WHERE id=? AND type='subpage'", [$id]);
-            if (CmsSite::menuRows() !== null) { $this->execute("DELETE FROM menu_items WHERE kind='page' AND target=?", [(string) $id]); }
-            $this->message = 'Podstrona „' . $row['title'] . '” usunięta.';
+        } elseif ($action === 'delete_pages' && $this->section === 'pages') {
+            $this->deletePages();
         } elseif ($action === 'user_add' && $this->section === 'users') {
             $login = $this->required('login', 255);
             if (!filter_var($login, FILTER_VALIDATE_EMAIL)) { throw new InvalidArgumentException('Login musi być adresem e-mail. Dzięki temu można samodzielnie odzyskać hasło.'); }
@@ -1040,6 +1044,67 @@ class CmsAdmin
         } else {
             throw new InvalidArgumentException('Nieznana operacja.');
         }
+    }
+
+    public function canDeletePage(array $row): bool
+    {
+        // These pages supply the public gallery, news feed and activity plan.
+        return empty($row['route']) && $row['type'] === 'subpage'
+            && !in_array(rtrim($this->pageLink($row), '/'), [
+                '', '/galeria', '/aktualnosci', rtrim(KubusResources::SCHEDULES['activity-plan']['url'], '/'),
+            ], true);
+    }
+
+    private function pagesForDeletion(bool $lock): array
+    {
+        if (!$lock && isset($_POST['single_page'])) {
+            $ids = [$_POST['single_page']];
+        } elseif (isset($_POST['page_ids_json'])) {
+            $ids = json_decode($this->text('page_ids_json', 200000), true, 2);
+        } else {
+            $ids = isset($_POST['pages_complete']) ? ($_POST['page_ids'] ?? []) : [];
+        }
+        if (!is_array($ids) || !array_is_list($ids) || !$ids || count($ids) > 10000) {
+            throw new InvalidArgumentException('Zaznacz podstrony do usunięcia. Jeśli lista jest zbyt długa, wybierz mniej pozycji.');
+        }
+        $ids = array_values(array_unique(array_map(fn($id) => $this->id($id, false), $ids)));
+        $marks = implode(',', array_fill(0, count($ids), '?'));
+        $rows = $this->execute(
+            "SELECT id, title, type, route, url, public_path, parent_id, is_published, SHA2(content,256) AS content_hash
+             FROM pages WHERE id IN ($marks) ORDER BY id" . ($lock ? ' FOR UPDATE' : ''), $ids
+        )->fetchAll(PDO::FETCH_ASSOC);
+        if (count($rows) !== count($ids)) {
+            throw new InvalidArgumentException('Lista podstron zmieniła się. Sprawdź zaznaczenie i spróbuj ponownie.');
+        }
+        $gallery = $this->albumRoot();
+        foreach ($rows as $row) {
+            if (!$this->canDeletePage($row) || ($gallery && (int) $row['parent_id'] === $gallery)) {
+                throw new InvalidArgumentException('Wśród wybranych pozycji jest strona systemowa lub album. Nie usunięto żadnej podstrony.');
+            }
+        }
+        return $rows;
+    }
+
+    private function deletePages(): void
+    {
+        $rows = $this->pagesForDeletion(true);
+        if (($_POST['selection_version'] ?? '') !== hash('sha256', serialize($rows))) {
+            throw new InvalidArgumentException('Wybrane podstrony zmieniły się od czasu potwierdzenia. Sprawdź je ponownie.');
+        }
+        $ids = array_column($rows, 'id');
+        $marks = implode(',', array_fill(0, count($ids), '?'));
+        $this->execute("UPDATE pages SET parent_id=NULL WHERE parent_id IN ($marks)", $ids);
+        $this->execute("DELETE FROM menu_items WHERE kind='page' AND target IN ($marks)", $ids);
+        $this->execute("DELETE FROM url_aliases WHERE target_page_id IN ($marks)", $ids);
+        $selection = $this->execute("SELECT value FROM settings WHERE setting_key='home_news_selection' FOR UPDATE")->fetchColumn();
+        $news = json_decode($selection ?: '', true);
+        if (is_array($news['articles'] ?? null) && array_intersect($news['articles'], $ids)) {
+            $news['articles'] = array_values(array_diff($news['articles'], $ids));
+            $this->setting('home_news_selection', json_encode($news, JSON_THROW_ON_ERROR));
+        }
+        $this->execute("DELETE FROM pages WHERE type='subpage' AND id IN ($marks)", $ids);
+        $this->message = 'Usunięto ' . $this->plural(count($ids), 'podstronę', 'podstrony', 'podstron') . '.';
+        $this->redirect = $this->pageListQuery();
     }
 
     private function savePageGroup(int $pageId): void
