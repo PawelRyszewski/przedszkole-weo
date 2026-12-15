@@ -58,6 +58,9 @@ $checked = fn($name, $value) => $this->error ? isset($_POST[$name]) : !empty($va
     <section class="pt-panel">
         <h2>Treść strony</h2>
         <label for="content">Treść</label>
+        <?php if ($fixedPath === KubusResources::SCHEDULES['activity-plan']['url']): ?>
+            <input type="hidden" name="content_version" value="<?= $this->field('content_version', hash('sha256', (string) $this->record['content'])) ?>">
+        <?php endif ?>
         <div class="pt-editor-media-category">
             <label for="editor-upload-category">Kategoria nowych obrazów w edytorze</label>
             <select id="editor-upload-category">

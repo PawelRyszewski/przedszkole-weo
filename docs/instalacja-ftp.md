@@ -271,3 +271,11 @@ Wgraj `CLASS/CmsContent.class.php` i `admin/utils/meal-export.js`, następnie `a
 2. Po wykonaniu kopii bazy zaimportuj w phpMyAdmin `database/aktualizacje/20261215-plan-zajec.sql`. Aktualizacja uzupełnia wydawnictwo WSiP w opisie podstrony „Plan zajęć” po aktualizacji opisów oferty. Jeśli skrypt zgłosi pominięcie zmodyfikowanej treści, sprawdź w panelu pierwszy akapit podstrony. Dokument źródłowy wymienia „wydawnictw WSiP oraz Mac”.
 
 Do nowej instalacji służą pełne pakiety `database/instalacja.sql` i `database/instalacja.sql.gz`. Po imporcie każdy zawiera 15 tabel, w tym 1178 rekordów w `pages`, 4955 w `images` i 27 w `settings`, w tym 9 znaczników migracji. Zmiana działa z dotychczasową konfiguracją.
+
+## Podpis grup w ramowym rozkładzie dnia
+
+Wgraj `utils/css/parent-resources.css`, `admin/utils/meal-export.js`, `templates/kubus/resources/defaults.php`, `CLASS/KubusResources.class.php` oraz `CLASS/CmsAdmin.class.php`. Następnie wgraj `templates/kubus/schedule-content.php`, `templates/kubus/schedule-export.php`, `templates/kubus/layout.php`, `admin/templates/panel/schedule.php` i `admin/templates/panel/layout.php`. Aktualizacja działa bez importu SQL i zmian konfiguracji.
+
+## Edycja opisu nad planem zajęć
+
+Wgraj kolejno `admin/utils/panel.js`, `CLASS/CmsAdmin.class.php`, `admin/templates/panel/layout.php`, `admin/templates/panel/page-editor.php` i `admin/templates/panel/schedule.php`. Sprawdź, czy w zakładce „Plan zajęć” widać dotychczasowe akapity z podstrony. Aktualizacja działa bez importu SQL i zmian konfiguracji.

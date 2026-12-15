@@ -1156,6 +1156,38 @@ if (imageTemplate) {
   });
 }
 
+const simpleEditorOptions = {
+  language: "pl",
+  menubar: false,
+  branding: false,
+  elementpath: false,
+  height: 240,
+  toolbar_mode: "wrap",
+  plugins: "lists link paste",
+  toolbar: "undo redo | bold italic | bullist numlist | link unlink | removeformat",
+  paste_as_text: true,
+  convert_urls: false,
+};
+
+const planDescription = document.getElementById("plan-description");
+if (planDescription && window.tinymce) {
+  window.tinymce.init({
+    ...simpleEditorOptions,
+    target: planDescription,
+    setup(editor) {
+      editor.on("init", () => {
+        // TinyMCE normalizes HTML on load. Saving the table alone must leave the page untouched.
+        const initial = editor.getContent();
+        planDescription.form.addEventListener("formdata", ({formData}) => {
+          if (!planDescription.hasAttribute("data-retry") && editor.getContent() === initial) {
+            formData.delete(planDescription.name);
+          }
+        });
+      });
+    },
+  });
+}
+
 document.querySelectorAll("[data-notice-editor]").forEach((area) => {
   const form = area.form;
   const details = form.closest("details");
@@ -1253,17 +1285,8 @@ document.querySelectorAll("[data-notice-editor]").forEach((area) => {
     if (!details.open) return;
     details.removeEventListener("toggle", start);
     window.tinymce.init({
+      ...simpleEditorOptions,
       target: area,
-      language: "pl",
-      menubar: false,
-      branding: false,
-      elementpath: false,
-      height: 240,
-      toolbar_mode: "wrap",
-      plugins: "lists link paste",
-      toolbar: "undo redo | bold italic | bullist numlist | link unlink | removeformat",
-      paste_as_text: true,
-      convert_urls: false,
       setup(editor) {
         editor.on("init", () => {
           richText = editor;

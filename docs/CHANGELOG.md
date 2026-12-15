@@ -2,6 +2,8 @@
 
 ## 2026-12-15
 
+- W zakładce „Plan zajęć” można edytować opis nad tabelą lub dokumentem. Obie zakładki, „Plan zajęć” i „Podstrony”, korzystają z tej samej treści i ostrzegają o konflikcie edycji.
+- W „Ramowym rozkładzie dnia” można zmienić lub ukryć podpis grup na stronie, w PDF i na wydruku tabeli.
 - Po porównaniu z DOCX uzupełniono rok szkolny 2026/2027 i nazwę wydawnictwa WSiP w opisie planu. Panel obsługuje pojedynczy rok i rok szkolny. Migracja `20261215-plan-zajec.sql` pomija opisy zmienione w CMS. Sprawdzono ponowny import i oba pakiety pełnej instalacji.
 - Odnośniki do PDF w procedurach, planach, treściach i eksporcie korzystają z `target="_blank"`. Podgląd otwiera się w nowej karcie, a przycisk pobierania zapisuje plik.
 - W panelu można zmieniać nazwy czterech przycisków dla rodziców. Domyślna nazwa rozkładu to „Rozkład dnia 5 i 6-latków”.

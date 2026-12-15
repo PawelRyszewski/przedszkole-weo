@@ -45,16 +45,19 @@ async function createPdf(menu, fontFiles) {
   pdf.setFont('DejaVu Sans', 'bold');
   pdf.setFontSize(20);
   pdf.text(title, 12, 19);
+  let startY = 25;
   if (menu.period) {
     pdf.setFontSize(11);
-    pdf.text(menu.period, 12, 26);
+    const lines = pdf.splitTextToSize(menu.period, pdf.internal.pageSize.getWidth() - 24);
+    pdf.text(lines, 12, 26);
+    startY = 31 + (lines.length - 1) * 5;
   }
 
   const margin = {top: 12, right: 12, bottom: 12, left: 12};
   pdf.autoTable({
     head: [menu.head],
     body: menu.body,
-    startY: menu.period ? 31 : 25,
+    startY,
     margin,
     theme: 'grid',
     styles: {font: 'DejaVu Sans', fontSize: 10, cellPadding: 2.7, lineWidth: 0.15, lineColor: [192, 199, 186], textColor: [30, 40, 32]},

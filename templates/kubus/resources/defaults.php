@@ -12,6 +12,7 @@ return [
         ],
     ],
     'daily-routine' => [
+        'subtitle' => 'Grupy Kangurki i Sowy',
         'file' => 'ramowy-rozklad-dnia.odt',
         'rows' => [
             ['7:00–8:00', 'Schodzenie się dzieci. Zabawy swobodne w kącikach zainteresowań.'],

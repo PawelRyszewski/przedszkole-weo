@@ -49,6 +49,7 @@
   gap: .65rem 1rem;
 }
 .schedule-bar { justify-content: space-between; }
+.schedule-bar > div, .pt-schedule-print p { min-width: 0; overflow-wrap: anywhere; }
 .schedule-bar h2, .schedule-bar p { margin: 0; }
 .schedule-actions .schedule-button {
   display: inline-flex;

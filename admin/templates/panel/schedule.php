@@ -3,7 +3,7 @@ $key = $this->section;
 $type = KubusResources::SCHEDULES[$key];
 $schedule = KubusResources::schedule($this->settings, $key);
 $scheduleTitle = KubusResources::scheduleTitle($key, $schedule);
-$scheduleSubtitle = $key === 'daily-routine' ? 'Grupy Kangurki i Sowy' : '';
+$scheduleSubtitle = $schedule['subtitle'] ?? '';
 $post = $this->error && ($_POST['action'] ?? '') === 'parent_schedule';
 $postMode = $post ? ($_POST['mode'] ?? null) : null;
 $mode = in_array($postMode, ['table', 'file'], true) ? $postMode : $schedule['mode'];
@@ -62,6 +62,11 @@ $renderRow = function ($row, $index) use ($columns): void {
         <?php if ($key === 'activity-plan'): ?>
             <label for="schedule-year">Rok lub rok szkolny</label>
             <input id="schedule-year" name="year" type="text" maxlength="9" placeholder="2026 lub 2026/2027" value="<?= $this->e($post ? ($_POST['year'] ?? '') : $schedule['year']) ?>" required>
+        <?php elseif ($key === 'daily-routine'): ?>
+            <label for="schedule-subtitle">Podpis grup</label>
+            <input id="schedule-subtitle" name="subtitle" type="text" maxlength="<?= KubusResources::MAX_SUBTITLE ?>"
+                value="<?= $this->e($post ? ($_POST['subtitle'] ?? $scheduleSubtitle) : $scheduleSubtitle) ?>" aria-describedby="schedule-subtitle-help">
+            <p class="pt-help" id="schedule-subtitle-help">Podpis pojawi się pod tytułem na stronie, na wydruku i w PDF tabeli. Pozostaw puste, aby go ukryć.</p>
         <?php endif ?>
         <label class="kubus-check"><input type="checkbox" name="resource_visible" value="1" <?= ($post ? isset($_POST['resource_visible']) : $schedule['visible']) ? 'checked' : '' ?>> Pokaż na stronie</label>
         <div class="kubus-controls">
@@ -69,6 +74,17 @@ $renderRow = function ($row, $index) use ($columns): void {
             <label class="kubus-check"><input type="radio" name="mode" value="file" <?= $mode === 'file' ? 'checked' : '' ?>> Dokument</label>
         </div>
     </fieldset>
+    <?php if ($key === 'activity-plan' && $this->record):
+        $retry = $post && is_string($_POST['content'] ?? null);
+        $version = $retry ? ($_POST['content_version'] ?? '') : hash('sha256', (string) $this->record['content']);
+    ?>
+        <fieldset class="pt-panel kubus-fieldset">
+            <legend><label for="plan-description">Opis nad planem zajęć</label></legend>
+            <p class="pt-help" id="plan-description-help">Tekst pojawi się nad tabelą lub dokumentem. Ten sam opis możesz edytować w sekcji „Podstrony”.</p>
+            <input type="hidden" name="content_version" value="<?= $this->e($version) ?>">
+            <textarea id="plan-description" name="content" rows="8" aria-describedby="plan-description-help" <?= $retry ? 'data-retry' : '' ?>><?= $retry ? $this->e($_POST['content']) : $this->field('content') ?></textarea>
+        </fieldset>
+    <?php endif ?>
     <fieldset class="pt-panel kubus-fieldset" data-schedule-mode="table">
         <legend>Edycja tabeli</legend>
         <div class="pt-schedule-rows" data-schedule-rows>
