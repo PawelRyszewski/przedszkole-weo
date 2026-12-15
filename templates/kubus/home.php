@@ -24,3 +24,6 @@ $showNews = KubusHome::enabled($settings, 'news');
 </div>
 
 <?php if ($showMeal) require __DIR__ . '/meal-dialog.php'; ?>
+<?php foreach ($scheduleDialogs as $scheduleKey => $schedule): ?>
+    <?php require __DIR__ . '/schedule-dialog.php'; ?>
+<?php endforeach ?>

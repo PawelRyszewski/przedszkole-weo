@@ -208,16 +208,16 @@ html { scroll-padding-block-start:calc(var(--site-header-height, 6rem) + var(--s
 .meal-summary .icon { color:var(--green); }
 
 .meal-dialog { width:min(52rem,calc(100% - 1.5rem)); }
-.meal-dialog[open] { display:flex; flex-direction:column; overflow:hidden; }
-.meal-dialog .dialog-header { margin-bottom:var(--s4); flex:none; }
-.meal-dialog .dialog-body { overflow:auto; min-height:0; overscroll-behavior:contain; }
-.meal-dialog .dialog-body:focus-visible { outline-offset:-3px; }
-.meal-dialog h2 { margin-bottom:0; }
+:is(.meal-dialog, .schedule-dialog)[open] { display:flex; flex-direction:column; overflow:hidden; }
+:is(.meal-dialog, .schedule-dialog) .dialog-header { margin-bottom:var(--s4); flex:none; }
+:is(.meal-dialog, .schedule-dialog) .dialog-body { overflow:auto; min-height:0; overscroll-behavior:contain; }
+:is(.meal-dialog, .schedule-dialog) .dialog-body:focus-visible { outline-offset:-3px; }
+:is(.meal-dialog, .schedule-dialog) h2 { margin-bottom:0; }
 .meal-dialog .week-range, .page-banner .week-range { margin-top:var(--s2); margin-bottom:0; }
 .page-banner .week-range time { display:inline; margin:0; }
-.meal-dialog .dialog-header > div { min-width:0; }
-.meal-dialog .dialog-header form { flex:none; }
-.meal-dialog .dialog-close:hover { background:#ffdf73; }
+:is(.meal-dialog, .schedule-dialog) .dialog-header > div { min-width:0; }
+:is(.meal-dialog, .schedule-dialog) .dialog-header form { flex:none; }
+:is(.meal-dialog, .schedule-dialog) .dialog-close:hover { background:#ffdf73; }
 .week-image { margin:0; max-width:52rem; }
 .week-image img { display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:var(--r-sm); }
 .week-image figcaption { margin-top:var(--s2); }

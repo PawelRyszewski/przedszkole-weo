@@ -23,6 +23,8 @@ Panel obsługuje osoba bez znajomości HTML i CSS, dlatego każdy ekran używa t
 
 ## Decyzje układu
 
+- Okna jadłospisu, planu zajęć i rozkładu dnia korzystają ze wspólnego układu. Zamknięcie pozostaje widoczne podczas przewijania treści. Tygodniowy plan przewija się w bok na wąskim ekranie. Polecenie „Drukuj” drukuje otwartą tabelę.
+
 - Strona publiczna powyżej 2000 px szerokości okna korzysta z kontenera do 1920 px. Bazowy rozmiar czcionki skaluje się od 112,5% do 125% ustawienia przeglądarki. Typografia, ikony i odstępy oparte na `rem` rosną proporcjonalnie.
 - Strona główna: skróty i Jadłospis mają równe kolumny oraz wspólny odstęp. Przy czterech kafelkach układ ma 1, 2 lub 4 kolumny. Po „Ważnych informacjach” blok o przedszkolu i aktualności wykorzystują pełną szerokość kontenera.
 - Skróty i materiały dla rodziców tworzą jedną grupę z odstępem `--s3` między rzędami i kolumnami. Przy czterech odnośnikach siatka ma jedną kolumnę na telefonie, dwie od 38 rem i cztery od 66 rem. Przy ukryciu materiału pozostałe zajmują pełną szerokość. Tygodniowy plan przewija się wewnątrz kontenera tabeli na wąskim ekranie.

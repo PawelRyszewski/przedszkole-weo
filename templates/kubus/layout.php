@@ -51,9 +51,9 @@ $galleryImages = $page && !$home && !$mealPage && $pageNumber === 1 ? CmsPageIma
 <?php if (!$indexable): ?><meta name="robots" content="noindex,follow"><?php endif ?>
 <link rel="icon" href="/utils/images/favicon.svg" type="image/svg+xml">
 <?php foreach (['base','layers','style','wow','site'] as $stylesheet): ?>
-<link rel="stylesheet" href="/utils/css/<?= $stylesheet ?>.css?v=<?= $stylesheet === 'site' ? '14' : ($stylesheet === 'style' ? '6' : '1') ?>">
+<link rel="stylesheet" href="/utils/css/<?= $stylesheet ?>.css?v=<?= $stylesheet === 'site' ? '15' : ($stylesheet === 'style' ? '6' : '1') ?>">
 <?php endforeach ?>
-<?php if ($home || $showSchedule): ?><link rel="stylesheet" href="/utils/css/parent-resources.css?v=3"><?php endif ?>
+<?php if ($home || $showSchedule): ?><link rel="stylesheet" href="/utils/css/parent-resources.css?v=4"><?php endif ?>
 <script defer src="/utils/js/main.js?v=3"></script>
 <script defer src="/utils/js/wow.js?v=1"></script>
 <?php if (($mealPage || ($home && KubusHome::enabled($settings, 'meal'))) && $menu['mode'] === 'table'): ?>

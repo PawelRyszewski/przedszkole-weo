@@ -5,8 +5,8 @@ const baseUrl = process.env.BASE_URL || 'http://127.0.0.1:3000';
 const executablePath = process.env.CHROMIUM_PATH;
 const widths = [320, 360, 390, 768, 1024, 1440, 1920, 2560];
 const schedules = [
-  ['/oferta-edukacyjna/plan-zajec/', 4],
-  ['/ramowy-rozklad-dnia', 15],
+  ['/oferta-edukacyjna/plan-zajec/', 4, 'plan-zajec-2026-2027.pdf'],
+  ['/ramowy-rozklad-dnia', 15, 'ramowy-rozklad-dnia.pdf'],
 ];
 
 async function checkWidths(page) {
@@ -14,6 +14,13 @@ async function checkWidths(page) {
     await page.setViewportSize({ width, height: width <= 360 ? 570 : 900 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     assert.equal(overflow, false, `${page.url()} at ${width}px`);
+    const dialog = page.locator('.schedule-dialog[open]');
+    if (await dialog.count()) {
+      const bounds = await dialog.boundingBox();
+      const close = await dialog.locator('.dialog-close').boundingBox();
+      assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width);
+      assert.ok(close && close.y >= 0 && close.y + close.height <= page.viewportSize().height);
+    }
   }
 }
 
@@ -49,6 +56,31 @@ async function testPublicResources() {
       assert.ok(gaps.every(gap => gap > 0 && Math.abs(gap - gaps[0]) < 1), `Shortcut spacing at ${width}px`);
     }
 
+    for (const [path, rows, filename] of schedules) {
+      const link = page.locator(`.resource-link[href="${path}"]`);
+      await link.focus();
+      await page.keyboard.press('Enter');
+      const dialog = page.locator('.schedule-dialog[open]');
+      await dialog.waitFor();
+      assert.equal(page.url(), new URL('/', baseUrl).href);
+      assert.equal(await dialog.locator('.schedule-table tbody tr').count(), rows);
+      assert.equal(await dialog.locator('.schedule-page-link').getAttribute('href'), path);
+      await checkWidths(page);
+      assert.ok(await dialog.locator('.dialog-close').isVisible());
+      const pendingDownload = page.waitForEvent('download');
+      await dialog.getByRole('button', { name: 'Pobierz PDF' }).click();
+      const download = await pendingDownload;
+      assert.equal(download.suggestedFilename(), filename);
+      assert.equal(await download.failure(), null);
+      await page.emulateMedia({ media: 'print' });
+      assert.ok(await dialog.locator('.schedule-table').isVisible());
+      assert.equal(await page.locator('.home-sections').isVisible(), false);
+      await page.emulateMedia({ media: 'screen' });
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'hidden' });
+      assert.ok(await link.evaluate(element => element === document.activeElement));
+    }
+
     const pdf = await page.request.get(new URL('/materialy-dla-rodzicow/procedura-powypadkowa', baseUrl).href);
     assert.equal(pdf.status(), 200);
     assert.equal(pdf.headers()['content-type'], 'application/pdf');
@@ -58,14 +90,14 @@ async function testPublicResources() {
     await page.goto(new URL('/dokumenty', baseUrl).href);
     assert.ok(await page.locator('.page-copy a[href$=".pdf"][target="_blank"][rel~="noopener"]').count());
 
-    for (const [path, rows] of schedules) {
+    for (const [path, rows, filename] of schedules) {
       assert.equal((await page.goto(new URL(path, baseUrl).href)).status(), 200);
       assert.equal(await page.locator('.schedule-table tbody tr').count(), rows);
       await checkWidths(page);
       const pendingDownload = page.waitForEvent('download');
       await page.getByRole('button', { name: 'Pobierz PDF' }).click();
       const download = await pendingDownload;
-      assert.equal(download.suggestedFilename(), path.includes('plan-zajec') ? 'plan-zajec-2026-2027.pdf' : 'ramowy-rozklad-dnia.pdf');
+      assert.equal(download.suggestedFilename(), filename);
       assert.equal(await download.failure(), null);
       await page.emulateMedia({ media: 'print' });
       assert.ok(await page.locator('.schedule-table').isVisible());

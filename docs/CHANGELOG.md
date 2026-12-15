@@ -2,6 +2,8 @@
 
 ## 2026-12-15
 
+- „Plan zajęć” i „Rozkład dnia” otwierają się na stronie głównej w oknach takich jak jadłospis. Tabelę można pobrać w PDF lub wydrukować. W trybie dokumentu okno pokazuje odnośniki do pliku.
+
 - Nagłówek Orkiestry pokazuje zdjęcie wybrane w panelu również wtedy, gdy jest ono częścią galerii na tej samej stronie. „Usuń wybór” przywraca domyślną ilustrację po zapisie.
 
 - Nagłówek „Filmy” ma teraz taki sam rozmiar zdjęcia jak „Galeria”. Zamiast klocków domyślnie pokazuje drewnianą kamerę i klaps filmowy.

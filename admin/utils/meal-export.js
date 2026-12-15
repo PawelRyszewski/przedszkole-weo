@@ -1,5 +1,4 @@
 const assets = new URL('./vendor/meal-pdf/', import.meta.url);
-const exportPanel = document.querySelector('[data-meal-export]');
 const fonts = [
   ['DejaVuSans.ttf', 'normal'],
   ['DejaVuSans-Bold.ttf', 'bold'],
@@ -30,10 +29,14 @@ async function loadFont(filename) {
   });
 }
 
-async function createPdf(menu, fontFiles) {
+async function loadPdfLibrary() {
   if (!window.jspdf?.jsPDF) await loadScript('jspdf.min.js');
   const { jsPDF } = window.jspdf;
   if (typeof jsPDF.API.autoTable !== 'function') await loadScript('autotable.min.js');
+  return jsPDF;
+}
+
+function createPdf(menu, fontFiles, jsPDF) {
   const pdf = new jsPDF({orientation: menu.orientation ?? 'landscape', format: 'a4', putOnlyUsedFonts: true, compress: true});
   fonts.forEach(([filename, style], index) => {
     pdf.addFileToVFS(filename, fontFiles[index]);
@@ -78,31 +81,41 @@ async function createPdf(menu, fontFiles) {
   return pdf;
 }
 
-const download = exportPanel.querySelector('[data-meal-download]');
-const status = exportPanel.querySelector('[data-meal-export-status]');
-let fontFiles;
+let pdfAssets;
 
-exportPanel.querySelector('[data-meal-print]').addEventListener('click', () => window.print());
-download.addEventListener('click', async () => {
-  download.disabled = true;
-  status.textContent = 'Przygotowywanie PDF…';
-  try {
-    const menu = JSON.parse(exportPanel.querySelector('[data-meal-export-data]').textContent);
-    fontFiles ??= await Promise.all(fonts.map(([filename]) => loadFont(filename)));
-    const pdf = await createPdf(menu, fontFiles);
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(pdf.output('blob'));
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.download = menu.filename;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-    status.textContent = 'PDF jest gotowy do pobrania.';
-  } catch (error) {
-    console.error('Nie udało się przygotować PDF.', error);
-    status.textContent = 'Nie udało się pobrać PDF. Spróbuj ponownie lub wybierz Drukuj.';
-  } finally {
-    download.disabled = false;
-  }
+document.querySelectorAll('[data-meal-export]').forEach(exportPanel => {
+  const download = exportPanel.querySelector('[data-meal-download]');
+  const status = exportPanel.querySelector('[data-meal-export-status]');
+
+  exportPanel.querySelector('[data-meal-print]').addEventListener('click', () => window.print());
+  download.addEventListener('click', async () => {
+    download.disabled = true;
+    status.textContent = 'Przygotowywanie PDF…';
+    try {
+      const menu = JSON.parse(exportPanel.querySelector('[data-meal-export-data]').textContent);
+      pdfAssets ??= Promise.all([
+        loadPdfLibrary(),
+        Promise.all(fonts.map(([filename]) => loadFont(filename))),
+      ]).catch(error => {
+        pdfAssets = undefined;
+        throw error;
+      });
+      const [jsPDF, fontFiles] = await pdfAssets;
+      const pdf = createPdf(menu, fontFiles, jsPDF);
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(pdf.output('blob'));
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.download = menu.filename;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+      status.textContent = 'PDF jest gotowy do pobrania.';
+    } catch (error) {
+      console.error('Nie udało się przygotować PDF.', error);
+      status.textContent = 'Nie udało się pobrać PDF. Spróbuj ponownie lub wybierz Drukuj.';
+    } finally {
+      download.disabled = false;
+    }
+  });
+  exportPanel.hidden = false;
 });
-exportPanel.hidden = false;
