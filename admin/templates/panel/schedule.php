@@ -60,8 +60,8 @@ $renderRow = function ($row, $index) use ($columns): void {
         require __DIR__ . '/resource-label.php';
         ?>
         <?php if ($key === 'activity-plan'): ?>
-            <label for="schedule-year">Rok</label>
-            <input id="schedule-year" name="year" type="number" min="2000" max="2099" value="<?= $this->e($post ? ($_POST['year'] ?? '') : $schedule['year']) ?>" required>
+            <label for="schedule-year">Rok lub rok szkolny</label>
+            <input id="schedule-year" name="year" type="text" maxlength="9" placeholder="2026 lub 2026/2027" value="<?= $this->e($post ? ($_POST['year'] ?? '') : $schedule['year']) ?>" required>
         <?php endif ?>
         <label class="kubus-check"><input type="checkbox" name="resource_visible" value="1" <?= ($post ? isset($_POST['resource_visible']) : $schedule['visible']) ? 'checked' : '' ?>> Pokaż na stronie</label>
         <div class="kubus-controls">

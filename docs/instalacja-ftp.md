@@ -264,3 +264,10 @@ Wgraj `CLASS/KubusResources.class.php`, `CLASS/CmsAdmin.class.php` i `admin/temp
 ## PDF w nowej karcie
 
 Wgraj `CLASS/CmsContent.class.php` i `admin/utils/meal-export.js`, następnie `admin/templates/panel/meal-export.php` oraz pliki z `templates/kubus/` o nazwach `parent-resources.php`, `schedule-content.php`, `schedule-export.php`, `layout.php` i `notices.php`. Wystarczy aktualizacja plików bez SQL i zmian konfiguracji.
+
+## Plan zajęć 2026/2027
+
+1. Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/schedule.php`, `templates/kubus/schedule-export.php` oraz `templates/kubus/resources/defaults.php`. Panel przyjmuje rok lub dwa kolejne lata rozdzielone ukośnikiem. Dla planu zapisanego wcześniej w CMS sprawdź pole „Rok lub rok szkolny” i w razie potrzeby wpisz `2026/2027`.
+2. Po wykonaniu kopii bazy zaimportuj w phpMyAdmin `database/aktualizacje/20261215-plan-zajec.sql`. Aktualizacja uzupełnia wydawnictwo WSiP w opisie podstrony „Plan zajęć” po aktualizacji opisów oferty. Jeśli skrypt zgłosi pominięcie zmodyfikowanej treści, sprawdź w panelu pierwszy akapit podstrony. Dokument źródłowy wymienia „wydawnictw WSiP oraz Mac”.
+
+Do nowej instalacji służą pełne pakiety `database/instalacja.sql` i `database/instalacja.sql.gz`. Po imporcie każdy zawiera 15 tabel, w tym 1178 rekordów w `pages`, 4955 w `images` i 27 w `settings`, w tym 9 znaczników migracji. Zmiana działa z dotychczasową konfiguracją.

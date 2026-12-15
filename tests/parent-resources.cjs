@@ -26,6 +26,7 @@ async function testPublicResources() {
     assert.equal((await page.goto(baseUrl)).status(), 200);
     assert.equal(await page.locator('.quick-links + .resource-links a').count(), 4);
     assert.equal(await page.locator('.resource-link[href="/ramowy-rozklad-dnia"] span').textContent(), 'Rozkład dnia 5 i 6-latków');
+    assert.equal(await page.locator('.resource-link[href="/oferta-edukacyjna/plan-zajec/"] span').textContent(), 'Plan zajęć 2026/2027');
     assert.equal(await page.locator('.resource-link[target="_blank"][rel~="noopener"] small').count(), 2);
     assert.equal(await page.locator('.resource-link:not(:has(small))[target]').count(), 0);
     await checkWidths(page);
@@ -64,7 +65,7 @@ async function testPublicResources() {
       const pendingDownload = page.waitForEvent('download');
       await page.getByRole('button', { name: 'Pobierz PDF' }).click();
       const download = await pendingDownload;
-      assert.match(download.suggestedFilename(), /\.pdf$/);
+      assert.equal(download.suggestedFilename(), path.includes('plan-zajec') ? 'plan-zajec-2026-2027.pdf' : 'ramowy-rozklad-dnia.pdf');
       assert.equal(await download.failure(), null);
       await page.emulateMedia({ media: 'print' });
       assert.ok(await page.locator('.schedule-table').isVisible());

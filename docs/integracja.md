@@ -207,6 +207,10 @@ Na osobnej bazie sprawdzono zapis tabeli i roku, przełączanie formatów, podmi
 
 Opcjonalne pole `button_label` ustala podpis na stronie głównej. Każda procedura ma osobny formularz. Dla obu planów pole jest w sekcji „Publikacja”. Pusta wartość przywraca domyślny podpis, w tym aktualny rok planu. Tytuły stron i wydruków korzystają z nazw dokumentów.
 
+Porównanie z załącznikami potwierdziło 26 zajęć w 20 komórkach dla czterech grup oraz 15 przedziałów czasowych w rozkładzie Kangurków i Sów. W ODT występuje przerwa między 8:00 a 8:30 oraz nakładające się godziny zajęć popołudniowych. Zachowano je zgodnie ze źródłem. Znormalizowano zapis godzin, wielkość liter, oznaczenia grup i zbędny spójnik w opisie zabaw stolikowych.
+
+Plan startowy ma rok szkolny 2026/2027. Wartość zapisana w CMS ma pierwszeństwo. Migracja `20261215-plan-zajec.sql` sprawdza adres, identyfikator i sumę SHA-256 treści podstrony, aktualizuje `pages.content` i zapisuje znacznik w `settings` w jednej transakcji. Ten sam plik można uruchomić przez phpMyAdmin lub klienta MariaDB na wybranej bazie. Aby cofnąć zmianę, odtwórz kopię sprzed importu w osobnej bazie, sprawdź dane i przełącz połączenie.
+
 Sumy SHA-256 oryginałów w `templates/kubus/resources/`
 
 | Plik | SHA-256 |

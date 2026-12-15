@@ -1209,9 +1209,10 @@ class CmsAdmin
             }
             $data['mode'] = $mode;
             if ($key === 'activity-plan') {
-                $year = $_POST['year'] ?? null;
-                if (!is_string($year) || !preg_match('/^20[0-9]{2}$/D', $year)) {
-                    throw new InvalidArgumentException('Podaj czterocyfrowy rok od 2000 do 2099.');
+                $year = $this->text('year', 9);
+                if (!preg_match('~^(20[0-9]{2})(?:/([0-9]{4}))?$~D', $year, $parts)
+                    || (isset($parts[2]) && (int) $parts[2] !== (int) $parts[1] + 1)) {
+                    throw new InvalidArgumentException('Podaj rok lub dwa kolejne lata, np. 2026 lub 2026/2027.');
                 }
                 $data['year'] = $year;
             }
