@@ -279,3 +279,7 @@ Wgraj `utils/css/parent-resources.css`, `admin/utils/meal-export.js`, `templates
 ## Edycja opisu nad planem zajęć
 
 Wgraj kolejno `admin/utils/panel.js`, `CLASS/CmsAdmin.class.php`, `admin/templates/panel/layout.php`, `admin/templates/panel/page-editor.php` i `admin/templates/panel/schedule.php`. Sprawdź, czy w zakładce „Plan zajęć” widać dotychczasowe akapity z podstrony. Aktualizacja działa bez importu SQL i zmian konfiguracji.
+
+## Liczba wyników w Podstronach
+
+Wgraj `admin/utils/panel.css`, `CLASS/CmsAdmin.class.php` i `admin/templates/panel/pages.php`. Zmiana nie wymaga SQL ani zmian konfiguracji.

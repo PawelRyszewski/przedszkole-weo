@@ -36,7 +36,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261215-opis-planu';
+    public const VERSION = '20261215-limit-podstron';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
     public $section;
@@ -52,7 +52,7 @@ class CmsAdmin
     // The list of own subpages: one page of rows, the chosen group, search and counts.
     public $pageList = [];
     public array $pageGroups = [];
-    private const PAGES_PER_PAGE = 40;
+    public const PAGE_LIMITS = ['25' => '25', '50' => '50', '100' => '100', 'all' => 'Wszystkie'];
     public const PAGE_GROUPS = ['all' => 'Wszystkie', 'offer' => 'Oferta edukacyjna', 'articles' => 'Aktualności i kronika', 'other' => 'Pozostałe'];
     // The media library view: files on this page, filter, search and counts.
     public $media = [];
@@ -358,15 +358,17 @@ class CmsAdmin
                 $found[] = $row;
             }
         }
-        $pages = max(1, (int) ceil(count($found) / self::PAGES_PER_PAGE));
+        $perPage = $this->listLimit('cms_pages_limit', self::PAGE_LIMITS);
+        $limit = $perPage === 'all' ? max(1, count($found)) : (int) $perPage;
+        $pages = max(1, (int) ceil(count($found) / $limit));
         $page = min($pages, filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1);
-        return ['rows' => array_slice($found, ($page - 1) * self::PAGES_PER_PAGE, self::PAGES_PER_PAGE), 'group' => $group, 'q' => $search, 'counts' => $counts, 'found' => count($found), 'total' => count($rows), 'page' => $page, 'pages' => $pages];
+        return ['rows' => array_slice($found, ($page - 1) * $limit, $limit), 'group' => $group, 'q' => $search, 'counts' => $counts, 'found' => count($found), 'total' => count($rows), 'page' => $page, 'pages' => $pages, 'per_page' => $perPage];
     }
     // Address of the subpage list with the current group, search and page, changed as given.
     public function pageListQuery(array $change = [])
     {
         $list = $this->pageList;
-        $query = array_filter(['section' => 'pages', 'group' => $list['group'] ?? 'all', 'q' => $list['q'] ?? '', 'page' => $list['page'] ?? 1], fn($value, $key) => !($key === 'group' && $value === 'all') && $value !== '' && !($key === 'page' && (int) $value === 1), ARRAY_FILTER_USE_BOTH);
+        $query = array_filter(['section' => 'pages', 'group' => $list['group'] ?? 'all', 'q' => $list['q'] ?? '', 'page' => $list['page'] ?? 1, 'per_page' => $list['per_page'] ?? ''], fn($value, $key) => !($key === 'group' && $value === 'all') && $value !== '' && !($key === 'page' && (int) $value === 1), ARRAY_FILTER_USE_BOTH);
         $query = array_filter(array_replace($query, $change), fn($value) => $value !== null && $value !== '');
         return '/admin/cms?' . http_build_query($query);
     }
@@ -481,12 +483,10 @@ class CmsAdmin
         return $data;
     }
 
-    private function loadMediaFilter(string $cookie = 'cms_media_limit')
+    private function listLimit(string $cookie, array $choices): string
     {
-        $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
-        $category = $_GET['category'] ?? '';
-        $limit = $_GET['per_page'] ?? $_COOKIE[$cookie] ?? '24';
-        $limit = is_string($limit) && isset(self::MEDIA_LIMITS[$limit]) ? $limit : '24';
+        $limit = $_GET['per_page'] ?? $_COOKIE[$cookie] ?? null;
+        if (!is_string($limit) || !isset($choices[$limit])) { return (string) array_key_first($choices); }
         if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_GET['format'] ?? '') !== 'json'
             && isset($_GET['per_page']) && ($_COOKIE[$cookie] ?? '') !== $limit) {
             setcookie($cookie, $limit, [
@@ -494,6 +494,14 @@ class CmsAdmin
                 'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', 'samesite' => 'Lax',
             ]);
         }
+        return $limit;
+    }
+
+    private function loadMediaFilter(string $cookie = 'cms_media_limit')
+    {
+        $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
+        $category = $_GET['category'] ?? '';
+        $limit = $this->listLimit($cookie, self::MEDIA_LIMITS);
         return [
             'filter' => in_array($_GET['type'] ?? '', ['image', 'audio', 'unused'], true) ? $_GET['type'] : 'all',
             'q' => is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']), 0, 100) : '',

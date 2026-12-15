@@ -3266,6 +3266,28 @@ fieldset:not(.pt-panel) > legend:not(.pt-sr) {
 .pt-media-filters > .pt-media-search {
   flex: 1 1 100%;
 }
+.pt-pages-filters > .pt-segments {
+  width: 100%;
+}
+.pt-pages-filters > .pt-media-search {
+  flex: 1 1 24rem;
+  min-width: 0;
+}
+.pt-pages-size {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pt-pages-size :is(label, select),
+.pt-pages-filters .pt-media-search input[type="search"] {
+  margin: 0;
+  min-width: 0;
+  width: auto;
+}
+.pt-pages-size select {
+  min-height: 44px;
+}
 /* Pagination: the same labels and page counter under every long list. */
 .pt-tabs {
   align-items: center;

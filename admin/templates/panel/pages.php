@@ -6,7 +6,7 @@ $custom = $list['rows'] ?? [];
  <section class="pt-panel" aria-labelledby="own-pages">
   <div class="pt-panel-heading"><h2 id="own-pages">Podstrony i archiwum <span class="pt-count"><?= (int) $list['total'] ?></span></h2></div>
   <p class="pt-help">Znajdź podstronę lub wpis z archiwum. Odnośniki zmienisz w sekcji <a href="/admin/cms?section=menu">Menu</a>.</p>
-  <div class="pt-media-filters">
+  <div class="pt-media-filters pt-pages-filters">
    <nav class="pt-segments" aria-label="Kategorie podstron">
     <?php foreach ($this->pageCategoryLabels() as $key => $label): ?>
      <a href="<?= $this->e($this->pageListQuery(['group' => $key === 'all' ? null : $key, 'page' => null])) ?>#own-pages"<?= $list['group'] === $key ? ' aria-current="page"' : '' ?>><?= $this->e($label) ?> <span class="pt-count"><?= $list['counts'][$key] ?></span></a>
@@ -14,11 +14,24 @@ $custom = $list['rows'] ?? [];
    </nav>
    <form class="pt-media-search" method="get" action="/admin/cms#own-pages" role="search">
     <input type="hidden" name="section" value="pages">
+    <input type="hidden" name="per_page" value="<?= $list['per_page'] ?>">
     <?php if ($list['group'] !== 'all'): ?><input type="hidden" name="group" value="<?= $this->e($list['group']) ?>"><?php endif ?>
     <label class="pt-sr" for="pages-q">Szukaj w tytułach i adresach podstron</label>
     <input id="pages-q" type="search" name="q" value="<?= $this->e($list['q']) ?>" maxlength="100" placeholder="Szukaj po tytule lub adresie">
     <button class="pt-button"><?= $this->icon('search') ?> Filtruj</button>
     <?php if ($list['q'] !== ''): ?><a class="pt-button pt-ghost" href="<?= $this->e($this->pageListQuery(['q' => null, 'page' => null])) ?>#own-pages">Wyczyść</a><?php endif ?>
+   </form>
+   <form class="pt-pages-size" method="get" action="/admin/cms#own-pages" data-media-page-size>
+    <input type="hidden" name="section" value="pages">
+    <input type="hidden" name="group" value="<?= $this->e($list['group']) ?>">
+    <input type="hidden" name="q" value="<?= $this->e($list['q']) ?>">
+    <label for="pages-per-page">Na stronie</label>
+    <select id="pages-per-page" name="per_page">
+     <?php foreach (self::PAGE_LIMITS as $value => $label): ?>
+      <option value="<?= $value ?>"<?= $list['per_page'] === (string) $value ? ' selected' : '' ?>><?= $label ?></option>
+     <?php endforeach ?>
+    </select>
+    <button class="pt-button">Zastosuj</button>
    </form>
   </div>
   <?php if ($list['q'] !== '' || $list['group'] !== 'all' || $list['pages'] > 1): ?><p class="pt-muted" role="status"><?= $list['q'] !== '' || $list['group'] !== 'all' ? 'Znaleziono: ' . $this->plural($list['found'], 'podstrona', 'podstrony', 'podstron') . '. ' : '' ?><?= $list['pages'] > 1 ? 'Strona ' . $list['page'] . ' z ' . $list['pages'] . '.' : '' ?></p><?php endif ?>
