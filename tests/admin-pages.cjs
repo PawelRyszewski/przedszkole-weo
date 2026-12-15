@@ -1,0 +1,87 @@
+// Use a local test installation with an authenticated admin session. Never confirm deletion.
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+
+async function checkPages() {
+  const base = process.env.BASE_URL || 'http://127.0.0.1:3000';
+  const session = process.env.CMS_SESSION_ID;
+  assert.ok(session, 'Set CMS_SESSION_ID for the local test installation');
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  try {
+    const page = await browser.newPage({ reducedMotion: 'reduce', hasTouch: true });
+    await page.context().addCookies([{ name: 'PHPSESSID', value: session, url: base }]);
+    const url = base + '/admin/cms?section=pages';
+    const rows = page.locator('.kubus-list-row');
+    const size = page.locator('#pages-per-page');
+    const fields = page.locator('.pt-page-check input');
+    const toggle = page.locator('[data-media-select-all]');
+    const review = page.locator('.pt-delete-list li');
+    const cancel = page.getByRole('link', { name: 'Anuluj' });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const checkWidths = async () => {
+      for (const width of [320, 360, 390, 640, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 800 });
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), page.url() + ' ' + width);
+      }
+    };
+
+    await page.goto(url + '&group=articles&per_page=25');
+    assert.equal(await rows.count(), 25);
+    await checkWidths();
+    for (const limit of ['50', '100', 'all', '25']) {
+      await Promise.all([page.waitForNavigation(), size.selectOption(limit)]);
+      assert.equal(new URL(page.url()).searchParams.get('group'), 'articles');
+      const total = Number(await page.locator('.pt-segments [aria-current] .pt-count').textContent());
+      assert.equal(await rows.count(), limit === 'all' ? total : Math.min(total, Number(limit)));
+      await page.goto(url + '&group=articles');
+      assert.equal(await size.inputValue(), limit);
+    }
+
+    await fields.first().focus();
+    await page.keyboard.press('Space');
+    assert.ok(await toggle.evaluate(el => el.indeterminate));
+    const second = rows.nth(1);
+    const title = await second.locator('h3').textContent();
+    await second.locator('[name=single_page]').click();
+    assert.equal(await review.count(), 1);
+    assert.equal(await review.locator('strong').textContent(), title);
+    await cancel.click();
+    assert.equal(await rows.count(), 25);
+
+    await page.setViewportSize({ width: 390, height: 800 });
+    await toggle.tap();
+    assert.equal(await page.locator('.pt-page-check input:checked').count(), 25);
+    await fields.last().uncheck();
+    await Promise.all([page.waitForNavigation(), page.locator('#pages-bulk button').tap()]);
+    assert.equal(await review.count(), 24);
+    await checkWidths();
+    await cancel.click();
+    assert.equal(await rows.count(), 25);
+    await page.goto(url + '&q=zzzz-no-test-results');
+    assert.equal(await rows.count(), 0);
+    assert.equal(await page.locator('#pages-bulk').count(), 0);
+    await checkWidths();
+
+    // The seeded orchestra cover also belongs to the page gallery.
+    const orchestra = '/orkiestra-kubusia-puchatka/';
+    await page.goto(url + '&q=orkiestra-kubusia-puchatka');
+    await rows.filter({ has: page.locator('a[href="' + orchestra + '"]') }).locator('h3 a').click();
+    const cover = await page.locator('[name="page_image"]').inputValue();
+    await checkWidths();
+    await page.goto(base + orchestra, { waitUntil: 'domcontentloaded' });
+    const banner = page.locator('.family-hero--orchestra img');
+    assert.equal(await banner.getAttribute('src'), cover || '/utils/images/sekcje/orkiestra-1200.webp');
+    if (cover) assert.equal(await banner.getAttribute('srcset'), null);
+    await banner.evaluate(image => image.decode());
+    await checkWidths();
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+}
+
+checkPages().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

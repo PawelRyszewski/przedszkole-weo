@@ -18,6 +18,9 @@
 - **Jadłospis** pozwala podać zakres dat i wybrać tabelę lub grafikę. Tabelę wypełnia się od poniedziałku do piątku. Każdy posiłek ma osobny przełącznik widoczności i godziny. Pod tabelą można dodać informację o alergenach. Grafikę można wgrać z dysku lub wybrać z biblioteki. Zapis aktywnego formatu zachowuje dane drugiego formatu. Oba warianty otwierają się w oknie dialogowym na stronie głównej. Adres `/jadlospis` pokazuje tę samą treść i działa także bez JavaScript.
 - **Strona główna → Teksty i kontakt** ma jeden zestaw pól używany w stopce całej witryny. Dane początkowe potwierdzono ponownie 10.12.2026 na stronie [Kontakt](https://kubuspuchatek-grodzisk.pl/kontakt.php).
 - **Podstrony** umożliwiają wyszukanie wpisów, edycję treści, zmianę publikacji i edycję SEO. Importowane adresy są stałe. **Menu** i **Media** służą do obsługi odnośników oraz zdjęć.
+- Pole „Na stronie” ustawia liczbę podstron na liście. Domyślnie panel wyświetla 25 wyników. Przeglądarka zapamiętuje wybór przez rok. Zmiana limitu zachowuje kategorię i wyszukiwanie, a listę otwiera od pierwszej strony.
+- W „Podstronach” przycisk „Usuń” dotyczy tylko danego wiersza. „Zaznacz stronę” obejmuje dostępne pozycje z bieżącej strony wyników. Aby wybrać wszystkie pasujące podstrony, ustaw najpierw „Wszystkie” w polu „Na stronie”. Zmiana filtrów lub strony wyników rozpoczyna nowe zaznaczenie.
+- „Usuń na stałe” usuwa wskazane podstrony, przypisania do grup, statystyki, przekierowania i powiązane wpisy menu oraz aktualizuje ręczny wybór aktualności. Sprawdź osobno odnośniki wpisane w treści. Zdjęcia zostają w Mediach. Niezaznaczone podstrony podrzędne tracą przypisanie do usuniętej strony. Panel chroni stronę główną, główne strony Galerii i aktualności („Dla rodziców”) oraz Plan zajęć. Albumami zarządza się w „Galeriach”.
 
 ## Obrazy
 
@@ -153,7 +156,14 @@ Ilustracje poglądowe Kadry pedagogicznej, Kroniki i Orkiestry Kubusia Puchatka 
 | `utils/images/sekcje/orkiestra-1200.webp` | 1200 × 800 | `7dadc9ab0db2f52dda4960ec42d12042cf8970b8335cba27b9ff15a1affaf0c3` |
 | `utils/images/sekcje/orkiestra-640.webp` | 640 × 427 | `33586ee1360cb0669a4e76cda1f08f7ecef329abedc952461d8a355e64ec3a70` |
 
-Ilustracje przypisuje mapa `$illustratedSection` w `templates/kubus/layout.php` (dokładny adres strony). Kadra i Kronika nie mają w CMS zdjęcia głównego. Zdjęcie główne Orkiestry występuje w treści, więc nagłówek pokazuje ilustrację.
+Ilustracje przypisuje mapa `$illustratedSection` w `templates/kubus/layout.php` (dokładny adres strony). Kadra i Kronika nie mają w CMS zdjęcia głównego. Od 15.12.2026 w Orkiestrze zdjęcie główne z CMS ma pierwszeństwo również wtedy, gdy występuje w treści. Zastępuje to wcześniejszą regułę ukrywania powtórzonego zdjęcia w tym nagłówku. Aby wrócić do ilustracji instrumentów, w polu „Zdjęcie w nagłówku” kliknij „Usuń wybór” i zapisz podstronę. Galeria pozostanie bez zmian.
+
+Ilustrację nagłówka `/filmy` wygenerowano 15.12.2026 w OpenAI Images (PNG 1536 × 1024). Przedstawia drewnianą kamerę i klaps na stoliku w świetle dziennym, w kolorach drewna i szałwii. ALT „Drewniana kamera na statywie i klaps filmowy na stoliku z kredkami”. Własne zdjęcie główne ustawione w CMS ma pierwszeństwo, o ile nie powtarza obrazu z treści. Aby odtworzyć warianty, przeskaluj oryginał 3:2 do szerokości 1200 i 640 px, usuń metadane i zapisz jako WebP z jakością 83.
+
+| Plik | Rozmiar | SHA-256 |
+| --- | --- | --- |
+| `utils/images/sekcje/filmy-1200.webp` | 1200 × 800 | `a9bcb51f63a4f72dd0f5724ca04c2bee4e459cc63867cfa03f7dc9104afa7dbc` |
+| `utils/images/sekcje/filmy-640.webp` | 640 × 427 | `4f90ac6640c5e6dfb4a7f67f7e1647b1846cb2852ee4e1813de29f14873c03b6` |
 
 Treść Orkiestry Kubusia Puchatka podzielono na cztery części ze śródtytułami. Zachowano dosłownie oba akapity wstępu, zdanie o koncercie w Urzędzie Miasta, kolejność 10 zdjęć i 3 filmów. Usunięto powtórzony tytuł strony i podtytuł „instrumentów nie tylko glinianych”, bo powtarzały nagłówek i pierwsze zdanie. Opisy alternatywne zdjęć napisano po obejrzeniu fotografii. Treść przeszła przez `CmsAdmin::cleanHtml()` bez zmian, więc zapis w panelu jej nie zmieni.
 

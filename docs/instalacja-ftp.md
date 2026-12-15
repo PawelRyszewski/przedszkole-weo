@@ -279,3 +279,19 @@ Wgraj `utils/css/parent-resources.css`, `admin/utils/meal-export.js`, `templates
 ## Edycja opisu nad planem zajęć
 
 Wgraj kolejno `admin/utils/panel.js`, `CLASS/CmsAdmin.class.php`, `admin/templates/panel/layout.php`, `admin/templates/panel/page-editor.php` i `admin/templates/panel/schedule.php`. Sprawdź, czy w zakładce „Plan zajęć” widać dotychczasowe akapity z podstrony. Aktualizacja działa bez importu SQL i zmian konfiguracji.
+
+## Liczba wyników w Podstronach
+
+Wgraj `admin/utils/panel.css`, `CLASS/CmsAdmin.class.php` i `admin/templates/panel/pages.php`. Zmiana nie wymaga SQL ani zmian konfiguracji.
+
+## Usuwanie podstron
+
+Wgraj `admin/utils/panel.css`, `CLASS/CmsAdmin.class.php` oraz `admin/templates/panel/pages.php`. Te same trzy pliki zawierają też wybór liczby wyników. Nie trzeba importować SQL ani zmieniać konfiguracji. Aby sprawdzić wdrożenie bez usuwania danych, zaznacz dwie pozycje, kliknij „Usuń zaznaczone”, sprawdź tytuły i wybierz „Anuluj”.
+
+## Zdjęcie w nagłówku strony Filmy
+
+Wgraj najpierw `utils/images/sekcje/filmy-640.webp` i `utils/images/sekcje/filmy-1200.webp`, potem `utils/css/family-pages.css`, a na końcu `templates/kubus/layout.php`. Sprawdź nagłówek pod adresem `/filmy`. Zmiana nie wymaga SQL ani zmian konfiguracji.
+
+## Zdjęcie w nagłówku Orkiestry
+
+Wgraj `templates/kubus/page.php` i `admin/templates/panel/page-editor.php`. Nagłówek odczyta wcześniej zapisane zdjęcie bez ponownego zapisu. Sprawdź `/orkiestra-kubusia-puchatka/`. Aktualizacja nie wymaga SQL ani zmian konfiguracji.
