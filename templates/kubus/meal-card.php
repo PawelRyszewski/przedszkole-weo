@@ -13,11 +13,11 @@
                     $meal = $menu['meals'][$key] ?? [];
                     if (empty($meal['enabled'])) continue;
                 ?>
-                    <p class="meal-summary">
+                   <!-- <p class="meal-summary">
                         <svg class="icon" aria-hidden="true"><use href="#i-<?= $icons[$key] ?>"></use></svg>
                         <strong><?= e($label) ?></strong>
                         <?php if (!empty($meal['show_time']) && !empty($meal['time'])): ?><time><?= e($meal['time']) ?></time><?php endif ?>
-                    </p>
+                    </p>-->
                 <?php endforeach ?>
             <?php endif ?>
             <a class="meal-link" href="/jadlospis" data-dialog="meal-dialog">Zobacz aktualny jadłospis <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
