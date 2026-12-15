@@ -213,6 +213,8 @@ Plan startowy ma rok szkolny 2026/2027. Wartość zapisana w CMS ma pierwszeńst
 
 W „Ramowym rozkładzie dnia” pole „Podpis grup” zapisuje się jako `subtitle` w ustawieniach rozkładu. Starsze wpisy korzystają z podpisu „Grupy Kangurki i Sowy”. Wyczyszczenie pola ukrywa podpis na stronie, na wydruku i w PDF z tabeli.
 
+Pole „Opis nad planem zajęć” korzysta z `pages.content` podstrony `/oferta-edukacyjna/plan-zajec/`. Zmiany opisu i planu zapisują się w jednej transakcji. Przy zapisie samej tabeli edytor pomija niezmieniony opis. Gdy ktoś zmienił opis po otwarciu formularza, panel ostrzega przed nadpisaniem nowszej treści. Opis widnieje nad tabelą lub dokumentem na stronie. PDF i wydruk tabeli nadal zawierają tytuł i plan.
+
 Sumy SHA-256 oryginałów w `templates/kubus/resources/`
 
 | Plik | SHA-256 |

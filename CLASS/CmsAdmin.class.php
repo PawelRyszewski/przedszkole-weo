@@ -36,7 +36,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261215-materialy-dla-rodzicow';
+    public const VERSION = '20261215-opis-planu';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
     public $section;
@@ -200,6 +200,8 @@ class CmsAdmin
             if ($added && !$this->flash && !$this->error) { $this->flash = $this->plural($added, 'plik dodany', 'pliki dodane', 'plików dodanych') . ' do biblioteki.'; }
         } elseif ($this->section === 'galleries') {
             $this->loadAlbums($id);
+        } elseif ($this->section === 'activity-plan') {
+            $this->record = $this->activityPlanPage();
         }
         if ($id && in_array($this->section, ['pages'], true) && !$this->record) {
             http_response_code(404); $this->editorAvailable = false;
@@ -871,12 +873,7 @@ class CmsAdmin
             if ($this->execute('SELECT id FROM pages WHERE url=? AND id<>? LIMIT 1', [$url, $id])->fetchColumn()) {
                 throw new InvalidArgumentException('Ten adres strony jest już zajęty.');
             }
-            $submittedContent = $this->text('content', 400000);
-            $content = $existing && trim($existing['content']) === $submittedContent
-                ? $existing['content'] : self::cleanHtml($submittedContent);
-            if (strlen($content) > 500000) {
-                throw new InvalidArgumentException('Treść jest zbyt obszerna. Skróć ją lub podziel na kilka podstron.');
-            }
+            $content = $this->submittedPageContent($existing);
             $category = CmsContent::languageCategoryId('pl');
             $published = $this->checked('is_published');
             $values = [$title, $this->text('title_seo', 255), $content, $url, $this->text('description', 1500), $this->keywords('keywords'), $published, $category];
@@ -1188,6 +1185,28 @@ class CmsAdmin
         KubusResources::serve($slug, $data['file'], false);
     }
 
+    private function activityPlanPage(bool $lock = false): array
+    {
+        return $this->execute(
+            "SELECT id,content FROM pages WHERE category=? AND type='subpage' AND public_path=?" . ($lock ? ' FOR UPDATE' : ''),
+            [CmsContent::languageCategoryId('pl'), KubusResources::SCHEDULES['activity-plan']['url']]
+        )->fetch(PDO::FETCH_ASSOC) ?: [];
+    }
+
+    private function submittedPageContent(?array $existing): string
+    {
+        if ($existing && isset($_POST['content_version']) && $_POST['content_version'] !== hash('sha256', (string) $existing['content'])) {
+            throw new InvalidArgumentException('Opis planu zmienił się w innym oknie. Skopiuj swoje poprawki i odśwież stronę przed ponownym zapisem.');
+        }
+        $submitted = $this->text('content', 400000);
+        $content = $existing && trim($existing['content']) === $submitted
+            ? $existing['content'] : self::cleanHtml($submitted);
+        if (strlen($content) > 500000) {
+            throw new InvalidArgumentException('Treść jest zbyt obszerna. Skróć ją lub podziel na kilka podstron.');
+        }
+        return $content;
+    }
+
     private function saveResource(bool $isSchedule): void
     {
         $key = $isSchedule ? $this->section : $this->text('resource', 80);
@@ -1216,6 +1235,14 @@ class CmsAdmin
                     throw new InvalidArgumentException('Podaj rok lub dwa kolejne lata, np. 2026 lub 2026/2027.');
                 }
                 $data['year'] = $year;
+                if (isset($_POST['content'])) {
+                    $page = $this->activityPlanPage(true);
+                    if (!$page) { throw new InvalidArgumentException('Brakuje podstrony „Plan zajęć”. Odśwież panel.'); }
+                    $content = $this->submittedPageContent($page);
+                    if ($content !== $page['content']) {
+                        $this->execute('UPDATE pages SET content=? WHERE id=?', [$content, $page['id']]);
+                    }
+                }
             } elseif ($key === 'daily-routine' && isset($_POST['subtitle'])) {
                 $data['subtitle'] = $this->text('subtitle', KubusResources::MAX_SUBTITLE);
             }
@@ -1242,7 +1269,11 @@ class CmsAdmin
             throw new InvalidArgumentException('Tabela jest za obszerna. Skróć treść lub wgraj dokument.');
         }
         $this->setting($setting, $value);
-        $this->message = $isSchedule ? 'Rozkład został zapisany.' : 'Procedura została zapisana.';
+        $this->message = match ($key) {
+            'activity-plan' => 'Plan zajęć został zapisany.',
+            'daily-routine' => 'Rozkład został zapisany.',
+            default => 'Procedura została zapisana.',
+        };
         if (!$isSchedule) {
             $this->redirect = '/admin/cms?section=settings#home-procedures';
         }
@@ -1363,7 +1394,7 @@ class CmsAdmin
     }
     private function editableSubpage(int $id): array
     {
-        $page = $this->existing('pages', $id, " AND type='subpage'");
+        $page = $this->existing('pages', $id, " AND type='subpage' FOR UPDATE");
         if (!empty($page['parent_id']) && (int) $page['parent_id'] === $this->albumRoot()) {
             throw new InvalidArgumentException('Albumem zarządzasz w sekcji „Galerie”.');
         }

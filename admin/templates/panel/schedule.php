@@ -74,6 +74,17 @@ $renderRow = function ($row, $index) use ($columns): void {
             <label class="kubus-check"><input type="radio" name="mode" value="file" <?= $mode === 'file' ? 'checked' : '' ?>> Dokument</label>
         </div>
     </fieldset>
+    <?php if ($key === 'activity-plan' && $this->record):
+        $retry = $post && is_string($_POST['content'] ?? null);
+        $version = $retry ? ($_POST['content_version'] ?? '') : hash('sha256', (string) $this->record['content']);
+    ?>
+        <fieldset class="pt-panel kubus-fieldset">
+            <legend><label for="plan-description">Opis nad planem zajęć</label></legend>
+            <p class="pt-help" id="plan-description-help">Tekst pojawi się nad tabelą lub dokumentem. Ten sam opis możesz edytować w sekcji „Podstrony”.</p>
+            <input type="hidden" name="content_version" value="<?= $this->e($version) ?>">
+            <textarea id="plan-description" name="content" rows="8" aria-describedby="plan-description-help" <?= $retry ? 'data-retry' : '' ?>><?= $retry ? $this->e($_POST['content']) : $this->field('content') ?></textarea>
+        </fieldset>
+    <?php endif ?>
     <fieldset class="pt-panel kubus-fieldset" data-schedule-mode="table">
         <legend>Edycja tabeli</legend>
         <div class="pt-schedule-rows" data-schedule-rows>
