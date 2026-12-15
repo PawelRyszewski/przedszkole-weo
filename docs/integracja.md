@@ -158,6 +158,13 @@ Ilustracje poglądowe Kadry pedagogicznej, Kroniki i Orkiestry Kubusia Puchatka 
 
 Ilustracje przypisuje mapa `$illustratedSection` w `templates/kubus/layout.php` (dokładny adres strony). Kadra i Kronika nie mają w CMS zdjęcia głównego. Zdjęcie główne Orkiestry występuje w treści, więc nagłówek pokazuje ilustrację.
 
+Ilustrację nagłówka `/filmy` wygenerowano 15.12.2026 w OpenAI Images (PNG 1536 × 1024). Przedstawia drewnianą kamerę i klaps na stoliku w świetle dziennym, w kolorach drewna i szałwii. ALT „Drewniana kamera na statywie i klaps filmowy na stoliku z kredkami”. Własne zdjęcie główne ustawione w CMS ma pierwszeństwo, o ile nie powtarza obrazu z treści. Aby odtworzyć warianty, przeskaluj oryginał 3:2 do szerokości 1200 i 640 px, usuń metadane i zapisz jako WebP z jakością 83.
+
+| Plik | Rozmiar | SHA-256 |
+| --- | --- | --- |
+| `utils/images/sekcje/filmy-1200.webp` | 1200 × 800 | `a9bcb51f63a4f72dd0f5724ca04c2bee4e459cc63867cfa03f7dc9104afa7dbc` |
+| `utils/images/sekcje/filmy-640.webp` | 640 × 427 | `4f90ac6640c5e6dfb4a7f67f7e1647b1846cb2852ee4e1813de29f14873c03b6` |
+
 Treść Orkiestry Kubusia Puchatka podzielono na cztery części ze śródtytułami. Zachowano dosłownie oba akapity wstępu, zdanie o koncercie w Urzędzie Miasta, kolejność 10 zdjęć i 3 filmów. Usunięto powtórzony tytuł strony i podtytuł „instrumentów nie tylko glinianych”, bo powtarzały nagłówek i pierwsze zdanie. Opisy alternatywne zdjęć napisano po obejrzeniu fotografii. Treść przeszła przez `CmsAdmin::cleanHtml()` bez zmian, więc zapis w panelu jej nie zmieni.
 
 Aktualizacja `database/aktualizacje/20261211-orkiestra.sql` zmienia treść tylko wtedy, gdy jej suma SHA-256 odpowiada stanowi z importu, i zapisuje znacznik `migration_20261211_orkiestra` w `settings`. Na MariaDB sprawdzono pełny import od zera, ponowienie aktualizacji („już wykonana”) oraz bazę z treścią zmienioną w panelu (aktualizacja pominięta, zmiana zachowana).

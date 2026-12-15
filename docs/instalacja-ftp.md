@@ -287,3 +287,7 @@ Wgraj `admin/utils/panel.css`, `CLASS/CmsAdmin.class.php` i `admin/templates/pan
 ## Usuwanie podstron
 
 Wgraj `admin/utils/panel.css`, `CLASS/CmsAdmin.class.php` oraz `admin/templates/panel/pages.php`. Te same trzy pliki zawierają też wybór liczby wyników. Nie trzeba importować SQL ani zmieniać konfiguracji. Aby sprawdzić wdrożenie bez usuwania danych, zaznacz dwie pozycje, kliknij „Usuń zaznaczone”, sprawdź tytuły i wybierz „Anuluj”.
+
+## Zdjęcie w nagłówku strony Filmy
+
+Wgraj najpierw `utils/images/sekcje/filmy-640.webp` i `utils/images/sekcje/filmy-1200.webp`, potem `utils/css/family-pages.css`, a na końcu `templates/kubus/layout.php`. Sprawdź nagłówek pod adresem `/filmy`. Zmiana nie wymaga SQL ani zmian konfiguracji.

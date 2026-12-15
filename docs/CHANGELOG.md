@@ -2,6 +2,8 @@
 
 ## 2026-12-15
 
+- Nagłówek „Filmy” ma teraz taki sam rozmiar zdjęcia jak „Galeria”. Zamiast klocków domyślnie pokazuje drewnianą kamerę i klaps filmowy.
+
 - Na liście podstron można usuwać pojedyncze lub zaznaczone pozycje. Ekran potwierdzenia pokazuje tytuły i adresy. Panel sprawdza zaznaczenie jeszcze raz przed zapisem i zachowuje zdjęcia oraz niezaznaczone podstrony podrzędne.
 - Lista podstron pozwala wybrać 25, 50, 100 lub wszystkie wyniki. Panel zapamiętuje wybór niezależnie od Mediów i Galerii.
 - W zakładce „Plan zajęć” można edytować opis nad tabelą lub dokumentem. Obie zakładki, „Plan zajęć” i „Podstrony”, korzystają z tej samej treści i ostrzegają o konflikcie edycji.
