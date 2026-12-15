@@ -2,6 +2,7 @@
 
 ## 2026-12-15
 
+- Odnośniki do PDF w procedurach, planach, treściach i eksporcie korzystają z `target="_blank"`. Podgląd otwiera się w nowej karcie, a przycisk pobierania zapisuje plik.
 - W panelu można zmieniać nazwy czterech przycisków dla rodziców. Domyślna nazwa rozkładu to „Rozkład dnia 5 i 6-latków”.
 - Wyrównano odstęp między skrótami i materiałami dla rodziców do odstępu między kafelkami.
 - Dodano pod skrótami strony głównej obie procedury, Plan zajęć 2026 i Rozkład dnia 5- i 6-latków. W panelu można wymienić dokumenty, ukryć przyciski i opublikować plany w formie dokumentu lub edytowalnej tabeli z wydrukiem i PDF.

@@ -28,7 +28,7 @@ foreach (KubusResources::SCHEDULES as $key => $type) {
     <?php if ($resourceLinks): ?>
         <nav class="wrap resource-links resource-links--<?= count($resourceLinks) ?>" aria-label="Materiały dla rodziców">
             <?php foreach ($resourceLinks as [$label, $icon, $url, $format]): ?>
-                <a class="resource-link" href="<?= e($url) ?>">
+                <a class="resource-link" href="<?= e($url) ?>"<?= $format === 'PDF' ? ' target="_blank" rel="noopener noreferrer"' : '' ?>>
                     <img src="/utils/vendor/lucide/<?= e($icon) ?>.svg" width="24" height="24" alt="">
                     <span><?= e($label) ?><?php if ($format !== ''): ?><small><?= e($format) ?></small><?php endif ?></span>
                     <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>

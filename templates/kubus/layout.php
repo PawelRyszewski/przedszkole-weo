@@ -2,6 +2,9 @@
 $aboutPage = $canonicalPath === '/przedszkole';
 $offerPage = rtrim($canonicalPath, '/') === '/oferta-edukacyjna';
 $contactPage = rtrim($canonicalPath, '/') === '/kontakt';
+if ($page && !$home) {
+    $page['content'] = CmsContent::pdfLinks($page['content'] ?? '');
+}
 $scheduleKey = match ($canonicalPath) {
     KubusResources::SCHEDULES['activity-plan']['url'] => 'activity-plan',
     KubusResources::SCHEDULES['daily-routine']['url'] => !empty($routinePage) ? 'daily-routine' : null,

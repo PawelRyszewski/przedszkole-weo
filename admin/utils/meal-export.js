@@ -87,7 +87,13 @@ download.addEventListener('click', async () => {
     const menu = JSON.parse(exportPanel.querySelector('[data-meal-export-data]').textContent);
     fontFiles ??= await Promise.all(fonts.map(([filename]) => loadFont(filename)));
     const pdf = await createPdf(menu, fontFiles);
-    pdf.save(menu.filename);
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(pdf.output('blob'));
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.download = menu.filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
     status.textContent = 'PDF jest gotowy do pobrania.';
   } catch (error) {
     console.error('Nie udało się przygotować PDF.', error);
