@@ -1,8 +1,9 @@
-.resource-links {
+.home-shortcuts, .resource-links {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s3);
 }
+.home-shortcuts .quick-card { align-self: stretch; }
 .resource-link {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;

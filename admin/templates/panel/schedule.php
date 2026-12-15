@@ -54,9 +54,14 @@ $renderRow = function ($row, $index) use ($columns): void {
     <input type="hidden" name="action" value="parent_schedule">
     <fieldset class="pt-panel kubus-fieldset">
         <legend>Publikacja</legend>
+        <?php
+        $resourceKey = $key;
+        $data = $schedule;
+        require __DIR__ . '/resource-label.php';
+        ?>
         <?php if ($key === 'activity-plan'): ?>
-            <label for="schedule-year">Rok</label>
-            <input id="schedule-year" name="year" type="number" min="2000" max="2099" value="<?= $this->e($post ? ($_POST['year'] ?? '') : $schedule['year']) ?>" required>
+            <label for="schedule-year">Rok lub rok szkolny</label>
+            <input id="schedule-year" name="year" type="text" maxlength="9" placeholder="2026 lub 2026/2027" value="<?= $this->e($post ? ($_POST['year'] ?? '') : $schedule['year']) ?>" required>
         <?php endif ?>
         <label class="kubus-check"><input type="checkbox" name="resource_visible" value="1" <?= ($post ? isset($_POST['resource_visible']) : $schedule['visible']) ? 'checked' : '' ?>> Pokaż na stronie</label>
         <div class="kubus-controls">
@@ -76,7 +81,6 @@ $renderRow = function ($row, $index) use ($columns): void {
         <legend>Dokument</legend>
         <?php
         $slug = $type['slug'];
-        $data = $schedule;
         $inputId = 'schedule-file';
         require __DIR__ . '/resource-file.php';
         ?>

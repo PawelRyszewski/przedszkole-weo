@@ -44,6 +44,29 @@ class CmsContent
         if (filter_var($value, FILTER_VALIDATE_URL) && strtolower((string) parse_url($value, PHP_URL_SCHEME)) === 'https' && !parse_url($value, PHP_URL_USER) && !parse_url($value, PHP_URL_PASS)) { return $value; }
         return $fallback;
     }
+    public static function pdfLinks(string $html): string
+    {
+        if (stripos($html, '.pdf') === false) {
+            return $html;
+        }
+        $dom = new DOMDocument();
+        $dom->loadHTML('<?xml encoding="UTF-8"><div>' . $html . '</div>', LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+        foreach ($dom->getElementsByTagName('a') as $link) {
+            if (!preg_match('~\.pdf(?:[?#]|$)~i', $link->getAttribute('href'))) {
+                continue;
+            }
+            $link->setAttribute('target', '_blank');
+            $rel = preg_split('/\s+/', $link->getAttribute('rel'), -1, PREG_SPLIT_NO_EMPTY);
+            $link->setAttribute('rel', implode(' ', array_unique([...$rel, 'noopener', 'noreferrer'])));
+        }
+        $wrapper = $dom->getElementsByTagName('div')->item(0);
+        $result = '';
+        foreach ($wrapper->childNodes as $child) {
+            $result .= $dom->saveHTML($child);
+        }
+        return $result;
+    }
+
     public static function image($path, $fallback = '')
     {
         $path = self::safeUrl($path);

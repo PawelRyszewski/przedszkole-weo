@@ -252,3 +252,22 @@ Wgraj `utils/css/style.css` z układem szerokiego ekranu i powiększonym misiem,
 5. Wgraj widoki panelu `admin/templates/panel/home-procedures.php`, `admin/templates/panel/resource-file.php`, `admin/templates/panel/schedule.php`, `admin/templates/panel/settings.php`, `admin/templates/panel/meal-export.php` i `admin/templates/panel/layout.php`. Na końcu wgraj `index.php`. Do lokalnego routera dołącz `scripts/dev-router.php`.
 
 Przesyłanie dokumentów wymaga rozszerzenia PHP `fileinfo`. Aktualizacja korzysta z istniejącej tabeli `settings` i jest gotowa do wgrania bez importu SQL. Po wdrożeniu sprawdź oba PDF-y, zapis tabeli i przesłanie dokumentu w panelu. Nowe ustawienia pojawią się w bazie przy pierwszym zapisie danego materiału.
+
+## Odstępy w skrótach
+
+Wgraj `utils/css/parent-resources.css`, następnie razem `templates/kubus/parent-resources.php`, `templates/kubus/home.php` i `templates/kubus/layout.php`. Wystarczy aktualizacja plików bez SQL i zmian konfiguracji.
+
+## Nazwy przycisków dla rodziców
+
+Wgraj `CLASS/KubusResources.class.php`, `CLASS/CmsAdmin.class.php` i `admin/templates/panel/resource-label.php`, a potem `admin/templates/panel/home-procedures.php`, `admin/templates/panel/schedule.php` i `templates/kubus/parent-resources.php`. Zmiana korzysta z istniejących ustawień bez importu SQL i zmian konfiguracji.
+
+## PDF w nowej karcie
+
+Wgraj `CLASS/CmsContent.class.php` i `admin/utils/meal-export.js`, następnie `admin/templates/panel/meal-export.php` oraz pliki z `templates/kubus/` o nazwach `parent-resources.php`, `schedule-content.php`, `schedule-export.php`, `layout.php` i `notices.php`. Wystarczy aktualizacja plików bez SQL i zmian konfiguracji.
+
+## Plan zajęć 2026/2027
+
+1. Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/schedule.php`, `templates/kubus/schedule-export.php` oraz `templates/kubus/resources/defaults.php`. Panel przyjmuje rok lub dwa kolejne lata rozdzielone ukośnikiem. Dla planu zapisanego wcześniej w CMS sprawdź pole „Rok lub rok szkolny” i w razie potrzeby wpisz `2026/2027`.
+2. Po wykonaniu kopii bazy zaimportuj w phpMyAdmin `database/aktualizacje/20261215-plan-zajec.sql`. Aktualizacja uzupełnia wydawnictwo WSiP w opisie podstrony „Plan zajęć” po aktualizacji opisów oferty. Jeśli skrypt zgłosi pominięcie zmodyfikowanej treści, sprawdź w panelu pierwszy akapit podstrony. Dokument źródłowy wymienia „wydawnictw WSiP oraz Mac”.
+
+Do nowej instalacji służą pełne pakiety `database/instalacja.sql` i `database/instalacja.sql.gz`. Po imporcie każdy zawiera 15 tabel, w tym 1178 rekordów w `pages`, 4955 w `images` i 27 w `settings`, w tym 9 znaczników migracji. Zmiana działa z dotychczasową konfiguracją.

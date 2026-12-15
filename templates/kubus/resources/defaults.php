@@ -2,7 +2,7 @@
 
 return [
     'activity-plan' => [
-        'year' => '2026',
+        'year' => '2026/2027',
         'file' => 'plan-zajec.docx',
         'rows' => [
             ['6-latki „Sowy”', '11:00 j. angielski', '9:40 religia', "13:00 rytmika\n14:45 piłka nożna", '10:00 gimnastyka', "10:00 rytmika\n11:00 tańce"],

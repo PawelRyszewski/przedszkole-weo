@@ -21,7 +21,8 @@ final class KubusResources
         ],
     ];
     public const FILE_PREFIX = '/materialy-dla-rodzicow/';
-    public const ROUTINE_AGE = '5- i 6-latków';
+    public const ROUTINE_AGE = '5 i 6-latków';
+    public const MAX_BUTTON_LABEL = 120;
     public const MAX_ROWS = 40;
     public const MAX_CELL_LENGTH = 1000;
     public const MAX_UPLOAD = 10 * 1024 * 1024;
@@ -59,6 +60,21 @@ final class KubusResources
     public static function scheduleTitle(string $key, array $data): string
     {
         return self::SCHEDULES[$key]['title'] . ' ' . ($key === 'activity-plan' ? $data['year'] : self::ROUTINE_AGE);
+    }
+
+    public static function defaultLabel(string $key, array $data): string
+    {
+        return match ($key) {
+            'activity-plan' => self::scheduleTitle($key, $data),
+            'daily-routine' => 'Rozkład dnia ' . self::ROUTINE_AGE,
+            default => self::PROCEDURES[$key][0],
+        };
+    }
+
+    public static function buttonLabel(string $key, array $data): string
+    {
+        $label = trim($data['button_label'] ?? '');
+        return $label !== '' ? $label : self::defaultLabel($key, $data);
     }
 
     public static function scheduleVisible(string $key, array $data): bool

@@ -2,6 +2,9 @@
 $aboutPage = $canonicalPath === '/przedszkole';
 $offerPage = rtrim($canonicalPath, '/') === '/oferta-edukacyjna';
 $contactPage = rtrim($canonicalPath, '/') === '/kontakt';
+if ($page && !$home) {
+    $page['content'] = CmsContent::pdfLinks($page['content'] ?? '');
+}
 $scheduleKey = match ($canonicalPath) {
     KubusResources::SCHEDULES['activity-plan']['url'] => 'activity-plan',
     KubusResources::SCHEDULES['daily-routine']['url'] => !empty($routinePage) ? 'daily-routine' : null,
@@ -49,7 +52,7 @@ $galleryImages = $page && !$home && !$mealPage && $pageNumber === 1 ? CmsPageIma
 <?php foreach (['base','layers','style','wow','site'] as $stylesheet): ?>
 <link rel="stylesheet" href="/utils/css/<?= $stylesheet ?>.css?v=<?= $stylesheet === 'site' ? '14' : ($stylesheet === 'style' ? '6' : '1') ?>">
 <?php endforeach ?>
-<?php if ($home || $showSchedule): ?><link rel="stylesheet" href="/utils/css/parent-resources.css?v=1"><?php endif ?>
+<?php if ($home || $showSchedule): ?><link rel="stylesheet" href="/utils/css/parent-resources.css?v=2"><?php endif ?>
 <script defer src="/utils/js/main.js?v=3"></script>
 <script defer src="/utils/js/wow.js?v=1"></script>
 <?php if (($mealPage || ($home && KubusHome::enabled($settings, 'meal'))) && $menu['mode'] === 'table'): ?>
