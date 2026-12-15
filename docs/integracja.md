@@ -205,6 +205,8 @@ Panel zapisuje tryb, widoczność, plik, dane tabeli oraz rok planu w kluczach `
 
 Na osobnej bazie sprawdzono zapis tabeli i roku, przełączanie formatów, podmianę PDF, przesyłanie DOCX i ODT, odrzucenie pliku o błędnym formacie, widoczność przycisków oraz wydruk i pobranie PDF. Test układu jest w `tests/parent-resources.cjs` i korzysta z Playwright oraz zmiennych `BASE_URL` i `CHROMIUM_PATH`. Uruchamia się go na lokalnej instalacji z początkowymi materiałami.
 
+Opcjonalne pole `button_label` ustala podpis na stronie głównej. Każda procedura ma osobny formularz. Dla obu planów pole jest w sekcji „Publikacja”. Pusta wartość przywraca domyślny podpis, w tym aktualny rok planu. Tytuły stron i wydruków korzystają z nazw dokumentów.
+
 Sumy SHA-256 oryginałów w `templates/kubus/resources/`
 
 | Plik | SHA-256 |

@@ -13,6 +13,7 @@
                 <input type="hidden" name="resource" value="<?= $this->e($slug) ?>">
                 <fieldset class="kubus-fieldset">
                     <legend><?= $this->e($title) ?></legend>
+                    <?php $resourceKey = $slug; require __DIR__ . '/resource-label.php'; ?>
                     <?php require __DIR__ . '/resource-file.php'; ?>
                     <label class="kubus-check"><input type="checkbox" name="resource_visible" value="1" <?= ($post ? isset($_POST['resource_visible']) : $data['visible']) ? 'checked' : '' ?>> Pokaż na stronie głównej</label>
                     <button class="pt-button pt-primary">Zapisz procedurę</button>

@@ -25,6 +25,7 @@ async function testPublicResources() {
     page.on('pageerror', error => errors.push(error.message));
     assert.equal((await page.goto(baseUrl)).status(), 200);
     assert.equal(await page.locator('.quick-links + .resource-links a').count(), 4);
+    assert.equal(await page.locator('.resource-link[href="/ramowy-rozklad-dnia"] span').textContent(), 'Rozkład dnia 5 i 6-latków');
     await checkWidths(page);
 
     for (const [width, count] of [[390, 1], [768, 2], [1440, 4], [2560, 4]]) {

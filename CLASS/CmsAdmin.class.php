@@ -20,6 +20,7 @@ class CmsAdmin
     ];
     // Human names for fields in validation messages.
     private const FIELD_LABELS = [
+        'button_label' => 'Nazwa przycisku',
         'category_name' => 'Nazwa kategorii', 'page_group_new' => 'Nazwa kategorii', 'notice_title' => 'Tytuł karty', 'notice_content' => 'Treść karty',
         'title' => 'Nazwa', 'slug' => 'Adres strony', 'starts_at' => 'Data i godzina', 'lineup' => 'Lineup',
         'description_pl' => 'Opis po polsku', 'description_en' => 'Opis po angielsku', 'ticket_url' => 'Link do biletów', 'poster' => 'Plakat',
@@ -1198,6 +1199,9 @@ class CmsAdmin
         $data = $isSchedule ? KubusResources::schedule($this->settings, $key) : KubusResources::procedure($this->settings, $key);
         $slug = $isSchedule ? KubusResources::SCHEDULES[$key]['slug'] : $key;
         $data['visible'] = $this->checked('resource_visible') === 1;
+        if (isset($_POST['button_label'])) {
+            $data['button_label'] = $this->text('button_label', KubusResources::MAX_BUTTON_LABEL);
+        }
         if ($isSchedule) {
             $mode = $_POST['mode'] ?? null;
             if (!in_array($mode, ['table', 'file'], true)) {

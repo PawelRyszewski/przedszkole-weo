@@ -1,17 +1,18 @@
 <?php
 $resourceLinks = [];
-foreach (KubusResources::PROCEDURES as $slug => [$label, $icon]) {
+foreach (KubusResources::PROCEDURES as $slug => [, $icon]) {
     $procedure = KubusResources::procedure($settings, $slug);
     if ($procedure['visible'] && KubusResources::filePath($slug, $procedure['file']) !== '') {
         $resourceLinks[] = [
-            $label, $icon, KubusResources::fileUrl($slug), strtoupper(KubusResources::fileExtension($procedure['file'])),
+            KubusResources::buttonLabel($slug, $procedure), $icon, KubusResources::fileUrl($slug),
+            strtoupper(KubusResources::fileExtension($procedure['file'])),
         ];
     }
 }
 foreach (KubusResources::SCHEDULES as $key => $type) {
     $data = KubusResources::schedule($settings, $key);
     if (KubusResources::scheduleVisible($key, $data) && ($key !== 'activity-plan' || CmsSite::find($type['url']))) {
-        $label = $key === 'activity-plan' ? KubusResources::scheduleTitle($key, $data) : 'Rozkład dnia ' . KubusResources::ROUTINE_AGE;
+        $label = KubusResources::buttonLabel($key, $data);
         $resourceLinks[] = [$label, $key === 'activity-plan' ? 'calendar-days' : 'info', $type['url'], ''];
     }
 }

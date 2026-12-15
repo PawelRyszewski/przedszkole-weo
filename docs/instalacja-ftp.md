@@ -256,3 +256,7 @@ Przesyłanie dokumentów wymaga rozszerzenia PHP `fileinfo`. Aktualizacja korzys
 ## Odstępy w skrótach
 
 Wgraj `utils/css/parent-resources.css`, następnie razem `templates/kubus/parent-resources.php`, `templates/kubus/home.php` i `templates/kubus/layout.php`. Wystarczy aktualizacja plików bez SQL i zmian konfiguracji.
+
+## Nazwy przycisków dla rodziców
+
+Wgraj `CLASS/KubusResources.class.php`, `CLASS/CmsAdmin.class.php` i `admin/templates/panel/resource-label.php`, a potem `admin/templates/panel/home-procedures.php`, `admin/templates/panel/schedule.php` i `templates/kubus/parent-resources.php`. Zmiana korzysta z istniejących ustawień bez importu SQL i zmian konfiguracji.
