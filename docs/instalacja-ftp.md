@@ -342,3 +342,7 @@ Wgraj `CLASS/KubusAbout.class.php`, `CLASS/CmsAdmin.class.php`, `templates/kubus
 ## Kolejność rozkładów dnia
 
 Wgraj `admin/utils/panel.css`, `admin/utils/panel.js`, `CLASS/KubusResources.class.php`, `CLASS/CmsAdmin.class.php`, `admin/templates/panel/layout.php` i `admin/templates/panel/routine-list.php`. W panelu przesuń jeden z co najmniej dwóch rozkładów i odśwież stronę główną. Kolejność jest zapisywana w istniejącej tabeli `settings`. Aktualizacja działa bez importu SQL i zmian konfiguracji.
+
+## Odsyłacz do procedur w menu O przedszkolu
+
+Wgraj razem `templates/kubus/about-page-content.php` i `templates/kubus/about-procedure-links.php`. W menu „Na tej stronie” kliknij „Procedury dla rodziców”, aby przejść do przycisków z dokumentami. Aktualizacja działa bez importu SQL i zmian konfiguracji.

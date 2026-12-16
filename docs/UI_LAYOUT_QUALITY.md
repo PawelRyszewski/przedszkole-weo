@@ -24,6 +24,7 @@ Panel obsługuje osoba bez znajomości HTML i CSS, dlatego każdy ekran używa t
 ## Decyzje układu
 
 - Dwa przyciski procedur pod RODO mają po połowie dostępnej szerokości z uwzględnieniem odstępu. Przy jednym opublikowanym dokumencie przycisk zajmuje pełną szerokość. Na telefonie ikona i strzałka znajdują się nad etykietą, aby zostawić miejsce na długą nazwę.
+- Skrót „Procedury dla rodziców” w spisie treści „O przedszkolu” pojawia się przy co najmniej jednym dostępnym dokumencie. Spis treści zachowuje kolejność sekcji na stronie.
 
 - Okna jadłospisu, planu zajęć i rozkładu dnia korzystają ze wspólnego układu. Zamknięcie pozostaje widoczne podczas przewijania treści. Tygodniowy plan przewija się w bok na wąskim ekranie. Polecenie „Drukuj” drukuje otwartą tabelę.
 
