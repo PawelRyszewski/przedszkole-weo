@@ -39,7 +39,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261216-zdjecia-naglowkow';
+    public const VERSION = '20261216-procedury-przedszkola';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
     public $section;
@@ -148,7 +148,7 @@ class CmsAdmin
             $items = array_map(fn($item) => ['used' => (bool) $item['usage']] + array_diff_key($item, ['usage' => true]), $this->media['items']);
             $this->json(200, ['items' => $items, 'page' => $this->media['page'], 'pages' => $this->media['pages'], 'found' => $this->media['found'], 'available' => $this->media['available']]);
         }
-        if ($this->error && $this->editorAvailable && $this->section === 'pages') {
+        if ($this->error && $this->editorAvailable && $this->section === 'pages' && ($_POST['action'] ?? '') === 'page') {
             // Refill the form after an error, but never echo passwords or tokens back.
             $values = array_filter($_POST, fn($value, $key) => !in_array($key, ['password', 'password_confirmation', 'csrf', 'legacy_csrf'], true) && (is_scalar($value) || ($key === 'genres' && is_array($value))), ARRAY_FILTER_USE_BOTH);
             $this->record = array_merge($this->record, $values);
@@ -871,7 +871,7 @@ class CmsAdmin
             $this->saveHomeSettings();
         } elseif ($action === 'home_news' && $this->section === 'settings') {
             $this->saveHomeNews();
-        } elseif ($action === 'parent_procedure' && $this->section === 'settings') {
+        } elseif ($action === 'parent_procedure' && $this->section === 'pages') {
             $this->saveResource(false);
         } elseif ($action === 'parent_schedule' && isset(KubusResources::SCHEDULES[$this->section])) {
             $this->saveResource(true);
@@ -1308,10 +1308,19 @@ class CmsAdmin
         return '/admin/cms?section=daily-routine' . ($key === 'daily-routine' ? '' : '&routine=' . rawurlencode($key));
     }
 
+    private function procedurePageId(): ?int
+    {
+        $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if (!$id) { return null; }
+        $page = $this->execute("SELECT url,public_path FROM pages WHERE id=? AND category=? AND type='subpage'",
+            [$id, CmsContent::languageCategoryId('pl')])->fetch(PDO::FETCH_ASSOC);
+        return $page && CmsSite::pagePath($page) === KubusAbout::PATH ? $id : null;
+    }
+
     private function previewResource(): void
     {
         $slug = $_GET['document'];
-        if (is_string($slug) && $this->section === 'settings' && isset(KubusResources::PROCEDURES[$slug])) {
+        if (is_string($slug) && $this->section === 'pages' && isset(KubusResources::PROCEDURES[$slug]) && $this->procedurePageId() !== null) {
             $data = KubusResources::procedure($this->settings, $slug);
         } elseif (isset(KubusResources::SCHEDULES[$this->section])) {
             $key = $this->section === 'daily-routine' ? $this->routineSelection() : $this->section;
@@ -1351,6 +1360,7 @@ class CmsAdmin
     private function saveResource(bool $isSchedule): void
     {
         $key = $isSchedule ? $this->section : $this->text('resource', 80);
+        $procedurePageId = $isSchedule ? null : $this->procedurePageId();
         $newRoutine = false;
         if ($isSchedule && $key === 'daily-routine') {
             $selection = $this->routineSelection();
@@ -1358,8 +1368,8 @@ class CmsAdmin
             $newRoutine = $selection === 'new';
             $key = $newRoutine ? KubusResources::newRoutineKey() : $selection;
         }
-        if (!$isSchedule && !isset(KubusResources::PROCEDURES[$key])) {
-            throw new InvalidArgumentException('Wybierz właściwą procedurę.');
+        if (!$isSchedule && (!isset(KubusResources::PROCEDURES[$key]) || $procedurePageId === null)) {
+            throw new InvalidArgumentException('Procedury edytujesz w podstronie „O przedszkolu”.');
         }
         $setting = KubusResources::settingKey($key);
         if ($newRoutine) {
@@ -1430,7 +1440,7 @@ class CmsAdmin
         $this->message = !$isSchedule ? 'Procedura została zapisana.'
             : ($key === 'activity-plan' ? 'Plan zajęć został zapisany.' : 'Rozkład został zapisany.');
         if (!$isSchedule) {
-            $this->redirect = '/admin/cms?section=settings#home-procedures';
+            $this->redirect = '/admin/cms?section=pages&id=' . $procedurePageId . '#about-procedures';
         } elseif ($this->section === 'daily-routine') {
             $this->redirect = $this->routineAdminUrl($key);
         }

@@ -92,6 +92,11 @@ async function checkPages() {
     }
     await page.goto(url + '&q=O+przedszkolu');
     await rows.filter({ has: page.locator('a[href="/przedszkole"]') }).locator('h3 a').click();
+    const procedurePanel = page.locator('#about-procedures');
+    await page.getByRole('link', { name: 'Procedury dla rodziców' }).click();
+    assert.equal(await procedurePanel.locator('form').count(), 2);
+    assert.equal(await procedurePanel.locator('input[type="file"]').count(), 2);
+    assert.equal(await page.locator('#editor #about-procedures').count(), 0);
     const aboutPhoto = page.locator('#about-activities-photo');
     const aboutSrc = await aboutPhoto.locator('[name="about_activities_image"]').inputValue();
     assert.ok(await aboutPhoto.getByRole('button', { name: 'Wybierz z biblioteki' }).isVisible());
@@ -104,6 +109,8 @@ async function checkPages() {
     const aboutImage = page.locator('.about-page-photo--activities img');
     assert.equal(await aboutImage.count(), aboutSrc ? 1 : 0);
     if (aboutSrc) assert.equal(await aboutImage.getAttribute('src'), aboutSrc);
+    await page.goto(base + '/admin/cms?section=settings');
+    assert.equal(await page.locator('input[value="parent_procedure"]').count(), 0);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

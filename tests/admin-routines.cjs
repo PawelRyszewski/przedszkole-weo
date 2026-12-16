@@ -35,7 +35,7 @@ async function testRoutines() {
 
     try {
       await publicPage.goto(base.href);
-      assert.equal(await publicPage.locator('.resource-link').count(), 4);
+      assert.equal(await publicPage.locator('.resource-link').count(), 2);
       assert.equal(await routineLinks.count(), 1);
       await admin.goto(listUrl);
       assert.equal(await admin.locator('.pt-routine-list a').count(), 1);
@@ -64,7 +64,7 @@ async function testRoutines() {
           const columns = await publicPage.locator('.resource-links').evaluate(nav =>
             getComputedStyle(nav).gridTemplateColumns.split(' ').filter(track => parseFloat(track) > 0).length
           );
-          assert.equal(columns, 5);
+            assert.equal(columns, 3);
         }
       }
 
@@ -97,7 +97,7 @@ async function testRoutines() {
       await save();
       assert.equal((await publicPage.request.get(publicFile)).headers()['content-type'], 'application/pdf');
       await publicPage.goto(base.href);
-      assert.equal(await publicPage.locator('.resource-link').count(), 6);
+      assert.equal(await publicPage.locator('.resource-link').count(), 4);
       await routineLinks.last().click();
       assert.equal(await modal.getByRole('link', { name: 'Otwórz PDF do wydruku' }).getAttribute('target'), '_blank');
       const filePagePath = await modal.getByRole('link', { name: 'Otwórz pełną stronę' }).getAttribute('href');
@@ -107,7 +107,7 @@ async function testRoutines() {
       assert.equal((await publicPage.goto(new URL(filePagePath, base).href)).status(), 404);
       await remove(tableEditUrl);
       await publicPage.goto(base.href);
-      assert.equal(await publicPage.locator('.resource-link').count(), 4);
+      assert.equal(await publicPage.locator('.resource-link').count(), 2);
       assert.equal(await routineLinks.first().getAttribute('href'), '/ramowy-rozklad-dnia');
       assert.deepEqual(errors, []);
     } finally {

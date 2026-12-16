@@ -33,7 +33,7 @@ else: ?>
         <?php if ($offerPage && $children): require __DIR__ . '/offer-page-children.php'; endif ?>
         <?php if ($offerPage && $offerHasProgram && $pageNumber === 1): ?>
             <?php require __DIR__ . '/offer-page-content.php'; ?>
-        <?php elseif ($aboutPage && $page['content'] !== '' && $pageNumber === 1): ?>
+        <?php elseif ($aboutPage && $pageNumber === 1): ?>
             <?php require __DIR__ . '/about-page-content.php'; ?>
         <?php elseif ($contactPage && $pageNumber === 1): ?>
             <?php require __DIR__ . '/contact-page-content.php'; ?>

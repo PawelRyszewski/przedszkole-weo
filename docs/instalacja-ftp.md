@@ -331,3 +331,10 @@ Wgraj `CLASS/KubusAbout.class.php`, `CLASS/CmsAdmin.class.php`, `templates/kubus
 2. Wgraj `CLASS/KubusResources.class.php`, `CLASS/CmsAdmin.class.php`, `admin/templates/panel/schedule.php`, `admin/templates/panel/resource-file.php` i `admin/templates/panel/layout.php`.
 3. Wgraj `templates/kubus/layout.php`, `templates/kubus/parent-resources.php`, `templates/kubus/routine-page.php`, `templates/kubus/schedule-dialog.php`, `templates/kubus/schedule-content.php` i `templates/kubus/schedule-export.php`, a potem `index.php`.
 4. W panelu otwórz „Ramowy rozkład dnia”, sprawdź zapisany rozkład i dodaj kolejny. Do zapisu używana jest istniejąca tabela `settings`. Aktualizacja działa bez importu SQL i zmian konfiguracji.
+
+## Procedury pod RODO na stronie „O przedszkolu”
+
+1. Wgraj `admin/templates/panel/about-procedures.php`, `templates/kubus/about-procedure-links.php`, `admin/utils/panel.css` i `utils/css/about-page.css`.
+2. Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/page-editor.php`, `admin/templates/panel/settings.php`, `admin/templates/panel/resource-file.php` oraz `admin/templates/panel/resource-label.php`.
+3. Wgraj `templates/kubus/about-page-content.php`, `templates/kubus/parent-resources.php`, `templates/kubus/page.php` i `templates/kubus/layout.php`.
+4. Sprawdź przyciski pod RODO oraz formularze w „Podstrony → O przedszkolu → Procedury dla rodziców”. Po wgraniu całości można usunąć stary widok `admin/templates/panel/home-procedures.php`. Dotychczasowe dokumenty i ustawienia zostają w swoich katalogach i rekordach. Aktualizacja działa z dotychczasową bazą i konfiguracją.

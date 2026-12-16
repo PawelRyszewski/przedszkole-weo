@@ -31,14 +31,14 @@ async function testPublicResources() {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     assert.equal((await page.goto(baseUrl)).status(), 200);
-    assert.equal(await page.locator('.quick-links + .resource-links a').count(), 4);
+    assert.equal(await page.locator('.quick-links + .resource-links a').count(), 2);
     assert.equal(await page.locator('.resource-link[href="/ramowy-rozklad-dnia"] span').textContent(), 'Rozkład dnia 5 i 6-latków');
     assert.equal(await page.locator('.resource-link[href="/oferta-edukacyjna/plan-zajec/"] span').textContent(), 'Plan zajęć 2026/2027');
-    assert.equal(await page.locator('.resource-link[target="_blank"][rel~="noopener"] small').count(), 2);
-    assert.equal(await page.locator('.resource-link:not(:has(small))[target]').count(), 0);
+    assert.equal(await page.locator('.resource-link[target]').count(), 0);
+    assert.equal(await page.locator('a[href^="/materialy-dla-rodzicow/procedura-"]').count(), 0);
     await checkWidths(page);
 
-    for (const [width, count] of [[390, 1], [768, 2], [1440, 4], [2560, 4]]) {
+    for (const [width, count] of [[390, 1], [768, 2], [1440, 2], [2560, 2]]) {
       await page.setViewportSize({ width, height: 900 });
       const columns = await page.locator('.resource-links').evaluate(element =>
         getComputedStyle(element).gridTemplateColumns.split(' ').filter(track => parseFloat(track) > 0).length
@@ -79,6 +79,18 @@ async function testPublicResources() {
       await page.keyboard.press('Escape');
       await dialog.waitFor({ state: 'hidden' });
       assert.ok(await link.evaluate(element => element === document.activeElement));
+    }
+
+    await page.goto(new URL('/przedszkole', baseUrl).href);
+    const procedures = page.locator('#rodo + .about-procedure-links a[target="_blank"][rel~="noopener"]');
+    assert.equal(await procedures.count(), 2);
+    await checkWidths(page);
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const [first, second] = [await procedures.first().boundingBox(), await procedures.last().boundingBox()];
+      assert.equal(first.y, second.y);
+      assert.ok(Math.abs(first.width - second.width) < 1);
+      assert.ok(first.x + first.width <= second.x);
     }
 
     const pdf = await page.request.get(new URL('/materialy-dla-rodzicow/procedura-powypadkowa', baseUrl).href);

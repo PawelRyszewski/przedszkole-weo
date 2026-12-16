@@ -8,7 +8,7 @@ $fields = [
 ];
 $post = $this->error && ($_POST['action'] ?? '') === 'settings';
 ?>
-<nav class="pt-jump" aria-label="Części tej strony"><span>Na tej stronie:</span> <a href="#home-texts">Bloki i teksty</a> <a href="#home-procedures">Procedury</a> <a href="#home-news">Aktualności</a> <a href="#notices-heading">Ważne informacje</a></nav>
+<nav class="pt-jump" aria-label="Części tej strony"><span>Na tej stronie:</span> <a href="#home-texts">Bloki i teksty</a> <a href="#home-news">Aktualności</a> <a href="#notices-heading">Ważne informacje</a></nav>
 <form method="post" class="kubus-editor" id="home-texts">
     <?php $this->csrf() ?>
     <input type="hidden" name="action" value="settings">
@@ -45,6 +45,5 @@ $post = $this->error && ($_POST['action'] ?? '') === 'settings';
     </fieldset>
     <div class="pt-form-actions"><button class="pt-button pt-primary">Zapisz stronę główną</button></div>
 </form>
-<?php require __DIR__ . '/home-procedures.php'; ?>
 <?php require __DIR__ . '/home-news.php'; ?>
 <?php require __DIR__ . '/home-notices.php'; ?>

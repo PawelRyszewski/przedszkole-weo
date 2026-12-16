@@ -1,5 +1,6 @@
 <?php
 $sections = $aboutCopy['sections'];
+$hasRodo = in_array('rodo', array_column($sections, 'id'), true);
 $documentIds = ['rodo', 'standardy'];
 $sectionIds = array_values(array_diff(array_column($sections, 'id'), $documentIds));
 $photoSection = in_array('zajecia', $sectionIds, true) ? 'zajecia' : ($sectionIds[0] ?? null);
@@ -39,7 +40,9 @@ $photoAlt = $photo['alt'] !== '' ? $photo['alt'] : ($isDefaultPhoto ? KubusAbout
             <?php if ($id === 'posilki'): ?><a class="under-link" href="/jadlospis">Zobacz aktualny jadłospis <span aria-hidden="true">→</span></a><?php endif ?>
             <?php endif ?>
         </section>
+        <?php if ($id === 'rodo') require __DIR__ . '/about-procedure-links.php'; ?>
         <?php endforeach ?>
+        <?php if (!$hasRodo) require __DIR__ . '/about-procedure-links.php'; ?>
         <?php if ($galleryImages): ?><script type="application/json" id="photo-gallery-sizes"><?= json_encode($galleryImages, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) ?></script><?php endif ?>
     </div>
 </div>

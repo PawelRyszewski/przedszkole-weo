@@ -56,7 +56,7 @@ if ($albumPage && $hero !== '' && (isset($galleryImages[$hero]) || str_contains(
 <?php foreach (['base','layers','style','wow','site'] as $stylesheet): ?>
 <link rel="stylesheet" href="/utils/css/<?= $stylesheet ?>.css?v=<?= $stylesheet === 'site' ? '15' : ($stylesheet === 'style' ? '6' : '1') ?>">
 <?php endforeach ?>
-<?php if ($home || $showSchedule): ?><link rel="stylesheet" href="/utils/css/parent-resources.css?v=5"><?php endif ?>
+<?php if ($home || $aboutPage || $showSchedule): ?><link rel="stylesheet" href="/utils/css/parent-resources.css?v=5"><?php endif ?>
 <script defer src="/utils/js/main.js?v=3"></script>
 <script defer src="/utils/js/wow.js?v=1"></script>
 <?php if (($mealPage || ($home && KubusHome::enabled($settings, 'meal'))) && $menu['mode'] === 'table'): ?>
@@ -64,7 +64,7 @@ if ($albumPage && $hero !== '' && (isset($galleryImages[$hero]) || str_contains(
 <?php endif ?>
 <?php if ($offerPage || $contactPage || $illustratedSection || ($hero !== '' && !$albumPage)): ?><link rel="stylesheet" href="/utils/css/family-pages.css?v=9"><?php endif ?>
 <?php if ($contactPage && $contactCopy['routeDestination'] !== ''): ?><script defer src="/utils/js/contact-route.js?v=1"></script><?php endif ?>
-<?php if ($aboutPage): ?><link rel="stylesheet" href="/utils/css/about-page.css?v=2"><?php endif ?>
+<?php if ($aboutPage): ?><link rel="stylesheet" href="/utils/css/about-page.css?v=3"><?php endif ?>
 <?php if ($galleryImages): ?>
 <link rel="stylesheet" href="/utils/vendor/photoswipe/photoswipe.css?v=5.4.4">
 <script type="module" src="/utils/js/photo-gallery.js?v=1"></script>

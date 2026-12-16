@@ -217,13 +217,15 @@ W zakładce „Ramowy rozkład dnia” można dodać rozkład z własnym tytułe
 
 Przyciski planu zajęć i rozkładu dnia na stronie głównej otwierają okna z bieżącymi danymi z CMS. Tabela ma akcje „Pobierz PDF” i „Drukuj”. PDF w trybie dokumentu otwiera się w nowej karcie, a pliki Word i ODT można pobrać. Link „Otwórz pełną stronę” prowadzi do podstrony, na której można przeczytać także opis planu zajęć. Bez JavaScript przycisk na stronie głównej prowadzi bezpośrednio do podstrony.
 
-Pod skrótami strony głównej znajdują się dwie procedury, plan zajęć i rozkład dnia 5- i 6-latków. Plan tygodniowy jest częścią istniejącej podstrony w ofercie edukacyjnej. Tabela rozkładu obejmuje część „Kangurki i Sowy” z dostarczonego ODT. Oryginał ODT zawiera również rozkład drugiej grupy wiekowej i jest dostępny w panelu obok oryginału DOCX z planem zajęć. Wydruk i PDF tabeli zajęć mają orientację poziomą, a wydruk i PDF rozkładu dnia pionową.
+Pod skrótami strony głównej znajdują się plan zajęć i opublikowane rozkłady dnia. Plan tygodniowy jest częścią istniejącej podstrony w ofercie edukacyjnej. Tabela głównego rozkładu obejmuje część „Kangurki i Sowy” z dostarczonego ODT. Oryginał ODT zawiera również rozkład drugiej grupy wiekowej i jest dostępny w panelu obok oryginału DOCX z planem zajęć. Wydruk i PDF tabeli zajęć mają orientację poziomą, a wydruk i PDF rozkładu dnia pionową.
+
+Obie procedury są dostępne na stronie „O przedszkolu” bezpośrednio pod RODO. Jeśli sekcji RODO brakuje, przyciski pojawiają się po treści. Formularze są w „Podstrony → O przedszkolu → Procedury dla rodziców”. Zmiana miejsca zachowuje zapisane nazwy, ustawienia widoczności i adresy dokumentów.
 
 Panel zapisuje tryb, widoczność, plik, dane tabeli oraz rok planu w kluczach `parent_resource_*` tabeli `settings`. Pliki źródłowe i domyślne tabele są dostarczane z widokami. Dokumenty przesłane w panelu trafiają do `uploads/dokumenty-panelu/`. CMS udostępnia publicznie widoczne procedury i aktualnie wybrany dokument planu lub rozkładu. Kopia zapasowa tej funkcji obejmuje bazę i katalog przesłanych dokumentów.
 
 Na osobnej bazie sprawdzono zapis tabeli i roku, przełączanie formatów, podmianę PDF, przesyłanie DOCX i ODT, odrzucenie pliku o błędnym formacie, widoczność przycisków oraz wydruk i pobranie PDF. Test układu jest w `tests/parent-resources.cjs` i korzysta z Playwright oraz zmiennych `BASE_URL` i `CHROMIUM_PATH`. Uruchamia się go na lokalnej instalacji z początkowymi materiałami.
 
-Opcjonalne pole `button_label` ustala podpis na stronie głównej. Każda procedura ma osobny formularz. Dla obu planów pole jest w sekcji „Publikacja”. Pusta wartość przywraca domyślny podpis, w tym aktualny rok planu. Tytuły stron i wydruków korzystają z nazw dokumentów.
+Opcjonalne pole `button_label` ustala etykietę przycisku. Każda procedura ma osobny formularz. Dla planu i rozkładów pole jest w sekcji „Publikacja”. Pusta wartość przywraca domyślną nazwę, w tym aktualny rok planu. Tytuły stron i wydruków korzystają z nazw dokumentów.
 
 Porównanie z załącznikami potwierdziło 26 zajęć w 20 komórkach dla czterech grup oraz 15 przedziałów czasowych w rozkładzie Kangurków i Sów. W ODT występuje przerwa między 8:00 a 8:30 oraz nakładające się godziny zajęć popołudniowych. Zachowano je zgodnie ze źródłem. Znormalizowano zapis godzin, wielkość liter, oznaczenia grup i zbędny spójnik w opisie zabaw stolikowych.
 

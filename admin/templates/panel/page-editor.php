@@ -2,7 +2,9 @@
 $isNew = empty($this->record['id']);
 $id = (int) ($this->record['id'] ?? 0);
 $fixedPath = $this->record['public_path'] ?? '';
-$checked = fn($name, $value) => $this->error ? isset($_POST[$name]) : !empty($value);
+$isAbout = !$isNew && CmsSite::pagePath($this->record) === KubusAbout::PATH;
+$retryPage = $this->error && ($_POST['action'] ?? '') === 'page';
+$checked = fn($name, $value) => $retryPage ? isset($_POST[$name]) : !empty($value);
 ?>
 <form method="post" enctype="multipart/form-data" class="kubus-editor" id="editor" data-live-form>
     <?php $this->csrf() ?>
@@ -10,7 +12,14 @@ $checked = fn($name, $value) => $this->error ? isset($_POST[$name]) : !empty($va
     <input type="hidden" name="id" value="<?= $id ?>">
     <input type="hidden" name="noindex_fields" value="1">
     <section class="pt-panel">
-        <h2><?= $isNew ? 'Nowa podstrona' : $this->e($this->record['title']) ?></h2>
+        <?php if ($isAbout): ?>
+            <div class="pt-panel-heading">
+                <h2><?= $this->e($this->record['title']) ?></h2>
+                <a class="pt-button pt-ghost" href="#about-procedures">Procedury dla rodziców</a>
+            </div>
+        <?php else: ?>
+            <h2><?= $isNew ? 'Nowa podstrona' : $this->e($this->record['title']) ?></h2>
+        <?php endif ?>
         <div class="pt-columns">
             <div><label for="title">Tytuł</label><input id="title" name="title" maxlength="255" value="<?= $this->field('title') ?>" <?= $isNew ? 'data-slug-source' : '' ?> required></div>
             <div>
@@ -34,7 +43,7 @@ $checked = fn($name, $value) => $this->error ? isset($_POST[$name]) : !empty($va
             <div>
                 <label for="page-group-id">Kategoria w panelu</label>
                 <?php
-                $chosenCategory = $this->error ? ($_POST['page_group_id'] ?? 'auto') : $this->pageCategoryKey((int) ($this->record['page_group_id'] ?? 0));
+                $chosenCategory = $retryPage ? ($_POST['page_group_id'] ?? 'auto') : $this->pageCategoryKey((int) ($this->record['page_group_id'] ?? 0));
                 ?>
                 <select id="page-group-id" name="page_group_id">
                     <option value="auto"<?= $chosenCategory === 'auto' ? ' selected' : '' ?>>Automatyczna</option>
@@ -86,7 +95,7 @@ $checked = fn($name, $value) => $this->error ? isset($_POST[$name]) : !empty($va
             </select>
         </div>
         <textarea id="content" name="content" class="cms-editor" rows="14"<?= $this->error && isset($_POST['content']) ? ' data-retry' : '' ?>><?= $this->field('content') ?></textarea>
-        <?php if (!$isNew && CmsSite::pagePath($this->record) === KubusAbout::PATH):
+        <?php if ($isAbout):
             $aboutPhoto = KubusAbout::activitiesImage($this->settings);
             $photoValue = CmsContent::image($this->record['about_activities_image'] ?? $aboutPhoto['src']);
             $photoAlt = $this->record['about_activities_alt'] ?? $aboutPhoto['alt'];
@@ -127,3 +136,4 @@ $checked = fn($name, $value) => $this->error ? isset($_POST[$name]) : !empty($va
         <a class="pt-button pt-ghost" href="/admin/cms?section=pages">Wróć do listy</a>
     </div>
 </form>
+<?php if ($isAbout) require __DIR__ . '/about-procedures.php'; ?>

@@ -1,7 +1,11 @@
 <?php if (KubusResources::filePath($slug, $data['file']) !== ''): ?>
     <?php
     $format = strtoupper(KubusResources::fileExtension($data['file']));
-    $url = $this->section === 'daily-routine' ? $this->routineAdminUrl($resourceKey) : '?section=' . $this->section;
+    $url = match ($this->section) {
+        'daily-routine' => $this->routineAdminUrl($resourceKey),
+        'pages' => '/admin/cms?section=pages&id=' . (int) $this->record['id'],
+        default => '?section=' . $this->section,
+    };
     ?>
     <p><a href="<?= $this->e($url . '&document=' . rawurlencode($slug)) ?>" target="_blank" rel="noopener"><?= $this->icon($format === 'PDF' ? 'external-link' : 'download') ?> <?= $format === 'PDF' ? 'Otwórz zapisany PDF do wydruku' : 'Pobierz zapisany plik ' . $this->e($format) ?></a></p>
 <?php endif ?>

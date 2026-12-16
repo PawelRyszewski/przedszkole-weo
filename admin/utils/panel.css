@@ -3258,6 +3258,7 @@ fieldset:not(.pt-panel) > legend:not(.pt-sr) {
   gap: 1rem;
 }
 .pt-procedures > form { display: flex; min-width: 0; }
+#about-procedures { scroll-margin-top: 5rem; }
 .pt-procedures fieldset, .pt-schedule-row {
   min-width: 0;
   width: 100%;

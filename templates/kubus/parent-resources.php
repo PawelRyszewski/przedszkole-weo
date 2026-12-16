@@ -1,15 +1,6 @@
 <?php
 $resourceLinks = [];
 $scheduleDialogs = [];
-foreach (KubusResources::PROCEDURES as $slug => [, $icon]) {
-    $procedure = KubusResources::procedure($settings, $slug);
-    if ($procedure['visible'] && KubusResources::filePath($slug, $procedure['file']) !== '') {
-        $resourceLinks[] = [
-            KubusResources::buttonLabel($slug, $procedure), $icon, KubusResources::fileUrl($slug),
-            strtoupper(KubusResources::fileExtension($procedure['file'])), '',
-        ];
-    }
-}
 foreach (['activity-plan', ...KubusResources::routineKeys($settings)] as $key) {
     $type = KubusResources::scheduleType($key);
     $data = KubusResources::schedule($settings, $key);
@@ -17,7 +8,7 @@ foreach (['activity-plan', ...KubusResources::routineKeys($settings)] as $key) {
         $label = KubusResources::buttonLabel($key, $data);
         $dialogId = $key . '-dialog';
         $scheduleDialogs[$key] = $data;
-        $resourceLinks[] = [$label, $key === 'activity-plan' ? 'calendar-days' : 'info', $type['url'], '', $dialogId];
+        $resourceLinks[] = [$label, $key === 'activity-plan' ? 'calendar-days' : 'info', $type['url'], $dialogId];
     }
 }
 ?>
@@ -31,10 +22,10 @@ foreach (['activity-plan', ...KubusResources::routineKeys($settings)] as $key) {
     <?php endif ?>
     <?php if ($resourceLinks): ?>
         <nav class="wrap resource-links" aria-label="Materiały dla rodziców">
-            <?php foreach ($resourceLinks as [$label, $icon, $url, $format, $dialogId]): ?>
-                <a class="resource-link" href="<?= e($url) ?>"<?= $format === 'PDF' ? ' target="_blank" rel="noopener noreferrer"' : '' ?><?php if ($dialogId !== ''): ?> data-dialog="<?= e($dialogId) ?>"<?php endif ?>>
+            <?php foreach ($resourceLinks as [$label, $icon, $url, $dialogId]): ?>
+                <a class="resource-link" href="<?= e($url) ?>" data-dialog="<?= e($dialogId) ?>">
                     <img src="/utils/vendor/lucide/<?= e($icon) ?>.svg" width="24" height="24" alt="">
-                    <span><?= e($label) ?><?php if ($format !== ''): ?><small><?= e($format) ?></small><?php endif ?></span>
+                    <span><?= e($label) ?></span>
                     <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
                 </a>
             <?php endforeach ?>

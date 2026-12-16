@@ -23,6 +23,8 @@ Panel obsługuje osoba bez znajomości HTML i CSS, dlatego każdy ekran używa t
 
 ## Decyzje układu
 
+- Dwa przyciski procedur pod RODO mają po połowie dostępnej szerokości z uwzględnieniem odstępu. Przy jednym opublikowanym dokumencie przycisk zajmuje pełną szerokość. Na telefonie ikona i strzałka znajdują się nad etykietą, aby zostawić miejsce na długą nazwę.
+
 - Okna jadłospisu, planu zajęć i rozkładu dnia korzystają ze wspólnego układu. Zamknięcie pozostaje widoczne podczas przewijania treści. Tygodniowy plan przewija się w bok na wąskim ekranie. Polecenie „Drukuj” drukuje otwartą tabelę.
 
 - Strona publiczna powyżej 2000 px szerokości okna korzysta z kontenera do 1920 px. Bazowy rozmiar czcionki skaluje się od 112,5% do 125% ustawienia przeglądarki. Typografia, ikony i odstępy oparte na `rem` rosną proporcjonalnie.
