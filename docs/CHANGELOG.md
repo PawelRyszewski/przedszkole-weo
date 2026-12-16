@@ -2,6 +2,7 @@
 
 ## 2026-12-16
 
+- Rozkłady dnia można porządkować przez przeciąganie lub strzałkami. Zapisana kolejność wyznacza kolejność ich przycisków na stronie głównej.
 - Dwie procedury dla rodziców są dostępne pod blokiem RODO na stronie „O przedszkolu”. Edycja nazw i załączników jest w panelu tej podstrony.
 - Panel pozwala dodawać, edytować, ukrywać i usuwać dodatkowe rozkłady dnia. Każdy opublikowany rozkład ma przycisk na stronie głównej i własne okno z tabelą lub dokumentem.
 - Zdjęcie w treści „O przedszkolu” można podmienić, opisać lub usunąć w edytorze podstrony.

@@ -213,6 +213,8 @@ Powyżej tego samego progu miś po prawej zajmuje 94% wysokości nagłówka i za
 
 ## Materiały dla rodziców
 
+Lista w zakładce „Ramowy rozkład dnia” pozwala przestawiać rozkłady uchwytem lub strzałkami. Kolejność zapisuje się po każdej zmianie w `parent_resource_daily_routine_order`. Nowe pozycje trafiają na koniec. Ukryte rozkłady zachowują miejsce, a strona główna wyświetla przyciski opublikowanych rozkładów według tej kolejności.
+
 W zakładce „Ramowy rozkład dnia” można dodać rozkład z własnym tytułem, podpisem grup, nazwą przycisku i tabelą lub dokumentem. Każdy widoczny rozkład ma własny odnośnik, także w mapie witryny. Główny rozkład zachowuje adres `/ramowy-rozklad-dnia` i można go ukryć. Dodatkowe rozkłady mają stałe adresy pod tym adresem i można je usunąć. Wartości są zapisywane osobno w kluczach `parent_resource_daily-routine-*` w tabeli `settings`. Ukrycie rozkładu zamyka publiczny dostęp do jego dokumentu.
 
 Przyciski planu zajęć i rozkładu dnia na stronie głównej otwierają okna z bieżącymi danymi z CMS. Tabela ma akcje „Pobierz PDF” i „Drukuj”. PDF w trybie dokumentu otwiera się w nowej karcie, a pliki Word i ODT można pobrać. Link „Otwórz pełną stronę” prowadzi do podstrony, na której można przeczytać także opis planu zajęć. Bez JavaScript przycisk na stronie głównej prowadzi bezpośrednio do podstrony.
