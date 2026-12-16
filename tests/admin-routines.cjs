@@ -57,6 +57,38 @@ async function testRoutines() {
       const tableLink = routineLinks.last();
       const tablePath = await tableLink.getAttribute('href');
       assert.match(tablePath, /^\/ramowy-rozklad-dnia\/[a-f0-9]{20}$/);
+      const routinePaths = () => routineLinks.evaluateAll(links => links.map(link => link.getAttribute('href')));
+      const defaultPath = '/ramowy-rozklad-dnia';
+      assert.deepEqual(await routinePaths(), [defaultPath, tablePath]);
+      const orderRows = admin.locator('.pt-routine-list [data-routine-key]');
+      const grip = orderRows.last().locator('[data-routine-grip]');
+      await grip.scrollIntoViewIfNeeded();
+      const from = await grip.boundingBox();
+      const to = await orderRows.first().boundingBox();
+      const reordered = () => admin.waitForResponse(response =>
+        response.request().method() === 'POST' && response.request().postData()?.includes('reorder_routines')
+      );
+      const dragResponse = reordered();
+      await admin.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+      await admin.mouse.down();
+      await admin.mouse.move(from.x + from.width / 2, to.y + 8, { steps: 20 });
+      await admin.mouse.up();
+      assert.equal((await dragResponse).status(), 200);
+      await admin.reload();
+      assert.match(await orderRows.first().innerText(), /3 i 4-latków/);
+      await publicPage.reload();
+      assert.deepEqual(await routinePaths(), [tablePath, defaultPath]);
+
+      const down = orderRows.first().locator('[data-direction="down"]');
+      const arrowResponse = reordered();
+      await down.focus();
+      await admin.keyboard.press('Enter');
+      assert.equal((await arrowResponse).status(), 200);
+      await admin.getByRole('status').filter({ hasText: 'Kolejność rozkładów została zapisana.' }).waitFor();
+      assert.ok(await orderRows.last().locator('[data-direction="up"]').evaluate(el => el === document.activeElement));
+      await publicPage.reload();
+      assert.deepEqual(await routinePaths(), [defaultPath, tablePath]);
+
       for (const width of [320, 360, 390, 768, 1024, 1440, 2560]) {
         await publicPage.setViewportSize({ width, height: 800 });
         assert.ok(await publicPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

@@ -38,6 +38,7 @@ Panel obsługuje osoba bez znajomości HTML i CSS, dlatego każdy ekran używa t
 - Liczba elementów na stronie w Mediach i Galeriach: 24, 48, 96 lub wszystkie. Siatka ma 2, 3, 4, 6 lub 8 kolumn zależnie od szerokości kontenera, więc pełne strony wypełniają całe rzędy.
 - Pulpit: 4 kafle liczb (bez statystyk odwiedzin) w 2 lub 4 kolumnach, 6 kafli w 2, 3 lub 6 kolumnach. Liczby w kaflach stoją na jednej linii, nawet gdy etykieta zajmuje dwa wiersze.
 - Jadłospis: dni tygodnia w jednym rzędzie od 80 rem szerokości, poniżej w siatce automatycznej.
+- Ramowy rozkład dnia: każdy wiersz ma uchwyt i strzałki z obszarem klikalnym co najmniej 44 × 44 px. Na wąskim ekranie strzałki przechodzą pod tytuł, a pojedynczy rozkład zajmuje całą szerokość wiersza.
 - Karty ważnych informacji: akcje (Edytuj, Ukryj lub Pokaż, Usuń) w jednym rzędzie, a otwarty formularz edycji zajmuje całą szerokość karty.
 - Menu boczne panelu poniżej 900 px chowa się pod przyciskiem „Menu”.
 

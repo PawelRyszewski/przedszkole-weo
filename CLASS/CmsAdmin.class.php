@@ -39,7 +39,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261216-procedury-przedszkola';
+    public const VERSION = '20261216-kolejnosc-rozkladow';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
     public $section;
@@ -877,6 +877,8 @@ class CmsAdmin
             $this->saveResource(true);
         } elseif ($action === 'delete_routine' && $this->section === 'daily-routine') {
             $this->deleteRoutine();
+        } elseif (in_array($action, ['reorder_routines', 'move_routine'], true) && $this->section === 'daily-routine') {
+            $this->saveRoutineOrder($action === 'move_routine');
         } elseif ($this->section === 'settings' && in_array($action, ['notice_save', 'notice_visibility', 'notice_delete'], true)) {
             $this->manageNotice($action, $id);
         } elseif ($action === 'meal_menu' && $this->section === 'meals') {
@@ -1373,6 +1375,7 @@ class CmsAdmin
         }
         $setting = KubusResources::settingKey($key);
         if ($newRoutine) {
+            $this->lockRoutineOrder();
             $this->execute("INSERT INTO settings (setting_key,value) VALUES (?,'')", [$setting]);
         } elseif (!KubusResources::isAdditionalRoutine($key)) {
             $this->execute("INSERT IGNORE INTO settings (setting_key,value) VALUES (?,'')", [$setting]);
@@ -1452,6 +1455,7 @@ class CmsAdmin
         if ($key === null || !KubusResources::isAdditionalRoutine($key)) {
             throw new InvalidArgumentException('Wybierz dodatkowy rozkład do usunięcia.');
         }
+        $this->lockRoutineOrder();
         $setting = KubusResources::settingKey($key);
         $stored = $this->execute('SELECT value FROM settings WHERE setting_key=? FOR UPDATE', [$setting])->fetchColumn();
         if ($stored === false) { throw new OutOfBoundsException('Ten rozkład dnia już nie istnieje.'); }
@@ -1460,6 +1464,48 @@ class CmsAdmin
         $this->execute('DELETE FROM settings WHERE setting_key=?', [$setting]);
         $this->message = 'Rozkład dnia został usunięty.';
         $this->redirect = $this->routineAdminUrl();
+    }
+
+    private function lockRoutineOrder(): void
+    {
+        // Adding and deleting share this lock with reordering so the list can be validated as a whole.
+        $key = KubusResources::ROUTINE_ORDER_SETTING;
+        $this->execute("INSERT IGNORE INTO settings (setting_key,value) VALUES (?,'[]')", [$key]);
+        $this->execute('SELECT value FROM settings WHERE setting_key=? FOR UPDATE', [$key])->fetchColumn();
+    }
+
+    private function saveRoutineOrder(bool $singleMove): void
+    {
+        $this->lockRoutineOrder();
+        $current = KubusResources::routineKeys(CmsContent::settings());
+        if (($_POST['routine_order_version'] ?? null) !== KubusResources::routineOrderVersion($current)) {
+            throw new InvalidArgumentException('Lista rozkładów zmieniła się. Odśwież panel i spróbuj ponownie.');
+        }
+
+        if ($singleMove) {
+            [$direction, $key] = array_pad(explode(':', $this->text('routine_move', 80), 2), 2, '');
+            $index = array_search($key, $current, true);
+            if ($index === false || !in_array($direction, ['up', 'down'], true)) {
+                throw new InvalidArgumentException('Wskaż rozkład i kierunek przesunięcia.');
+            }
+            $order = $current;
+            $other = $index + ($direction === 'up' ? -1 : 1);
+            if (isset($order[$other])) {
+                [$order[$other], $order[$index]] = [$order[$index], $order[$other]];
+            }
+        } else {
+            $order = json_decode($this->text('routine_order', 60000), true, 2);
+            if (!is_array($order) || !array_is_list($order)
+                || count($order) !== count($current) || count(array_filter($order, 'is_string')) !== count($order)
+                || array_diff($current, $order)) {
+                throw new InvalidArgumentException('Prześlij bieżącą listę rozkładów w wybranej kolejności.');
+            }
+        }
+
+        $this->setting(KubusResources::ROUTINE_ORDER_SETTING, json_encode($order, JSON_THROW_ON_ERROR));
+        $this->payload['version'] = KubusResources::routineOrderVersion($order);
+        $this->message = 'Kolejność rozkładów została zapisana.';
+        $this->redirect = $this->routineAdminUrl($this->routineSelection() ?? 'daily-routine') . '#routine-list-title';
     }
 
     private function saveHomeNews(): void

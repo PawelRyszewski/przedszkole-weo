@@ -338,3 +338,7 @@ Wgraj `CLASS/KubusAbout.class.php`, `CLASS/CmsAdmin.class.php`, `templates/kubus
 2. Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/page-editor.php`, `admin/templates/panel/settings.php`, `admin/templates/panel/resource-file.php` oraz `admin/templates/panel/resource-label.php`.
 3. Wgraj `templates/kubus/about-page-content.php`, `templates/kubus/parent-resources.php`, `templates/kubus/page.php` i `templates/kubus/layout.php`.
 4. Sprawdź przyciski pod RODO oraz formularze w „Podstrony → O przedszkolu → Procedury dla rodziców”. Po wgraniu całości można usunąć stary widok `admin/templates/panel/home-procedures.php`. Dotychczasowe dokumenty i ustawienia zostają w swoich katalogach i rekordach. Aktualizacja działa z dotychczasową bazą i konfiguracją.
+
+## Kolejność rozkładów dnia
+
+Wgraj `admin/utils/panel.css`, `admin/utils/panel.js`, `CLASS/KubusResources.class.php`, `CLASS/CmsAdmin.class.php`, `admin/templates/panel/layout.php` i `admin/templates/panel/routine-list.php`. W panelu przesuń jeden z co najmniej dwóch rozkładów i odśwież stronę główną. Kolejność jest zapisywana w istniejącej tabeli `settings`. Aktualizacja działa bez importu SQL i zmian konfiguracji.

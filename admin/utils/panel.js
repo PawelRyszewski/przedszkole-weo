@@ -1018,7 +1018,86 @@ document.querySelectorAll("[data-sortable-menu]").forEach((list) => {
   });
 });
 
-// Adding to a menu: the address field is needed only for "own link".
+const routineOrder = document.querySelector("[data-routine-order]");
+if (routineOrder?.querySelector("[data-routine-grip]")) {
+  const list = routineOrder.querySelector(".pt-routine-list");
+  const status = routineOrder.querySelector("[data-routine-order-status]");
+  const version = routineOrder.elements.routine_order_version;
+  let saved = [...list.children];
+  let sorting;
+  let busy = false;
+
+  const refresh = () => {
+    [...list.children].forEach((item, index) => {
+      item.querySelector('[data-direction="up"]').disabled = busy || index === 0;
+      item.querySelector('[data-direction="down"]').disabled = busy || index === list.children.length - 1;
+    });
+  };
+  const save = async (control) => {
+    busy = true;
+    sorting?.option("disabled", true);
+    refresh();
+    status.classList.remove("is-error");
+    status.textContent = "Zapisywanie kolejności…";
+
+    const body = new FormData();
+    body.append("action", "reorder_routines");
+    body.append("routine_order_version", version.value);
+    body.append("routine_order", JSON.stringify([...list.children].map(item => item.dataset.routineKey)));
+    try {
+      const result = await postInBackground(body);
+      saved = [...list.children];
+      version.value = result.version;
+      status.textContent = result.message;
+    } catch (error) {
+      list.replaceChildren(...saved);
+      status.classList.add("is-error");
+      status.textContent = error.message;
+    } finally {
+      busy = false;
+      sorting?.option("disabled", false);
+      refresh();
+      if (control) {
+        const nextControl = control.disabled ? control.closest(".pt-routine-actions").querySelector("button:enabled") : control;
+        nextControl?.focus({ preventScroll: true });
+      }
+    }
+  };
+
+  if (window.Sortable) {
+    list.querySelectorAll("[data-routine-grip]").forEach(handle => { handle.hidden = false; });
+    routineOrder.querySelector("[data-routine-order-hint]").textContent =
+      "Przeciągnij za uchwyt lub użyj strzałek, aby zmienić kolejność przycisków na stronie głównej.";
+    sorting = window.Sortable.create(list, {
+      draggable: ".pt-routine-item",
+      handle: "[data-routine-grip]",
+      animation: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 160,
+      forceFallback: true,
+      fallbackTolerance: 4,
+      delay: 150,
+      delayOnTouchOnly: true,
+      ghostClass: "is-ghost",
+      onEnd: (event) => {
+        if (event.oldIndex !== event.newIndex) save();
+      },
+    });
+  }
+
+  routineOrder.addEventListener("submit", (event) => {
+    const control = event.submitter;
+    if (!control?.dataset.direction) return;
+    event.preventDefault();
+    if (busy) return;
+    const row = control.closest("[data-routine-key]");
+    const peer = control.dataset.direction === "up" ? row.previousElementSibling : row.nextElementSibling;
+    if (!peer) return;
+    if (control.dataset.direction === "up") peer.before(row);
+    else peer.after(row);
+    save(control);
+  });
+}
+
+// Adding to a menu: the address is needed only for "own link".
 const menuTarget = document.querySelector("[data-menu-target]");
 const menuLink = document.querySelector("[data-menu-link]");
 if (menuTarget && menuLink) {

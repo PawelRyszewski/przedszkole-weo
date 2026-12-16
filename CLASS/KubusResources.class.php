@@ -25,6 +25,7 @@ final class KubusResources
     public const MAX_BUTTON_LABEL = 120;
     public const MAX_SUBTITLE = 120;
     public const MAX_ROUTINE_TITLE = 120;
+    public const ROUTINE_ORDER_SETTING = 'parent_resource_daily_routine_order';
     public const MAX_ROWS = 40;
     public const MAX_CELL_LENGTH = 1000;
     public const MAX_UPLOAD = 10 * 1024 * 1024;
@@ -63,7 +64,16 @@ final class KubusResources
             if (self::isAdditionalRoutine($key)) { $additional[] = $key; }
         }
         sort($additional, SORT_STRING);
-        return ['daily-routine', ...$additional];
+        $keys = ['daily-routine', ...$additional];
+        $order = json_decode($settings[self::ROUTINE_ORDER_SETTING] ?? '', true);
+        if (!is_array($order) || !array_is_list($order)) { return $keys; }
+        $known = array_intersect(array_filter($order, 'is_string'), $keys);
+        return array_values(array_unique([...$known, ...$keys]));
+    }
+
+    public static function routineOrderVersion(array $keys): string
+    {
+        return hash('sha256', implode("\n", $keys));
     }
 
     public static function scheduleType(string $key): array

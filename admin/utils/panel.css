@@ -3258,6 +3258,48 @@ fieldset:not(.pt-panel) > legend:not(.pt-sr) {
   gap: 1rem;
 }
 .pt-procedures > form { display: flex; min-width: 0; }
+.pt-routine-list { display: grid; gap: .45rem; list-style: none; padding: 0; margin: 0; }
+.pt-routine-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "grip title actions";
+  align-items: center;
+  gap: .45rem;
+  padding: .4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.pt-routine-item:has([aria-current="page"]) { background: var(--surface-2); border-color: var(--accent); }
+.pt-routine-item.is-ghost { opacity: .4; }
+.pt-routine-item:not(:has(.pt-routine-actions)) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title"; }
+.pt-routine-name {
+  grid-area: title;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .2rem .4rem;
+  padding-block: .4rem;
+  font-weight: 700;
+}
+.pt-routine-grip, .pt-routine-actions button {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  flex: none;
+}
+.pt-routine-grip { grid-area: grip; display: grid; place-items: center; cursor: grab; touch-action: none; }
+.pt-routine-grip:active { cursor: grabbing; }
+.pt-routine-actions { grid-area: actions; justify-self: end; display: flex; gap: .3rem; }
+.pt-routine-status:empty { display: none; }
+.pt-routine-status.is-error { color: var(--danger); }
+#routine-list-title { scroll-margin-top: 5rem; }
+@media (max-width: 34rem) {
+  .pt-routine-item {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "grip title" "grip actions";
+  }
+}
 #about-procedures { scroll-margin-top: 5rem; }
 .pt-procedures fieldset, .pt-schedule-row {
   min-width: 0;
