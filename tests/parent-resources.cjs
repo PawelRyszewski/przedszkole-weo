@@ -82,11 +82,25 @@ async function testPublicResources() {
     }
 
     await page.goto(new URL('/przedszkole', baseUrl).href);
-    const procedures = page.locator('#rodo + .about-procedure-links a[target="_blank"][rel~="noopener"]');
+    const proceduresNav = page.getByRole('navigation', { name: 'Procedury dla rodziców' });
+    const proceduresJump = page.getByRole('navigation', { name: 'Na tej stronie' }).getByRole('link', { name: 'Procedury dla rodziców' });
+    const procedures = proceduresNav.locator('a[target="_blank"][rel~="noopener"]');
+    assert.equal(await proceduresJump.getAttribute('href'), '#procedury-dla-rodzicow');
+    assert.equal(await proceduresNav.evaluate(element => element.previousElementSibling.id), 'rodo');
     assert.equal(await procedures.count(), 2);
     await checkWidths(page);
     for (const width of [320, 390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
+      await proceduresJump.focus();
+      await page.keyboard.press('Enter');
+      assert.equal(new URL(page.url()).hash, '#procedury-dla-rodzicow');
+      await page.waitForFunction(() => {
+        const target = document.querySelector('#procedury-dla-rodzicow').getBoundingClientRect();
+        return target.top >= document.querySelector('.sec--site-header').getBoundingClientRect().bottom
+          && target.bottom <= innerHeight;
+      });
+      await page.keyboard.press('Tab');
+      assert.ok(await procedures.first().evaluate(element => element === document.activeElement));
       const [first, second] = [await procedures.first().boundingBox(), await procedures.last().boundingBox()];
       assert.equal(first.y, second.y);
       assert.ok(Math.abs(first.width - second.width) < 1);
