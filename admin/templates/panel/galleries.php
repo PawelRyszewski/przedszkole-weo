@@ -103,7 +103,8 @@ $libraryUrl = $id ? $editor . '#album-photos' : $listing;
    <p class="pt-empty"><?= $albums['q'] !== '' ? 'Brak wyników wyszukiwania.' : ($id ? 'W tym albumie nie ma jeszcze zdjęć.' : 'Nie dodano jeszcze albumów.') ?></p>
   <?php else: ?>
    <?php if ($id): ?>
-    <form class="pt-library-bulk pt-bulk-media" id="album-bulk" method="post" action="<?= $this->e($libraryUrl) ?>" data-library-selection data-confirm="Usunąć zaznaczone zdjęcia z albumu? Pliki pozostaną w Mediach.">
+    <?php $removeUrl = $this->e($this->albumUrl()) . '#album-photos'; ?>
+    <form class="pt-library-bulk pt-bulk-media" id="album-bulk" method="post" action="<?= $removeUrl ?>" data-library-selection data-confirm="Usunąć zaznaczone zdjęcia z albumu? Pliki pozostaną w Mediach.">
      <?php $this->csrf() ?>
      <input type="hidden" name="action" value="gallery_remove_photos">
      <input type="hidden" name="id" value="<?= $id ?>">
@@ -111,8 +112,13 @@ $libraryUrl = $id ? $editor . '#album-photos' : $listing;
      <button class="pt-button pt-library-danger" data-media-bulk-submit><?= $this->icon('trash-2') ?> Usuń zaznaczone</button>
      <span role="status" data-media-selected></span>
     </form>
+    <form id="album-single" method="post" action="<?= $removeUrl ?>" data-confirm="Usunąć to zdjęcie z albumu? Plik pozostanie w Mediach.">
+     <?php $this->csrf() ?>
+     <input type="hidden" name="action" value="gallery_remove_photos">
+     <input type="hidden" name="id" value="<?= $id ?>">
+    </form>
    <?php endif ?>
-   <div class="pt-library-items<?= $albums['view'] === 'list' ? ' pt-library-items--list' : '' ?><?= !$id ? ' pt-album-items' : '' ?>">
+   <div class="pt-library-items<?= $albums['view'] === 'list' ? ' pt-library-items--list' : '' ?><?= $id ? ' pt-album-photos' : ' pt-album-items' ?>">
     <?php foreach ($albums['items'] as $key => $item): ?>
      <?php
      $name = $id ? ($item['caption'] ?: ($item['alt'] && !str_starts_with($item['alt'], 'Zdjęcie z albumu:') ? $item['alt'] : basename($item['url']))) : $item['title'];
@@ -127,6 +133,11 @@ $libraryUrl = $id ? $editor . '#album-photos' : $listing;
         <?php if (!$id): ?><small><?= $item['is_published'] ? 'Opublikowany' : 'Szkic' ?><?= $item['event_date'] ? ' · ' . $this->e($item['event_date']) : '' ?></small><?php endif ?>
        </span>
       </a>
+      <?php if ($id): ?>
+       <button class="pt-button pt-library-danger pt-album-remove" type="submit" form="album-single" name="single_photo" value="<?= $this->e($key) ?>" aria-label="Usuń z albumu: <?= $this->e($name) ?>" title="Usuń z albumu">
+        <?= $this->icon('trash-2') ?> <span>Usuń</span>
+       </button>
+      <?php endif ?>
      </article>
     <?php endforeach ?>
    </div>

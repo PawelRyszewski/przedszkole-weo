@@ -107,6 +107,15 @@
 .pt-library-workspace .pt-album-picker { margin: 0; padding: .75rem; }
 .pt-library-workspace .pt-album-picker .pt-help { margin: .5rem 0 0; }
 .pt-album-filterbar { grid-template-areas: "search" "view" "size"; }
+.pt-album-photos .pt-library-item { display: flex; flex-direction: column; }
+.pt-album-photos .pt-library-file { flex: 1; }
+.pt-album-photos .pt-album-remove { margin: 0 .4rem .4rem; }
+.pt-album-photos.pt-library-items--list .pt-library-item {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+}
+.pt-album-photos.pt-library-items--list .pt-library-label { grid-template-columns: minmax(0, 1fr); }
+.pt-album-photos.pt-library-items--list .pt-album-remove { margin: .15rem; padding-inline: .5rem; }
 .pt-album-items:not(.pt-library-items--list) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); }
 .pt-album-items.pt-library-items--list .pt-library-item { grid-template-columns: minmax(0, 1fr); }
 .pt-album-items.pt-library-items--list .pt-library-file { padding-inline-start: .5rem; }

@@ -36,7 +36,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261215-usuwanie-podstron';
+    public const VERSION = '20261216-usuwanie-z-albumu';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
     public $section;
@@ -1179,9 +1179,14 @@ class CmsAdmin
         $cover = $album['img'];
         $coverAlt = $album['img_title'];
         if ($action === 'gallery_remove_photos') {
-            $encoded = $_POST['photo_keys_json'] ?? '';
-            $keys = is_string($encoded) && $encoded !== '' ? json_decode($encoded, true, 2) : ($_POST['photo_keys'] ?? []);
-            if (!isset($_POST['photo_complete']) || !is_array($keys) || !$keys || !array_is_list($keys) || array_filter($keys, fn($key) => !is_string($key) || !preg_match('/^[a-f0-9]{64}$/D', $key))) {
+            if (isset($_POST['single_photo'])) {
+                $keys = [$_POST['single_photo']];
+            } else {
+                $encoded = $_POST['photo_keys_json'] ?? '';
+                $keys = is_string($encoded) && $encoded !== '' ? json_decode($encoded, true, 2) : ($_POST['photo_keys'] ?? []);
+                if (!isset($_POST['photo_complete'])) { $keys = []; }
+            }
+            if (!is_array($keys) || !$keys || !array_is_list($keys) || array_filter($keys, fn($key) => !is_string($key) || !preg_match('/^[a-f0-9]{64}$/D', $key))) {
                 throw new InvalidArgumentException('Zaznacz zdjęcia do usunięcia z albumu.');
             }
             $removed = $content->remove(array_unique($keys));
@@ -1212,7 +1217,8 @@ class CmsAdmin
             $coverAlt = $first['alt'] ?? null;
         }
         $this->execute('UPDATE pages SET content=?,img=?,img_title=? WHERE id=?', [$content->html(), $cover, $coverAlt, $id]);
-        $this->redirect = $this->albumUrl(['id' => $id]) . '#album-photos';
+        $filters = $action === 'gallery_remove_photos' ? $this->loadMediaFilter('cms_gallery_limit') : [];
+        $this->redirect = $this->albumUrl(['id' => $id, 'q' => $filters['q'] ?? '', 'view' => $filters['view'] ?? '', 'per_page' => $filters['per_page'] ?? '', 'page' => $filters['page'] ?? null]) . '#album-photos';
     }
 
     private function albumLibrarySelection(int $category): array

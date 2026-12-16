@@ -1,5 +1,9 @@
 # Zmiany
 
+## 2026-12-16
+
+- W albumach można usunąć pojedyncze zdjęcie z siatki lub listy. Plik jest nadal dostępny w Mediach.
+
 ## 2026-12-15
 
 - „Plan zajęć” i „Rozkład dnia” otwierają się na stronie głównej w oknach takich jak jadłospis. Tabelę można pobrać w PDF lub wydrukować. W trybie dokumentu okno pokazuje odnośniki do pliku.
