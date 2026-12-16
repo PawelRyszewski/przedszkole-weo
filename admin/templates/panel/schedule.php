@@ -1,6 +1,15 @@
 <?php
-$key = $this->section;
-$type = KubusResources::SCHEDULES[$key];
+$isRoutine = $this->section === 'daily-routine';
+$key = $isRoutine ? $this->routineSelection() : 'activity-plan';
+$newRoutine = $key === 'new';
+if ($isRoutine) {
+    require __DIR__ . '/routine-list.php';
+    if ($key === null) {
+        if (!$this->error) { ?><p class="pt-alert pt-alert-error" role="alert">Ten rozkład dnia już nie istnieje.</p><?php }
+        return;
+    }
+}
+$type = KubusResources::scheduleType($newRoutine ? 'daily-routine' : $key);
 $schedule = KubusResources::schedule($this->settings, $key);
 $scheduleTitle = KubusResources::scheduleTitle($key, $schedule);
 $scheduleSubtitle = $schedule['subtitle'] ?? '';
@@ -53,16 +62,23 @@ $renderRow = function ($row, $index) use ($columns): void {
     <?php $this->csrf() ?>
     <input type="hidden" name="action" value="parent_schedule">
     <fieldset class="pt-panel kubus-fieldset">
-        <legend>Publikacja</legend>
+        <legend><?= $newRoutine ? 'Nowy rozkład dnia' : 'Publikacja' ?></legend>
+        <?php if ($isRoutine && $key !== 'daily-routine'): ?>
+            <label for="routine-title">Tytuł rozkładu</label>
+            <input id="routine-title" name="routine_title" type="text" maxlength="<?= KubusResources::MAX_ROUTINE_TITLE ?>"
+                value="<?= $this->e($post ? ($_POST['routine_title'] ?? '') : $scheduleTitle) ?>" placeholder="Rozkład dnia 3 i 4-latków" required>
+        <?php endif ?>
         <?php
         $resourceKey = $key;
-        $data = $schedule;
+        $data = $post && $isRoutine && $key !== 'daily-routine'
+            ? ['title' => is_string($_POST['routine_title'] ?? null) ? $_POST['routine_title'] : ''] + $schedule
+            : $schedule;
         require __DIR__ . '/resource-label.php';
         ?>
         <?php if ($key === 'activity-plan'): ?>
             <label for="schedule-year">Rok lub rok szkolny</label>
             <input id="schedule-year" name="year" type="text" maxlength="9" placeholder="2026 lub 2026/2027" value="<?= $this->e($post ? ($_POST['year'] ?? '') : $schedule['year']) ?>" required>
-        <?php elseif ($key === 'daily-routine'): ?>
+        <?php else: ?>
             <label for="schedule-subtitle">Podpis grup</label>
             <input id="schedule-subtitle" name="subtitle" type="text" maxlength="<?= KubusResources::MAX_SUBTITLE ?>"
                 value="<?= $this->e($post ? ($_POST['subtitle'] ?? $scheduleSubtitle) : $scheduleSubtitle) ?>" aria-describedby="schedule-subtitle-help">
@@ -102,9 +118,16 @@ $renderRow = function ($row, $index) use ($columns): void {
         ?>
     </fieldset>
     <div class="pt-form-actions">
-        <button class="pt-button pt-primary">Zapisz <?= $key === 'activity-plan' ? 'plan zajęć' : 'rozkład dnia' ?></button>
-        <?php if (KubusResources::scheduleVisible($key, $schedule)): ?>
+        <button class="pt-button pt-primary"><?= $newRoutine ? 'Dodaj rozkład dnia' : ($isRoutine ? 'Zapisz rozkład dnia' : 'Zapisz plan zajęć') ?></button>
+        <?php if (!$newRoutine && KubusResources::scheduleVisible($key, $schedule)): ?>
             <a class="pt-button pt-ghost" href="<?= $this->e($type['url']) ?>" target="_blank" rel="noopener">Otwórz na stronie <?= $this->icon('external-link') ?></a>
         <?php endif ?>
     </div>
 </form>
+<?php if ($isRoutine && KubusResources::isAdditionalRoutine($key)): ?>
+    <form method="post" class="pt-row-actions" data-confirm="Usunąć ten rozkład dnia? Przycisk zniknie ze strony głównej.">
+        <?php $this->csrf() ?>
+        <input type="hidden" name="action" value="delete_routine">
+        <button class="pt-button pt-danger"><?= $this->icon('trash-2') ?> Usuń rozkład</button>
+    </form>
+<?php endif ?>

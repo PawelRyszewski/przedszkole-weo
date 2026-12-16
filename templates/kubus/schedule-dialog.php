@@ -1,5 +1,5 @@
 <?php
-$type = KubusResources::SCHEDULES[$scheduleKey];
+$type = KubusResources::scheduleType($scheduleKey);
 $scheduleTitle = KubusResources::scheduleTitle($scheduleKey, $schedule);
 $scheduleSubtitle = $schedule['subtitle'] ?? '';
 $dialogId = $scheduleKey . '-dialog';

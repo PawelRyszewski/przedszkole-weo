@@ -10,7 +10,8 @@ foreach (KubusResources::PROCEDURES as $slug => [, $icon]) {
         ];
     }
 }
-foreach (KubusResources::SCHEDULES as $key => $type) {
+foreach (['activity-plan', ...KubusResources::routineKeys($settings)] as $key) {
+    $type = KubusResources::scheduleType($key);
     $data = KubusResources::schedule($settings, $key);
     if (KubusResources::scheduleVisible($key, $data) && ($key !== 'activity-plan' || CmsSite::find($type['url']))) {
         $label = KubusResources::buttonLabel($key, $data);
@@ -29,7 +30,7 @@ foreach (KubusResources::SCHEDULES as $key => $type) {
         </nav>
     <?php endif ?>
     <?php if ($resourceLinks): ?>
-        <nav class="wrap resource-links resource-links--<?= count($resourceLinks) ?>" aria-label="Materiały dla rodziców">
+        <nav class="wrap resource-links" aria-label="Materiały dla rodziców">
             <?php foreach ($resourceLinks as [$label, $icon, $url, $format, $dialogId]): ?>
                 <a class="resource-link" href="<?= e($url) ?>"<?= $format === 'PDF' ? ' target="_blank" rel="noopener noreferrer"' : '' ?><?php if ($dialogId !== ''): ?> data-dialog="<?= e($dialogId) ?>"<?php endif ?>>
                     <img src="/utils/vendor/lucide/<?= e($icon) ?>.svg" width="24" height="24" alt="">

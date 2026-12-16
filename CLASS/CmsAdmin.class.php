@@ -13,7 +13,7 @@ class CmsAdmin
         'settings' => ['Strona główna', 'Zmieniaj powitanie, ważne informacje i widoczność poszczególnych bloków.'],
         'meals' => ['Jadłospis', 'Wybierz grafikę lub tabelę i ustaw daty obowiązywania.'],
         'activity-plan' => ['Plan zajęć', 'Ustaw rok i opublikuj tygodniowy plan zajęć.'],
-        'daily-routine' => ['Ramowy rozkład dnia', 'Ustaw podpis grup i opublikuj rozkład dnia.'],
+        'daily-routine' => ['Ramowy rozkład dnia', 'Dodawaj i publikuj rozkłady dnia dla grup przedszkolnych.'],
         'pages' => ['Podstrony', 'Treść, publikacja oraz metadane podstron.'],
         'media' => ['Media', 'Zdjęcia i grafiki dostępne w edytorze oraz na podstronach.'],
         'galleries' => ['Galerie', 'Twórz albumy i zarządzaj zdjęciami w publicznej galerii.'],
@@ -22,7 +22,7 @@ class CmsAdmin
     ];
     // Human names for fields in validation messages.
     private const FIELD_LABELS = [
-        'button_label' => 'Nazwa przycisku', 'offer_icon' => 'Ikona na liście ofert',
+        'button_label' => 'Nazwa przycisku', 'offer_icon' => 'Ikona na liście ofert', 'routine_title' => 'Tytuł rozkładu',
         'about_activities_image' => 'Zdjęcie w treści', 'about_activities_alt' => 'Tekst alternatywny zdjęcia w treści',
         'subtitle' => 'Podpis grup',
         'category_name' => 'Nazwa kategorii', 'page_group_new' => 'Nazwa kategorii', 'notice_title' => 'Tytuł karty', 'notice_content' => 'Treść karty',
@@ -875,6 +875,8 @@ class CmsAdmin
             $this->saveResource(false);
         } elseif ($action === 'parent_schedule' && isset(KubusResources::SCHEDULES[$this->section])) {
             $this->saveResource(true);
+        } elseif ($action === 'delete_routine' && $this->section === 'daily-routine') {
+            $this->deleteRoutine();
         } elseif ($this->section === 'settings' && in_array($action, ['notice_save', 'notice_visibility', 'notice_delete'], true)) {
             $this->manageNotice($action, $id);
         } elseif ($action === 'meal_menu' && $this->section === 'meals') {
@@ -1294,13 +1296,27 @@ class CmsAdmin
         $this->setting(KubusAbout::ACTIVITIES_IMAGE_SETTING, json_encode($image, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     }
 
+    public function routineSelection(): ?string
+    {
+        $key = $_GET['routine'] ?? 'daily-routine';
+        return is_string($key) && ($key === 'new' || in_array($key, KubusResources::routineKeys($this->settings), true))
+            ? $key : null;
+    }
+
+    public function routineAdminUrl(string $key = 'daily-routine'): string
+    {
+        return '/admin/cms?section=daily-routine' . ($key === 'daily-routine' ? '' : '&routine=' . rawurlencode($key));
+    }
+
     private function previewResource(): void
     {
         $slug = $_GET['document'];
         if (is_string($slug) && $this->section === 'settings' && isset(KubusResources::PROCEDURES[$slug])) {
             $data = KubusResources::procedure($this->settings, $slug);
-        } elseif (isset(KubusResources::SCHEDULES[$this->section]) && $slug === KubusResources::SCHEDULES[$this->section]['slug']) {
-            $data = KubusResources::schedule($this->settings, $this->section);
+        } elseif (isset(KubusResources::SCHEDULES[$this->section])) {
+            $key = $this->section === 'daily-routine' ? $this->routineSelection() : $this->section;
+            if ($key === null || $key === 'new' || $slug !== KubusResources::scheduleType($key)['slug']) { return; }
+            $data = KubusResources::schedule($this->settings, $key);
         } else {
             return;
         }
@@ -1335,14 +1351,28 @@ class CmsAdmin
     private function saveResource(bool $isSchedule): void
     {
         $key = $isSchedule ? $this->section : $this->text('resource', 80);
+        $newRoutine = false;
+        if ($isSchedule && $key === 'daily-routine') {
+            $selection = $this->routineSelection();
+            if ($selection === null) { throw new OutOfBoundsException('Ten rozkład dnia już nie istnieje.'); }
+            $newRoutine = $selection === 'new';
+            $key = $newRoutine ? KubusResources::newRoutineKey() : $selection;
+        }
         if (!$isSchedule && !isset(KubusResources::PROCEDURES[$key])) {
             throw new InvalidArgumentException('Wybierz właściwą procedurę.');
         }
         $setting = KubusResources::settingKey($key);
-        $this->execute("INSERT IGNORE INTO settings (setting_key,value) VALUES (?,'')", [$setting]);
-        $this->settings[$setting] = (string) $this->execute('SELECT value FROM settings WHERE setting_key=? FOR UPDATE', [$setting])->fetchColumn();
+        if ($newRoutine) {
+            $this->execute("INSERT INTO settings (setting_key,value) VALUES (?,'')", [$setting]);
+        } elseif (!KubusResources::isAdditionalRoutine($key)) {
+            $this->execute("INSERT IGNORE INTO settings (setting_key,value) VALUES (?,'')", [$setting]);
+        }
+        $stored = $this->execute('SELECT value FROM settings WHERE setting_key=? FOR UPDATE', [$setting])->fetchColumn();
+        if ($stored === false) { throw new OutOfBoundsException('Ten rozkład dnia już nie istnieje.'); }
+        if (!$newRoutine) { $this->settings[$setting] = (string) $stored; }
         $data = $isSchedule ? KubusResources::schedule($this->settings, $key) : KubusResources::procedure($this->settings, $key);
-        $slug = $isSchedule ? KubusResources::SCHEDULES[$key]['slug'] : $key;
+        $type = $isSchedule ? KubusResources::scheduleType($key) : null;
+        $slug = $type['slug'] ?? $key;
         $data['visible'] = $this->checked('resource_visible') === 1;
         if (isset($_POST['button_label'])) {
             $data['button_label'] = $this->text('button_label', KubusResources::MAX_BUTTON_LABEL);
@@ -1368,11 +1398,14 @@ class CmsAdmin
                         $this->execute('UPDATE pages SET content=? WHERE id=?', [$content, $page['id']]);
                     }
                 }
-            } elseif ($key === 'daily-routine' && isset($_POST['subtitle'])) {
-                $data['subtitle'] = $this->text('subtitle', KubusResources::MAX_SUBTITLE);
+            } else {
+                if (isset($_POST['subtitle'])) { $data['subtitle'] = $this->text('subtitle', KubusResources::MAX_SUBTITLE); }
+                if (KubusResources::isAdditionalRoutine($key)) {
+                    $data['title'] = $this->required('routine_title', KubusResources::MAX_ROUTINE_TITLE);
+                }
             }
             if ($mode === 'table') {
-                $data['rows'] = KubusResources::validateRows($_POST['rows'] ?? [], count(KubusResources::SCHEDULES[$key]['columns']));
+                $data['rows'] = KubusResources::validateRows($_POST['rows'] ?? [], count($type['columns']));
                 if ($data['visible'] && !$data['rows']) {
                     throw new InvalidArgumentException('Dodaj co najmniej jeden wiersz przed wyświetleniem tabeli na stronie.');
                 }
@@ -1394,14 +1427,29 @@ class CmsAdmin
             throw new InvalidArgumentException('Tabela jest za obszerna. Skróć treść lub wgraj dokument.');
         }
         $this->setting($setting, $value);
-        $this->message = match ($key) {
-            'activity-plan' => 'Plan zajęć został zapisany.',
-            'daily-routine' => 'Rozkład został zapisany.',
-            default => 'Procedura została zapisana.',
-        };
+        $this->message = !$isSchedule ? 'Procedura została zapisana.'
+            : ($key === 'activity-plan' ? 'Plan zajęć został zapisany.' : 'Rozkład został zapisany.');
         if (!$isSchedule) {
             $this->redirect = '/admin/cms?section=settings#home-procedures';
+        } elseif ($this->section === 'daily-routine') {
+            $this->redirect = $this->routineAdminUrl($key);
         }
+    }
+
+    private function deleteRoutine(): void
+    {
+        $key = $this->routineSelection();
+        if ($key === null || !KubusResources::isAdditionalRoutine($key)) {
+            throw new InvalidArgumentException('Wybierz dodatkowy rozkład do usunięcia.');
+        }
+        $setting = KubusResources::settingKey($key);
+        $stored = $this->execute('SELECT value FROM settings WHERE setting_key=? FOR UPDATE', [$setting])->fetchColumn();
+        if ($stored === false) { throw new OutOfBoundsException('Ten rozkład dnia już nie istnieje.'); }
+        $this->settings[$setting] = (string) $stored;
+        $this->retiredDocument = KubusResources::schedule($this->settings, $key)['file'];
+        $this->execute('DELETE FROM settings WHERE setting_key=?', [$setting]);
+        $this->message = 'Rozkład dnia został usunięty.';
+        $this->redirect = $this->routineAdminUrl();
     }
 
     private function saveHomeNews(): void

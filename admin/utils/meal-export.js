@@ -47,13 +47,15 @@ function createPdf(menu, fontFiles, jsPDF) {
   pdf.setProperties({title});
   pdf.setFont('DejaVu Sans', 'bold');
   pdf.setFontSize(20);
-  pdf.text(title, 12, 19);
-  let startY = 25;
+  const contentWidth = pdf.internal.pageSize.getWidth() - 24;
+  const titleLines = pdf.splitTextToSize(title, contentWidth);
+  pdf.text(titleLines, 12, 19);
+  let startY = 25 + (titleLines.length - 1) * 9;
   if (menu.period) {
     pdf.setFontSize(11);
-    const lines = pdf.splitTextToSize(menu.period, pdf.internal.pageSize.getWidth() - 24);
-    pdf.text(lines, 12, 26);
-    startY = 31 + (lines.length - 1) * 5;
+    const lines = pdf.splitTextToSize(menu.period, contentWidth);
+    pdf.text(lines, 12, startY + 1);
+    startY += 6 + (lines.length - 1) * 5;
   }
 
   const margin = {top: 12, right: 12, bottom: 12, left: 12};

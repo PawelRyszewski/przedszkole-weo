@@ -324,3 +324,10 @@ Wgraj `utils/css/family-pages.css` i `admin/utils/panel.js`. Następnie wgraj `C
 ## Edycja zdjęcia w treści „O przedszkolu”
 
 Wgraj `CLASS/KubusAbout.class.php`, `CLASS/CmsAdmin.class.php`, `templates/kubus/about-page-content.php` i `admin/templates/panel/page-editor.php`. W edytorze podstrony sprawdź pole „Zdjęcie w treści”. Pierwszy zapis z tego pola korzysta z istniejącej tabeli `settings`. Zmiana działa z dotychczasową bazą i konfiguracją.
+
+## Dodatkowe rozkłady dnia
+
+1. Wgraj `admin/templates/panel/routine-list.php`, `utils/css/parent-resources.css` i `admin/utils/meal-export.js`.
+2. Wgraj `CLASS/KubusResources.class.php`, `CLASS/CmsAdmin.class.php`, `admin/templates/panel/schedule.php`, `admin/templates/panel/resource-file.php` i `admin/templates/panel/layout.php`.
+3. Wgraj `templates/kubus/layout.php`, `templates/kubus/parent-resources.php`, `templates/kubus/routine-page.php`, `templates/kubus/schedule-dialog.php`, `templates/kubus/schedule-content.php` i `templates/kubus/schedule-export.php`, a potem `index.php`.
+4. W panelu otwórz „Ramowy rozkład dnia”, sprawdź zapisany rozkład i dodaj kolejny. Do zapisu używana jest istniejąca tabela `settings`. Aktualizacja działa bez importu SQL i zmian konfiguracji.

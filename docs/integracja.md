@@ -213,6 +213,8 @@ Powyżej tego samego progu miś po prawej zajmuje 94% wysokości nagłówka i za
 
 ## Materiały dla rodziców
 
+W zakładce „Ramowy rozkład dnia” można dodać rozkład z własnym tytułem, podpisem grup, nazwą przycisku i tabelą lub dokumentem. Każdy widoczny rozkład ma własny odnośnik, także w mapie witryny. Główny rozkład zachowuje adres `/ramowy-rozklad-dnia` i można go ukryć. Dodatkowe rozkłady mają stałe adresy pod tym adresem i można je usunąć. Wartości są zapisywane osobno w kluczach `parent_resource_daily-routine-*` w tabeli `settings`. Ukrycie rozkładu zamyka publiczny dostęp do jego dokumentu.
+
 Przyciski planu zajęć i rozkładu dnia na stronie głównej otwierają okna z bieżącymi danymi z CMS. Tabela ma akcje „Pobierz PDF” i „Drukuj”. PDF w trybie dokumentu otwiera się w nowej karcie, a pliki Word i ODT można pobrać. Link „Otwórz pełną stronę” prowadzi do podstrony, na której można przeczytać także opis planu zajęć. Bez JavaScript przycisk na stronie głównej prowadzi bezpośrednio do podstrony.
 
 Pod skrótami strony głównej znajdują się dwie procedury, plan zajęć i rozkład dnia 5- i 6-latków. Plan tygodniowy jest częścią istniejącej podstrony w ofercie edukacyjnej. Tabela rozkładu obejmuje część „Kangurki i Sowy” z dostarczonego ODT. Oryginał ODT zawiera również rozkład drugiej grupy wiekowej i jest dostępny w panelu obok oryginału DOCX z planem zajęć. Wydruk i PDF tabeli zajęć mają orientację poziomą, a wydruk i PDF rozkładu dnia pionową.

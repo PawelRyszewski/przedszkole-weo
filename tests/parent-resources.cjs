@@ -41,7 +41,7 @@ async function testPublicResources() {
     for (const [width, count] of [[390, 1], [768, 2], [1440, 4], [2560, 4]]) {
       await page.setViewportSize({ width, height: 900 });
       const columns = await page.locator('.resource-links').evaluate(element =>
-        getComputedStyle(element).gridTemplateColumns.split(' ').length
+        getComputedStyle(element).gridTemplateColumns.split(' ').filter(track => parseFloat(track) > 0).length
       );
       assert.equal(columns, count, `Resource columns at ${width}px`);
       const gaps = await page.locator('.home-shortcuts').evaluate(group => {

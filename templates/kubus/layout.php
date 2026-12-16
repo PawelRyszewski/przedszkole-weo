@@ -5,12 +5,9 @@ $contactPage = rtrim($canonicalPath, '/') === '/kontakt';
 if ($page && !$home) {
     $page['content'] = CmsContent::pdfLinks($page['content'] ?? '');
 }
-$scheduleKey = match ($canonicalPath) {
-    KubusResources::SCHEDULES['activity-plan']['url'] => 'activity-plan',
-    KubusResources::SCHEDULES['daily-routine']['url'] => !empty($routinePage) ? 'daily-routine' : null,
-    default => null,
-};
-$schedule = $scheduleKey ? KubusResources::schedule($settings, $scheduleKey) : null;
+$scheduleKey = $routinePage ? $routineKey
+    : ($canonicalPath === KubusResources::SCHEDULES['activity-plan']['url'] ? 'activity-plan' : null);
+$schedule = $routinePage ? $routine : ($scheduleKey ? KubusResources::schedule($settings, $scheduleKey) : null);
 $showSchedule = $schedule && KubusResources::scheduleVisible($scheduleKey, $schedule);
 $brandName = $settings['brand_name'] ?? 'Przedszkole Publiczne Kubuś Puchatek';
 $brandCategory = str_ends_with($brandName, ' Kubuś Puchatek') ? substr($brandName, 0, -strlen(' Kubuś Puchatek')) : '';
@@ -59,7 +56,7 @@ if ($albumPage && $hero !== '' && (isset($galleryImages[$hero]) || str_contains(
 <?php foreach (['base','layers','style','wow','site'] as $stylesheet): ?>
 <link rel="stylesheet" href="/utils/css/<?= $stylesheet ?>.css?v=<?= $stylesheet === 'site' ? '15' : ($stylesheet === 'style' ? '6' : '1') ?>">
 <?php endforeach ?>
-<?php if ($home || $showSchedule): ?><link rel="stylesheet" href="/utils/css/parent-resources.css?v=4"><?php endif ?>
+<?php if ($home || $showSchedule): ?><link rel="stylesheet" href="/utils/css/parent-resources.css?v=5"><?php endif ?>
 <script defer src="/utils/js/main.js?v=3"></script>
 <script defer src="/utils/js/wow.js?v=1"></script>
 <?php if (($mealPage || ($home && KubusHome::enabled($settings, 'meal'))) && $menu['mode'] === 'table'): ?>

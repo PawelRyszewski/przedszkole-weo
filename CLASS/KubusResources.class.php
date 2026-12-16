@@ -24,6 +24,7 @@ final class KubusResources
     public const ROUTINE_AGE = '5 i 6-latków';
     public const MAX_BUTTON_LABEL = 120;
     public const MAX_SUBTITLE = 120;
+    public const MAX_ROUTINE_TITLE = 120;
     public const MAX_ROWS = 40;
     public const MAX_CELL_LENGTH = 1000;
     public const MAX_UPLOAD = 10 * 1024 * 1024;
@@ -35,10 +36,45 @@ final class KubusResources
     ];
     private const SOURCE_DIR = __DIR__ . '/../templates/kubus/resources/';
     private const UPLOAD_DIR = __DIR__ . '/../uploads/dokumenty-panelu/';
+    private const SETTING_PREFIX = 'parent_resource_';
+    private const ROUTINE_PREFIX = 'daily-routine-';
 
     public static function settingKey(string $key): string
     {
-        return 'parent_resource_' . $key;
+        return self::SETTING_PREFIX . $key;
+    }
+
+    public static function isAdditionalRoutine(string $key): bool
+    {
+        return preg_match('/^daily-routine-[a-f0-9]{20}$/D', $key) === 1;
+    }
+
+    public static function newRoutineKey(): string
+    {
+        return self::ROUTINE_PREFIX . sprintf('%012x', time()) . bin2hex(random_bytes(4));
+    }
+
+    public static function routineKeys(array $settings): array
+    {
+        $additional = [];
+        foreach (array_keys($settings) as $setting) {
+            if (!str_starts_with($setting, self::SETTING_PREFIX)) { continue; }
+            $key = substr($setting, strlen(self::SETTING_PREFIX));
+            if (self::isAdditionalRoutine($key)) { $additional[] = $key; }
+        }
+        sort($additional, SORT_STRING);
+        return ['daily-routine', ...$additional];
+    }
+
+    public static function scheduleType(string $key): array
+    {
+        if (isset(self::SCHEDULES[$key])) { return self::SCHEDULES[$key]; }
+        if (!self::isAdditionalRoutine($key)) { throw new InvalidArgumentException('Nieznany rozkład dnia.'); }
+        $suffix = substr($key, strlen(self::ROUTINE_PREFIX));
+        $type = self::SCHEDULES['daily-routine'];
+        $type['slug'] .= '-' . $suffix;
+        $type['url'] .= '/' . $suffix;
+        return $type;
     }
 
     private static function saved(array $settings, string $key): array
@@ -55,12 +91,17 @@ final class KubusResources
     public static function schedule(array $settings, string $key): array
     {
         $defaults = require self::SOURCE_DIR . 'defaults.php';
-        return self::saved($settings, $key) + $defaults[$key] + ['mode' => 'table', 'visible' => true];
+        return self::saved($settings, $key) + ($defaults[$key] ?? ['title' => '', 'file' => '', 'rows' => []])
+            + ['mode' => 'table', 'visible' => true];
     }
 
     public static function scheduleTitle(string $key, array $data): string
     {
-        return self::SCHEDULES[$key]['title'] . ' ' . ($key === 'activity-plan' ? $data['year'] : self::ROUTINE_AGE);
+        return match ($key) {
+            'activity-plan' => self::SCHEDULES[$key]['title'] . ' ' . $data['year'],
+            'daily-routine' => self::SCHEDULES[$key]['title'] . ' ' . self::ROUTINE_AGE,
+            default => $data['title'],
+        };
     }
 
     public static function defaultLabel(string $key, array $data): string
@@ -68,7 +109,7 @@ final class KubusResources
         return match ($key) {
             'activity-plan' => self::scheduleTitle($key, $data),
             'daily-routine' => 'Rozkład dnia ' . self::ROUTINE_AGE,
-            default => self::PROCEDURES[$key][0],
+            default => self::PROCEDURES[$key][0] ?? self::scheduleTitle($key, $data),
         };
     }
 
@@ -82,7 +123,7 @@ final class KubusResources
     {
         return $data['visible'] && ($data['mode'] === 'table'
             ? $data['rows'] !== []
-            : self::filePath(self::SCHEDULES[$key]['slug'], $data['file']) !== '');
+            : self::filePath(self::scheduleType($key)['slug'], $data['file']) !== '');
     }
 
     public static function fileUrl(string $slug): string
@@ -96,8 +137,8 @@ final class KubusResources
             $procedure = self::procedure($settings, $slug);
             return $procedure['visible'] ? $procedure['file'] : '';
         }
-        foreach (self::SCHEDULES as $key => $schedule) {
-            if ($schedule['slug'] === $slug) {
+        foreach (['activity-plan', ...self::routineKeys($settings)] as $key) {
+            if (self::scheduleType($key)['slug'] === $slug) {
                 $data = self::schedule($settings, $key);
                 return $data['visible'] && $data['mode'] === 'file' ? $data['file'] : '';
             }

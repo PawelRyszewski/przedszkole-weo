@@ -43,7 +43,6 @@ try {
     }
 
     $settings = CmsContent::settings();
-    $routinePath = KubusResources::SCHEDULES['daily-routine']['url'];
     if (!$blocked && str_starts_with($requestPath, KubusResources::FILE_PREFIX)) {
         $slug = substr($requestPath, strlen(KubusResources::FILE_PREFIX));
         if ($file = KubusResources::publicFile($settings, $slug)) {
@@ -64,16 +63,33 @@ try {
             foreach (CmsSite::indexablePages() as $item) {
                 echo '<url><loc>' . e($base . CmsSite::pagePath($item)) . '</loc></url>';
             }
-            if (KubusResources::scheduleVisible('daily-routine', KubusResources::schedule($settings, 'daily-routine'))) {
-                echo '<url><loc>' . e($base . $routinePath) . '</loc></url>';
+            foreach (KubusResources::routineKeys($settings) as $key) {
+                if (KubusResources::scheduleVisible($key, KubusResources::schedule($settings, $key))) {
+                    echo '<url><loc>' . e($base . KubusResources::scheduleType($key)['url']) . '</loc></url>';
+                }
             }
         }
         echo '</urlset>';
         exit;
     }
 
-    $routinePage = !$blocked && rtrim($requestPath, '/') === $routinePath
-        && KubusResources::scheduleVisible('daily-routine', KubusResources::schedule($settings, 'daily-routine'));
+    $routineKey = null;
+    $routine = null;
+    $routinePath = '';
+    if (!$blocked && str_starts_with($requestPath, KubusResources::SCHEDULES['daily-routine']['url'])) {
+        foreach (KubusResources::routineKeys($settings) as $key) {
+            $path = KubusResources::scheduleType($key)['url'];
+            if (rtrim($requestPath, '/') !== $path) { continue; }
+            $data = KubusResources::schedule($settings, $key);
+            if (KubusResources::scheduleVisible($key, $data)) {
+                $routineKey = $key;
+                $routine = $data;
+                $routinePath = $path;
+            }
+            break;
+        }
+    }
+    $routinePage = $routineKey !== null;
     $page = $blocked || $routinePage ? null : CmsSite::find($requestPath);
     $mealPage = !$blocked && rtrim($requestPath, '/') === '/jadlospis';
     if (!$page && !$blocked && !$mealPage && !$routinePage && ($alias = CmsSite::alias($requestPath))) {
@@ -90,7 +106,7 @@ try {
     $menu = KubusHome::menuData($settings);
     $title = ($page['title_seo'] ?? '') ?: ($page ? ($home ? $page['title'] : $page['title'] . ' | Kubuś Puchatek') : ($mealPage ? 'Jadłospis | Kubuś Puchatek' : 'Nie znaleziono strony | Kubuś Puchatek'));
     if ($routinePage) {
-        $title = 'Ramowy rozkład dnia ' . KubusResources::ROUTINE_AGE . ' | Kubuś Puchatek';
+        $title = KubusResources::scheduleTitle($routineKey, $routine) . ' | Kubuś Puchatek';
     }
     $description = $page['description'] ?? '';
     $indexable = $canonicalPath !== '' && ($settings['site_ready'] ?? '') === '1' && empty($page['is_hide']);
