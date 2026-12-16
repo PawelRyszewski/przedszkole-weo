@@ -27,7 +27,7 @@ $checked = fn($name, $value) => $this->error ? isset($_POST[$name]) : !empty($va
                 <select id="parent-id" name="parent_id">
                     <option value="0">Bez strony nadrzędnej</option>
                     <?php foreach ($this->records as $parent): if ((int) $parent['id'] === $id || $this->isHiddenPage($parent) || ($parent['public_path'] ?? '') === '/galeria') continue; ?>
-                    <option value="<?= (int) $parent['id'] ?>" <?= (int) ($this->record['parent_id'] ?? 0) === (int) $parent['id'] ? 'selected' : '' ?>><?= $this->e($parent['title']) ?></option>
+                    <option value="<?= (int) $parent['id'] ?>" <?= (int) ($this->record['parent_id'] ?? 0) === (int) $parent['id'] ? 'selected' : '' ?><?= KubusOffer::isRoot($parent) ? ' data-offer-parent' : '' ?>><?= $this->e($parent['title']) ?></option>
                     <?php endforeach ?>
                 </select>
             </div>
@@ -51,6 +51,23 @@ $checked = fn($name, $value) => $this->error ? isset($_POST[$name]) : !empty($va
                     <p class="pt-help">Zapisanie strony przypisze ją do wpisanej kategorii.</p>
                 </details>
             </div>
+        </div>
+        <?php
+        $offerIcon = $this->record['offer_icon'] ?? $this->settings[KubusOffer::iconSetting($id)] ?? 'auto';
+        $defaultIcon = KubusOffer::defaultIcon($this->record['url'] ?? '');
+        ?>
+        <div data-offer-icon-picker>
+            <label for="offer-icon">Ikona na liście ofert</label>
+            <div class="pt-offer-icon-picker">
+                <select id="offer-icon" name="offer_icon" aria-describedby="offer-icon-help">
+                    <option value="auto" data-icon-src="/utils/vendor/lucide/<?= $this->e($defaultIcon) ?>.svg">Domyślna (<?= $this->e(KubusOffer::ICONS[$defaultIcon]) ?>)</option>
+                    <?php foreach (KubusOffer::ICONS as $key => $label): ?>
+                        <option value="<?= $this->e($key) ?>" data-icon-src="/utils/vendor/lucide/<?= $this->e($key) ?>.svg"<?= $key === $offerIcon ? ' selected' : '' ?>><?= $this->e($label) ?></option>
+                    <?php endforeach ?>
+                </select>
+                <img data-offer-icon-preview src="/utils/vendor/lucide/<?= $this->e(isset(KubusOffer::ICONS[$offerIcon]) ? $offerIcon : $defaultIcon) ?>.svg" width="24" height="24" alt="">
+            </div>
+            <p class="pt-help" id="offer-icon-help">Ikona na kafelku podstrony w „Ofercie edukacyjnej”. Zdjęcie nagłówka ustawisz osobno.</p>
         </div>
         <label for="content-short">Krótki opis na liście</label>
         <textarea id="content-short" name="content_short" rows="2" maxlength="400"><?= $this->field('content_short') ?></textarea>

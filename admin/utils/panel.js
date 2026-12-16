@@ -50,6 +50,22 @@ const slugify = (text) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 160);
+const offerIconPicker = document.querySelector("[data-offer-icon-picker]");
+if (offerIconPicker) {
+  const parent = document.getElementById("parent-id");
+  const choice = document.getElementById("offer-icon");
+  const preview = offerIconPicker.querySelector("[data-offer-icon-preview]");
+  const update = () => {
+    const show = parent.selectedOptions[0]?.hasAttribute("data-offer-parent");
+    offerIconPicker.hidden = !show;
+    choice.disabled = !show;
+    preview.src = choice.selectedOptions[0].dataset.iconSrc;
+  };
+  parent.addEventListener("change", update);
+  choice.addEventListener("change", update);
+  update();
+}
+
 const slugSource = document.querySelector("[data-slug-source]");
 const slugTarget = document.querySelector("[data-slug-target]");
 if (slugSource && slugTarget) {

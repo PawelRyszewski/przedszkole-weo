@@ -310,3 +310,9 @@ Wgraj `admin/utils/library.css`, `CLASS/CmsAdmin.class.php` i `admin/templates/p
 ## Usuwanie wyboru zdjęcia podstrony
 
 Wgraj `admin/templates/panel/page-editor.php`. Kliknij „Usuń wybór” przy zdjęciu i zapisz podstronę. Zmiana działa z dotychczasową bazą i konfiguracją.
+
+## Ikony na liście ofert
+
+1. Wgraj `utils/vendor/lucide/book-open.svg`, `utils/vendor/lucide/cross.svg`, `utils/vendor/lucide/dumbbell.svg`, `utils/vendor/lucide/languages.svg` i `utils/vendor/lucide/palette.svg`.
+2. Wgraj `admin/utils/panel.css`, `admin/utils/panel.js` i `utils/css/family-pages.css`.
+3. Wgraj `CLASS/KubusOffer.class.php`, `CLASS/CmsAdmin.class.php`, `admin/templates/panel/page-editor.php`, `templates/kubus/offer-page-children.php` i `templates/kubus/layout.php`. Ręczne wybory ikon zapisują się w istniejącej tabeli ustawień. Zmiana działa z dotychczasową bazą i konfiguracją.

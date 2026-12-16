@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/CmsMedia.class.php';
 require_once __DIR__ . '/CmsAlbum.class.php';
+require_once __DIR__ . '/KubusOffer.class.php';
 
 class CmsAdmin
 {
@@ -20,7 +21,7 @@ class CmsAdmin
     ];
     // Human names for fields in validation messages.
     private const FIELD_LABELS = [
-        'button_label' => 'Nazwa przycisku',
+        'button_label' => 'Nazwa przycisku', 'offer_icon' => 'Ikona na liście ofert',
         'subtitle' => 'Podpis grup',
         'category_name' => 'Nazwa kategorii', 'page_group_new' => 'Nazwa kategorii', 'notice_title' => 'Tytuł karty', 'notice_content' => 'Treść karty',
         'title' => 'Nazwa', 'slug' => 'Adres strony', 'starts_at' => 'Data i godzina', 'lineup' => 'Lineup',
@@ -36,7 +37,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261216-usuwanie-z-albumu';
+    public const VERSION = '20261216-ikony-oferty';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
     public $section;
@@ -905,16 +906,29 @@ class CmsAdmin
             $parent = $this->id($_POST['parent_id'] ?? (string) ($existing['parent_id'] ?? 0));
             $albumRoot = $parent && $parent !== (int) ($existing['parent_id'] ?? 0) ? $this->albumRoot() : 0;
             $seen = [$pageId => true]; $ancestor = $parent;
+            $offerChild = false;
             while ($ancestor) {
                 if (isset($seen[$ancestor])) { throw new InvalidArgumentException('Strona nie może być własnym przodkiem.'); }
                 $seen[$ancestor] = true;
                 $parentRow = $this->existing('pages', $ancestor, " AND type='subpage'");
+                if ($ancestor === $parent) { $offerChild = KubusOffer::isRoot($parentRow); }
                 if ($albumRoot && $ancestor === $parent && ($ancestor === $albumRoot || (int) $parentRow['parent_id'] === $albumRoot)) {
                     throw new InvalidArgumentException('Albumy dodajesz w sekcji „Galerie”. Wybierz inną stronę nadrzędną.');
                 }
                 if (str_starts_with($parentRow['url'], 'sekcja-')) { throw new InvalidArgumentException('Sekcja strony głównej nie może być stroną nadrzędną.'); }
                 if ((int) $parentRow['category'] !== $category) { throw new InvalidArgumentException('Strona nadrzędna musi mieć ten sam język.'); }
                 $ancestor = (int) ($parentRow['parent_id'] ?? 0);
+            }
+            if ($offerChild && isset($_POST['offer_icon'])) {
+                $icon = $this->text('offer_icon', 32);
+                $iconKey = KubusOffer::iconSetting($pageId);
+                if ($icon === 'auto') {
+                    $this->execute('DELETE FROM settings WHERE setting_key=?', [$iconKey]);
+                } elseif (isset(KubusOffer::ICONS[$icon])) {
+                    $this->setting($iconKey, $icon);
+                } else {
+                    throw new InvalidArgumentException('Wybierz ikonę z listy.');
+                }
             }
             $image = array_key_exists('page_image', $_POST) ? $this->text('page_image', 255) : (string) ($existing['img'] ?? '');
             $image = $this->optionalUpload('page_image_file', $image);
@@ -1096,6 +1110,7 @@ class CmsAdmin
         $this->execute("UPDATE pages SET parent_id=NULL WHERE parent_id IN ($marks)", $ids);
         $this->execute("DELETE FROM menu_items WHERE kind='page' AND target IN ($marks)", $ids);
         $this->execute("DELETE FROM url_aliases WHERE target_page_id IN ($marks)", $ids);
+        $this->execute("DELETE FROM settings WHERE setting_key IN ($marks)", array_map(KubusOffer::iconSetting(...), $ids));
         $selection = $this->execute("SELECT value FROM settings WHERE setting_key='home_news_selection' FOR UPDATE")->fetchColumn();
         $news = json_decode($selection ?: '', true);
         if (is_array($news['articles'] ?? null) && array_intersect($news['articles'], $ids)) {

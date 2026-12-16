@@ -1,25 +1,11 @@
-<?php
-$offerIcons = [
-    'zajecia-dydaktyczne' => 'speech', 'plan-zajec' => 'calendar', 'gimnastyka' => 'ball',
-    'rytmika' => 'music', 'j-angielski' => 'speech', 'religia' => 'tablet',
-    'zajecia-plastyczne' => 'camera',
-];
-?>
 <section class="offer-directory" id="oferta-zajecia" aria-labelledby="oferta-zajecia-title">
     <h2 id="oferta-zajecia-title">Zajęcia i plan tygodnia</h2>
     <ul class="offer-cards" role="list">
-        <?php foreach ($children as $item):
-            $icon = $offerIcons[$item['url']] ?? 'speech';
-            $cover = CmsContent::image($item['img'] ?? '', '');
-        ?>
+        <?php foreach ($children as $item): ?>
         <li>
             <a class="offer-card" href="<?= e(CmsSite::pagePath($item)) ?>">
                 <span class="offer-card__mark" aria-hidden="true">
-                    <?php if ($cover): ?>
-                    <img src="<?= e($cover) ?>" alt="" width="56" height="56" loading="lazy" decoding="async">
-                    <?php else: ?>
-                    <svg class="icon"><use href="#i-<?= e($icon) ?>"></use></svg>
-                    <?php endif ?>
+                    <img src="/utils/vendor/lucide/<?= e(KubusOffer::cardIcon($item, $settings)) ?>.svg" alt="" width="24" height="24">
                 </span>
                 <span class="offer-card__copy">
                     <strong><?= e($item['title']) ?></strong>

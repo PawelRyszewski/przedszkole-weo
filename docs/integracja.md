@@ -14,6 +14,8 @@
 
 ## Obsługa panelu
 
+Jeśli bezpośrednią stroną nadrzędną jest „Oferta edukacyjna”, edytor udostępnia pole „Ikona na liście ofert” z podglądem. Wariant domyślny wynika z adresu podstrony. Można go przywrócić, wybierając opcję „Domyślna”. Ręczny wybór jest zapisywany jako `offer_icon_<id>` w `settings`. Ikony pochodzą z Lucide 0.468.0 (ISC).
+
 - **Strona główna** zawiera przełączniki dla powitania, skrótów, sekcji o przedszkolu, aktualności, jadłospisu i ważnych informacji. W sekcji **Ważne informacje** można dodać, edytować, pokazać, ukryć i trwale usunąć każdą kartę. Treść przyjmuje podstawowe formatowanie HTML. Karty zapisują się niezależnie od ogólnych ustawień strony głównej. Jeżeli wszystkie karty są ukryte lub usunięte, sekcja znika ze strony publicznej.
 - **Jadłospis** pozwala podać zakres dat i wybrać tabelę lub grafikę. Tabelę wypełnia się od poniedziałku do piątku. Każdy posiłek ma osobny przełącznik widoczności i godziny. Pod tabelą można dodać informację o alergenach. Grafikę można wgrać z dysku lub wybrać z biblioteki. Zapis aktywnego formatu zachowuje dane drugiego formatu. Oba warianty otwierają się w oknie dialogowym na stronie głównej. Adres `/jadlospis` pokazuje tę samą treść i działa także bez JavaScript.
 - **Strona główna → Teksty i kontakt** ma jeden zestaw pól używany w stopce całej witryny. Dane początkowe potwierdzono ponownie 10.12.2026 na stronie [Kontakt](https://kubuspuchatek-grodzisk.pl/kontakt.php).

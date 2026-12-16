@@ -2821,14 +2821,15 @@ button.pt-eye:disabled {
   background: #ffda68;
   border-color: #996f00;
 }
-.pt-notice-icon-picker {
+:is(.pt-notice-icon-picker, .pt-offer-icon-picker) {
   display: flex;
   align-items: center;
   gap: .5rem;
 }
-.pt-notice-icon-picker select {
+:is(.pt-notice-icon-picker, .pt-offer-icon-picker) select {
   min-width: 0;
 }
+.pt-offer-icon-picker img { flex: none; }
 .pt-notice-icon-preview {
   background: #fff;
   border-radius: .3rem;
