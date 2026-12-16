@@ -2,6 +2,49 @@
 
 final class KubusOffer
 {
+    public const PATH = '/oferta-edukacyjna';
+    public const ICONS = [
+        'book-open' => 'Książka',
+        'calendar-days' => 'Kalendarz',
+        'dumbbell' => 'Gimnastyka',
+        'music' => 'Muzyka',
+        'languages' => 'Języki',
+        'cross' => 'Krzyż',
+        'palette' => 'Paleta',
+        'message-circle' => 'Rozmowa',
+        'camera' => 'Aparat',
+    ];
+
+    public static function isRoot(array $page): bool
+    {
+        return rtrim(CmsSite::pagePath($page), '/') === self::PATH;
+    }
+
+    public static function iconSetting(int $id): string
+    {
+        return 'offer_icon_' . $id;
+    }
+
+    public static function defaultIcon(string $slug): string
+    {
+        return match ($slug) {
+            'plan-zajec' => 'calendar-days',
+            'gimnastyka' => 'dumbbell',
+            'rytmika' => 'music',
+            'j-angielski' => 'languages',
+            'religia' => 'cross',
+            'zajecia-plastyczne' => 'palette',
+            'logopedia', 'logopedia-1176' => 'message-circle',
+            default => 'book-open',
+        };
+    }
+
+    public static function cardIcon(array $page, array $settings): string
+    {
+        $icon = $settings[self::iconSetting((int) $page['id'])] ?? '';
+        return isset(self::ICONS[$icon]) ? $icon : self::defaultIcon($page['url']);
+    }
+
     /** Present the editorial introduction and two lists without changing the saved copy. */
     public static function content(string $html, bool $extractLead): array
     {

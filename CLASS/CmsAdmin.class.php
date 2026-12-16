@@ -2,6 +2,8 @@
 
 require_once __DIR__ . '/CmsMedia.class.php';
 require_once __DIR__ . '/CmsAlbum.class.php';
+require_once __DIR__ . '/KubusOffer.class.php';
+require_once __DIR__ . '/KubusAbout.class.php';
 
 class CmsAdmin
 {
@@ -11,7 +13,7 @@ class CmsAdmin
         'settings' => ['Strona główna', 'Zmieniaj powitanie, ważne informacje i widoczność poszczególnych bloków.'],
         'meals' => ['Jadłospis', 'Wybierz grafikę lub tabelę i ustaw daty obowiązywania.'],
         'activity-plan' => ['Plan zajęć', 'Ustaw rok i opublikuj tygodniowy plan zajęć.'],
-        'daily-routine' => ['Ramowy rozkład dnia', 'Ustaw podpis grup i opublikuj rozkład dnia.'],
+        'daily-routine' => ['Ramowy rozkład dnia', 'Dodawaj i publikuj rozkłady dnia dla grup przedszkolnych.'],
         'pages' => ['Podstrony', 'Treść, publikacja oraz metadane podstron.'],
         'media' => ['Media', 'Zdjęcia i grafiki dostępne w edytorze oraz na podstronach.'],
         'galleries' => ['Galerie', 'Twórz albumy i zarządzaj zdjęciami w publicznej galerii.'],
@@ -20,7 +22,8 @@ class CmsAdmin
     ];
     // Human names for fields in validation messages.
     private const FIELD_LABELS = [
-        'button_label' => 'Nazwa przycisku',
+        'button_label' => 'Nazwa przycisku', 'offer_icon' => 'Ikona na liście ofert', 'routine_title' => 'Tytuł rozkładu',
+        'about_activities_image' => 'Zdjęcie w treści', 'about_activities_alt' => 'Tekst alternatywny zdjęcia w treści',
         'subtitle' => 'Podpis grup',
         'category_name' => 'Nazwa kategorii', 'page_group_new' => 'Nazwa kategorii', 'notice_title' => 'Tytuł karty', 'notice_content' => 'Treść karty',
         'title' => 'Nazwa', 'slug' => 'Adres strony', 'starts_at' => 'Data i godzina', 'lineup' => 'Lineup',
@@ -36,7 +39,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261215-usuwanie-podstron';
+    public const VERSION = '20261216-procedury-przedszkola';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
     public $section;
@@ -145,7 +148,7 @@ class CmsAdmin
             $items = array_map(fn($item) => ['used' => (bool) $item['usage']] + array_diff_key($item, ['usage' => true]), $this->media['items']);
             $this->json(200, ['items' => $items, 'page' => $this->media['page'], 'pages' => $this->media['pages'], 'found' => $this->media['found'], 'available' => $this->media['available']]);
         }
-        if ($this->error && $this->editorAvailable && $this->section === 'pages') {
+        if ($this->error && $this->editorAvailable && $this->section === 'pages' && ($_POST['action'] ?? '') === 'page') {
             // Refill the form after an error, but never echo passwords or tokens back.
             $values = array_filter($_POST, fn($value, $key) => !in_array($key, ['password', 'password_confirmation', 'csrf', 'legacy_csrf'], true) && (is_scalar($value) || ($key === 'genres' && is_array($value))), ARRAY_FILTER_USE_BOTH);
             $this->record = array_merge($this->record, $values);
@@ -645,6 +648,14 @@ class CmsAdmin
         $usage = [];
         $add = function ($url, $label, $link) use (&$usage) { if (is_string($url) && $url !== '') { $usage[$url][] = [$label, $link]; } };
         $add(KubusHome::menuData($this->settings)['image'], 'Grafika jadłospisu', '/admin/cms?section=meals');
+        $aboutImage = KubusAbout::activitiesImage($this->settings);
+        if ($aboutImage['src'] !== '') {
+            $aboutId = $this->execute("SELECT id FROM pages WHERE category=? AND type='subpage' AND (public_path=? OR (public_path IS NULL AND url=?)) LIMIT 1",
+                [CmsContent::languageCategoryId('pl'), KubusAbout::PATH, ltrim(KubusAbout::PATH, '/')])->fetchColumn();
+            if ($aboutId) {
+                $add($aboutImage['src'], 'Zdjęcie w treści strony „O przedszkolu”', '/admin/cms?section=pages&id=' . (int) $aboutId . '#about-activities-photo');
+            }
+        }
         $albumRoot = $this->albumRoot();
         foreach ($this->execute("SELECT id,title,img,parent_id FROM pages WHERE img<>''")->fetchAll(PDO::FETCH_ASSOC) as $pageImage) {
             $section = $albumRoot && (int) $pageImage['parent_id'] === $albumRoot ? 'galleries' : 'pages';
@@ -860,10 +871,12 @@ class CmsAdmin
             $this->saveHomeSettings();
         } elseif ($action === 'home_news' && $this->section === 'settings') {
             $this->saveHomeNews();
-        } elseif ($action === 'parent_procedure' && $this->section === 'settings') {
+        } elseif ($action === 'parent_procedure' && $this->section === 'pages') {
             $this->saveResource(false);
         } elseif ($action === 'parent_schedule' && isset(KubusResources::SCHEDULES[$this->section])) {
             $this->saveResource(true);
+        } elseif ($action === 'delete_routine' && $this->section === 'daily-routine') {
+            $this->deleteRoutine();
         } elseif ($this->section === 'settings' && in_array($action, ['notice_save', 'notice_visibility', 'notice_delete'], true)) {
             $this->manageNotice($action, $id);
         } elseif ($action === 'meal_menu' && $this->section === 'meals') {
@@ -905,16 +918,29 @@ class CmsAdmin
             $parent = $this->id($_POST['parent_id'] ?? (string) ($existing['parent_id'] ?? 0));
             $albumRoot = $parent && $parent !== (int) ($existing['parent_id'] ?? 0) ? $this->albumRoot() : 0;
             $seen = [$pageId => true]; $ancestor = $parent;
+            $offerChild = false;
             while ($ancestor) {
                 if (isset($seen[$ancestor])) { throw new InvalidArgumentException('Strona nie może być własnym przodkiem.'); }
                 $seen[$ancestor] = true;
                 $parentRow = $this->existing('pages', $ancestor, " AND type='subpage'");
+                if ($ancestor === $parent) { $offerChild = KubusOffer::isRoot($parentRow); }
                 if ($albumRoot && $ancestor === $parent && ($ancestor === $albumRoot || (int) $parentRow['parent_id'] === $albumRoot)) {
                     throw new InvalidArgumentException('Albumy dodajesz w sekcji „Galerie”. Wybierz inną stronę nadrzędną.');
                 }
                 if (str_starts_with($parentRow['url'], 'sekcja-')) { throw new InvalidArgumentException('Sekcja strony głównej nie może być stroną nadrzędną.'); }
                 if ((int) $parentRow['category'] !== $category) { throw new InvalidArgumentException('Strona nadrzędna musi mieć ten sam język.'); }
                 $ancestor = (int) ($parentRow['parent_id'] ?? 0);
+            }
+            if ($offerChild && isset($_POST['offer_icon'])) {
+                $icon = $this->text('offer_icon', 32);
+                $iconKey = KubusOffer::iconSetting($pageId);
+                if ($icon === 'auto') {
+                    $this->execute('DELETE FROM settings WHERE setting_key=?', [$iconKey]);
+                } elseif (isset(KubusOffer::ICONS[$icon])) {
+                    $this->setting($iconKey, $icon);
+                } else {
+                    throw new InvalidArgumentException('Wybierz ikonę z listy.');
+                }
             }
             $image = array_key_exists('page_image', $_POST) ? $this->text('page_image', 255) : (string) ($existing['img'] ?? '');
             $image = $this->optionalUpload('page_image_file', $image);
@@ -923,6 +949,9 @@ class CmsAdmin
             // Short description: the lead under the heading of main subpages and the text of offer cards.
             if (array_key_exists('content_short', $_POST)) { $short = $this->text('content_short', 400); $this->execute('UPDATE pages SET content_short=? WHERE id=?', [$short === '' ? null : $short, $pageId]); }
             $this->execute('UPDATE pages SET parent_id=?,img=?,img_title=? WHERE id=?', [$parent ?: null,$image,array_key_exists('page_image_alt', $_POST) ? $this->text('page_image_alt',255) : (string) ($existing['img_title'] ?? ''),$pageId]);
+            if ($existing && CmsSite::pagePath($existing) === KubusAbout::PATH && isset($_POST['about_activities_image'])) {
+                $this->saveAboutActivitiesImage();
+            }
 
             $this->message = 'Strona „' . $title . '” zapisana' . ($published ? '.' : ' jako ukryta.');
             $this->redirect = '/admin/cms?section=pages&id=' . $pageId;
@@ -1031,6 +1060,9 @@ class CmsAdmin
         } elseif ($action === 'media_delete' && $this->section === 'media') {
             $this->lockWeeklyMenu();
             $row = $this->existing('images', $id, ' AND id_gallery=' . (int) CmsMedia::galleryId($this->pdo) . ' FOR UPDATE');
+            $this->settings[KubusAbout::ACTIVITIES_IMAGE_SETTING] = (string) $this->execute(
+                'SELECT value FROM settings WHERE setting_key=? FOR UPDATE', [KubusAbout::ACTIVITIES_IMAGE_SETTING]
+            )->fetchColumn();
             $url = CmsMedia::url($row['name']);
             $usage = $this->mediaUsage()[$url] ?? [];
             if ($usage) { throw new InvalidArgumentException('Ten plik jest używany: ' . implode(', ', array_column($usage, 0)) . '. Najpierw wybierz tam inny plik.'); }
@@ -1096,6 +1128,7 @@ class CmsAdmin
         $this->execute("UPDATE pages SET parent_id=NULL WHERE parent_id IN ($marks)", $ids);
         $this->execute("DELETE FROM menu_items WHERE kind='page' AND target IN ($marks)", $ids);
         $this->execute("DELETE FROM url_aliases WHERE target_page_id IN ($marks)", $ids);
+        $this->execute("DELETE FROM settings WHERE setting_key IN ($marks)", array_map(KubusOffer::iconSetting(...), $ids));
         $selection = $this->execute("SELECT value FROM settings WHERE setting_key='home_news_selection' FOR UPDATE")->fetchColumn();
         $news = json_decode($selection ?: '', true);
         if (is_array($news['articles'] ?? null) && array_intersect($news['articles'], $ids)) {
@@ -1179,9 +1212,14 @@ class CmsAdmin
         $cover = $album['img'];
         $coverAlt = $album['img_title'];
         if ($action === 'gallery_remove_photos') {
-            $encoded = $_POST['photo_keys_json'] ?? '';
-            $keys = is_string($encoded) && $encoded !== '' ? json_decode($encoded, true, 2) : ($_POST['photo_keys'] ?? []);
-            if (!isset($_POST['photo_complete']) || !is_array($keys) || !$keys || !array_is_list($keys) || array_filter($keys, fn($key) => !is_string($key) || !preg_match('/^[a-f0-9]{64}$/D', $key))) {
+            if (isset($_POST['single_photo'])) {
+                $keys = [$_POST['single_photo']];
+            } else {
+                $encoded = $_POST['photo_keys_json'] ?? '';
+                $keys = is_string($encoded) && $encoded !== '' ? json_decode($encoded, true, 2) : ($_POST['photo_keys'] ?? []);
+                if (!isset($_POST['photo_complete'])) { $keys = []; }
+            }
+            if (!is_array($keys) || !$keys || !array_is_list($keys) || array_filter($keys, fn($key) => !is_string($key) || !preg_match('/^[a-f0-9]{64}$/D', $key))) {
                 throw new InvalidArgumentException('Zaznacz zdjęcia do usunięcia z albumu.');
             }
             $removed = $content->remove(array_unique($keys));
@@ -1212,7 +1250,8 @@ class CmsAdmin
             $coverAlt = $first['alt'] ?? null;
         }
         $this->execute('UPDATE pages SET content=?,img=?,img_title=? WHERE id=?', [$content->html(), $cover, $coverAlt, $id]);
-        $this->redirect = $this->albumUrl(['id' => $id]) . '#album-photos';
+        $filters = $action === 'gallery_remove_photos' ? $this->loadMediaFilter('cms_gallery_limit') : [];
+        $this->redirect = $this->albumUrl(['id' => $id, 'q' => $filters['q'] ?? '', 'view' => $filters['view'] ?? '', 'per_page' => $filters['per_page'] ?? '', 'page' => $filters['page'] ?? null]) . '#album-photos';
     }
 
     private function albumLibrarySelection(int $category): array
@@ -1243,13 +1282,50 @@ class CmsAdmin
         $this->execute('INSERT INTO settings (setting_key,value) VALUES (?,?) ON DUPLICATE KEY UPDATE value=?', [$key, $value, $value]);
     }
 
+    private function saveAboutActivitiesImage(): void
+    {
+        $src = $this->optionalUpload('about_activities_image_file', $this->text('about_activities_image', 255));
+        if ($src !== '' && $src !== KubusAbout::DEFAULT_ACTIVITIES_IMAGE) {
+            $imageId = $this->execute('SELECT id FROM images WHERE name=? AND id_gallery=? FOR UPDATE',
+                [CmsMedia::nameFromUrl($src), CmsMedia::galleryId($this->pdo)])->fetchColumn();
+            if (!$imageId || CmsContent::image($src) === '') {
+                throw new InvalidArgumentException('Wybierz dostępne zdjęcie do treści z biblioteki Mediów.');
+            }
+        }
+        $image = ['src' => $src, 'alt' => $src !== '' ? $this->text('about_activities_alt', 255) : ''];
+        $this->setting(KubusAbout::ACTIVITIES_IMAGE_SETTING, json_encode($image, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    }
+
+    public function routineSelection(): ?string
+    {
+        $key = $_GET['routine'] ?? 'daily-routine';
+        return is_string($key) && ($key === 'new' || in_array($key, KubusResources::routineKeys($this->settings), true))
+            ? $key : null;
+    }
+
+    public function routineAdminUrl(string $key = 'daily-routine'): string
+    {
+        return '/admin/cms?section=daily-routine' . ($key === 'daily-routine' ? '' : '&routine=' . rawurlencode($key));
+    }
+
+    private function procedurePageId(): ?int
+    {
+        $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if (!$id) { return null; }
+        $page = $this->execute("SELECT url,public_path FROM pages WHERE id=? AND category=? AND type='subpage'",
+            [$id, CmsContent::languageCategoryId('pl')])->fetch(PDO::FETCH_ASSOC);
+        return $page && CmsSite::pagePath($page) === KubusAbout::PATH ? $id : null;
+    }
+
     private function previewResource(): void
     {
         $slug = $_GET['document'];
-        if (is_string($slug) && $this->section === 'settings' && isset(KubusResources::PROCEDURES[$slug])) {
+        if (is_string($slug) && $this->section === 'pages' && isset(KubusResources::PROCEDURES[$slug]) && $this->procedurePageId() !== null) {
             $data = KubusResources::procedure($this->settings, $slug);
-        } elseif (isset(KubusResources::SCHEDULES[$this->section]) && $slug === KubusResources::SCHEDULES[$this->section]['slug']) {
-            $data = KubusResources::schedule($this->settings, $this->section);
+        } elseif (isset(KubusResources::SCHEDULES[$this->section])) {
+            $key = $this->section === 'daily-routine' ? $this->routineSelection() : $this->section;
+            if ($key === null || $key === 'new' || $slug !== KubusResources::scheduleType($key)['slug']) { return; }
+            $data = KubusResources::schedule($this->settings, $key);
         } else {
             return;
         }
@@ -1268,6 +1344,7 @@ class CmsAdmin
 
     private function submittedPageContent(?array $existing): string
     {
+        if ($existing && !isset($_POST['content'])) { return (string) $existing['content']; }
         if ($existing && isset($_POST['content_version']) && $_POST['content_version'] !== hash('sha256', (string) $existing['content'])) {
             throw new InvalidArgumentException('Opis planu zmienił się w innym oknie. Skopiuj swoje poprawki i odśwież stronę przed ponownym zapisem.');
         }
@@ -1283,14 +1360,29 @@ class CmsAdmin
     private function saveResource(bool $isSchedule): void
     {
         $key = $isSchedule ? $this->section : $this->text('resource', 80);
-        if (!$isSchedule && !isset(KubusResources::PROCEDURES[$key])) {
-            throw new InvalidArgumentException('Wybierz właściwą procedurę.');
+        $procedurePageId = $isSchedule ? null : $this->procedurePageId();
+        $newRoutine = false;
+        if ($isSchedule && $key === 'daily-routine') {
+            $selection = $this->routineSelection();
+            if ($selection === null) { throw new OutOfBoundsException('Ten rozkład dnia już nie istnieje.'); }
+            $newRoutine = $selection === 'new';
+            $key = $newRoutine ? KubusResources::newRoutineKey() : $selection;
+        }
+        if (!$isSchedule && (!isset(KubusResources::PROCEDURES[$key]) || $procedurePageId === null)) {
+            throw new InvalidArgumentException('Procedury edytujesz w podstronie „O przedszkolu”.');
         }
         $setting = KubusResources::settingKey($key);
-        $this->execute("INSERT IGNORE INTO settings (setting_key,value) VALUES (?,'')", [$setting]);
-        $this->settings[$setting] = (string) $this->execute('SELECT value FROM settings WHERE setting_key=? FOR UPDATE', [$setting])->fetchColumn();
+        if ($newRoutine) {
+            $this->execute("INSERT INTO settings (setting_key,value) VALUES (?,'')", [$setting]);
+        } elseif (!KubusResources::isAdditionalRoutine($key)) {
+            $this->execute("INSERT IGNORE INTO settings (setting_key,value) VALUES (?,'')", [$setting]);
+        }
+        $stored = $this->execute('SELECT value FROM settings WHERE setting_key=? FOR UPDATE', [$setting])->fetchColumn();
+        if ($stored === false) { throw new OutOfBoundsException('Ten rozkład dnia już nie istnieje.'); }
+        if (!$newRoutine) { $this->settings[$setting] = (string) $stored; }
         $data = $isSchedule ? KubusResources::schedule($this->settings, $key) : KubusResources::procedure($this->settings, $key);
-        $slug = $isSchedule ? KubusResources::SCHEDULES[$key]['slug'] : $key;
+        $type = $isSchedule ? KubusResources::scheduleType($key) : null;
+        $slug = $type['slug'] ?? $key;
         $data['visible'] = $this->checked('resource_visible') === 1;
         if (isset($_POST['button_label'])) {
             $data['button_label'] = $this->text('button_label', KubusResources::MAX_BUTTON_LABEL);
@@ -1316,11 +1408,14 @@ class CmsAdmin
                         $this->execute('UPDATE pages SET content=? WHERE id=?', [$content, $page['id']]);
                     }
                 }
-            } elseif ($key === 'daily-routine' && isset($_POST['subtitle'])) {
-                $data['subtitle'] = $this->text('subtitle', KubusResources::MAX_SUBTITLE);
+            } else {
+                if (isset($_POST['subtitle'])) { $data['subtitle'] = $this->text('subtitle', KubusResources::MAX_SUBTITLE); }
+                if (KubusResources::isAdditionalRoutine($key)) {
+                    $data['title'] = $this->required('routine_title', KubusResources::MAX_ROUTINE_TITLE);
+                }
             }
             if ($mode === 'table') {
-                $data['rows'] = KubusResources::validateRows($_POST['rows'] ?? [], count(KubusResources::SCHEDULES[$key]['columns']));
+                $data['rows'] = KubusResources::validateRows($_POST['rows'] ?? [], count($type['columns']));
                 if ($data['visible'] && !$data['rows']) {
                     throw new InvalidArgumentException('Dodaj co najmniej jeden wiersz przed wyświetleniem tabeli na stronie.');
                 }
@@ -1342,14 +1437,29 @@ class CmsAdmin
             throw new InvalidArgumentException('Tabela jest za obszerna. Skróć treść lub wgraj dokument.');
         }
         $this->setting($setting, $value);
-        $this->message = match ($key) {
-            'activity-plan' => 'Plan zajęć został zapisany.',
-            'daily-routine' => 'Rozkład został zapisany.',
-            default => 'Procedura została zapisana.',
-        };
+        $this->message = !$isSchedule ? 'Procedura została zapisana.'
+            : ($key === 'activity-plan' ? 'Plan zajęć został zapisany.' : 'Rozkład został zapisany.');
         if (!$isSchedule) {
-            $this->redirect = '/admin/cms?section=settings#home-procedures';
+            $this->redirect = '/admin/cms?section=pages&id=' . $procedurePageId . '#about-procedures';
+        } elseif ($this->section === 'daily-routine') {
+            $this->redirect = $this->routineAdminUrl($key);
         }
+    }
+
+    private function deleteRoutine(): void
+    {
+        $key = $this->routineSelection();
+        if ($key === null || !KubusResources::isAdditionalRoutine($key)) {
+            throw new InvalidArgumentException('Wybierz dodatkowy rozkład do usunięcia.');
+        }
+        $setting = KubusResources::settingKey($key);
+        $stored = $this->execute('SELECT value FROM settings WHERE setting_key=? FOR UPDATE', [$setting])->fetchColumn();
+        if ($stored === false) { throw new OutOfBoundsException('Ten rozkład dnia już nie istnieje.'); }
+        $this->settings[$setting] = (string) $stored;
+        $this->retiredDocument = KubusResources::schedule($this->settings, $key)['file'];
+        $this->execute('DELETE FROM settings WHERE setting_key=?', [$setting]);
+        $this->message = 'Rozkład dnia został usunięty.';
+        $this->redirect = $this->routineAdminUrl();
     }
 
     private function saveHomeNews(): void

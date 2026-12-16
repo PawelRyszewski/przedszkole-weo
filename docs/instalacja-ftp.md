@@ -302,3 +302,39 @@ Wgraj `templates/kubus/page.php` i `admin/templates/panel/page-editor.php`. Nag�
 2. Wgraj `utils/css/site.css`, `utils/css/parent-resources.css` i `admin/utils/meal-export.js`.
 3. Wgraj `templates/kubus/schedule-content.php`, `templates/kubus/schedule-export.php`, `templates/kubus/parent-resources.php`, `templates/kubus/home.php` i `templates/kubus/layout.php`.
 4. Otwórz oba okna ze strony głównej i sprawdź format opublikowany w panelu. Aktualizacja nie wymaga SQL ani zmian konfiguracji.
+
+## Usuwanie zdjęcia z albumu
+
+Wgraj `admin/utils/library.css`, `CLASS/CmsAdmin.class.php` i `admin/templates/panel/galleries.php`. Zmiana działa z dotychczasową bazą i konfiguracją.
+
+## Usuwanie wyboru zdjęcia podstrony
+
+Wgraj `admin/templates/panel/page-editor.php`. Kliknij „Usuń wybór” przy zdjęciu i zapisz podstronę. Zmiana działa z dotychczasową bazą i konfiguracją.
+
+## Ikony na liście ofert
+
+1. Wgraj `utils/vendor/lucide/book-open.svg`, `utils/vendor/lucide/cross.svg`, `utils/vendor/lucide/dumbbell.svg`, `utils/vendor/lucide/languages.svg` i `utils/vendor/lucide/palette.svg`.
+2. Wgraj `admin/utils/panel.css`, `admin/utils/panel.js` i `utils/css/family-pages.css`.
+3. Wgraj `CLASS/KubusOffer.class.php`, `CLASS/CmsAdmin.class.php`, `admin/templates/panel/page-editor.php`, `templates/kubus/offer-page-children.php` i `templates/kubus/layout.php`. Ręczne wybory ikon zapisują się w istniejącej tabeli ustawień. Zmiana działa z dotychczasową bazą i konfiguracją.
+
+## Wspólny układ zdjęć nagłówków
+
+Wgraj `utils/css/family-pages.css` i `admin/utils/panel.js`. Następnie wgraj `CLASS/CmsAdmin.class.php`, `templates/kubus/family-page-illustration.php`, `templates/kubus/about-page-banner.php`, `templates/kubus/page.php`, `templates/kubus/layout.php` oraz `admin/templates/panel/page-editor.php`. Zmiana działa z dotychczasową bazą i konfiguracją.
+
+## Edycja zdjęcia w treści „O przedszkolu”
+
+Wgraj `CLASS/KubusAbout.class.php`, `CLASS/CmsAdmin.class.php`, `templates/kubus/about-page-content.php` i `admin/templates/panel/page-editor.php`. W edytorze podstrony sprawdź pole „Zdjęcie w treści”. Pierwszy zapis z tego pola korzysta z istniejącej tabeli `settings`. Zmiana działa z dotychczasową bazą i konfiguracją.
+
+## Dodatkowe rozkłady dnia
+
+1. Wgraj `admin/templates/panel/routine-list.php`, `utils/css/parent-resources.css` i `admin/utils/meal-export.js`.
+2. Wgraj `CLASS/KubusResources.class.php`, `CLASS/CmsAdmin.class.php`, `admin/templates/panel/schedule.php`, `admin/templates/panel/resource-file.php` i `admin/templates/panel/layout.php`.
+3. Wgraj `templates/kubus/layout.php`, `templates/kubus/parent-resources.php`, `templates/kubus/routine-page.php`, `templates/kubus/schedule-dialog.php`, `templates/kubus/schedule-content.php` i `templates/kubus/schedule-export.php`, a potem `index.php`.
+4. W panelu otwórz „Ramowy rozkład dnia”, sprawdź zapisany rozkład i dodaj kolejny. Do zapisu używana jest istniejąca tabela `settings`. Aktualizacja działa bez importu SQL i zmian konfiguracji.
+
+## Procedury pod RODO na stronie „O przedszkolu”
+
+1. Wgraj `admin/templates/panel/about-procedures.php`, `templates/kubus/about-procedure-links.php`, `admin/utils/panel.css` i `utils/css/about-page.css`.
+2. Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/page-editor.php`, `admin/templates/panel/settings.php`, `admin/templates/panel/resource-file.php` oraz `admin/templates/panel/resource-label.php`.
+3. Wgraj `templates/kubus/about-page-content.php`, `templates/kubus/parent-resources.php`, `templates/kubus/page.php` i `templates/kubus/layout.php`.
+4. Sprawdź przyciski pod RODO oraz formularze w „Podstrony → O przedszkolu → Procedury dla rodziców”. Po wgraniu całości można usunąć stary widok `admin/templates/panel/home-procedures.php`. Dotychczasowe dokumenty i ustawienia zostają w swoich katalogach i rekordach. Aktualizacja działa z dotychczasową bazą i konfiguracją.

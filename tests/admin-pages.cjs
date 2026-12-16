@@ -75,6 +75,42 @@ async function checkPages() {
     if (cover) assert.equal(await banner.getAttribute('srcset'), null);
     await banner.evaluate(image => image.decode());
     await checkWidths();
+
+    await page.goto(base + '/oferta-edukacyjna/');
+    const religion = '/oferta-edukacyjna/zajecia-dydaktyczne/97/religia/';
+    const icon = page.locator(`.offer-card[href="${religion}"] .offer-card__mark img`);
+    assert.match(await icon.getAttribute('src'), /^\/utils\/vendor\/lucide\/[a-z-]+\.svg$/);
+    await icon.evaluate(image => image.decode());
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(base + '/galeria');
+      const gallery = await page.locator('.family-illustration img').boundingBox();
+      await page.goto(base + religion);
+      const cover = await page.locator('.family-illustration--cover img').boundingBox();
+      assert.ok(Math.abs(gallery.width - cover.width) < 1, `Cover width at ${width}px`);
+      assert.ok(Math.abs(gallery.height - cover.height) < 1, `Cover height at ${width}px`);
+    }
+    await page.goto(url + '&q=O+przedszkolu');
+    await rows.filter({ has: page.locator('a[href="/przedszkole"]') }).locator('h3 a').click();
+    const procedurePanel = page.locator('#about-procedures');
+    await page.getByRole('link', { name: 'Procedury dla rodziców' }).click();
+    assert.equal(await procedurePanel.locator('form').count(), 2);
+    assert.equal(await procedurePanel.locator('input[type="file"]').count(), 2);
+    assert.equal(await page.locator('#editor #about-procedures').count(), 0);
+    const aboutPhoto = page.locator('#about-activities-photo');
+    const aboutSrc = await aboutPhoto.locator('[name="about_activities_image"]').inputValue();
+    assert.ok(await aboutPhoto.getByRole('button', { name: 'Wybierz z biblioteki' }).isVisible());
+    if (aboutSrc) {
+      assert.equal(await aboutPhoto.locator('[data-media-preview]').getAttribute('src'), aboutSrc);
+      assert.ok(await aboutPhoto.getByRole('button', { name: 'Usuń wybór' }).isVisible());
+    }
+    await checkWidths();
+    await page.goto(base + '/przedszkole');
+    const aboutImage = page.locator('.about-page-photo--activities img');
+    assert.equal(await aboutImage.count(), aboutSrc ? 1 : 0);
+    if (aboutSrc) assert.equal(await aboutImage.getAttribute('src'), aboutSrc);
+    await page.goto(base + '/admin/cms?section=settings');
+    assert.equal(await page.locator('input[value="parent_procedure"]').count(), 0);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

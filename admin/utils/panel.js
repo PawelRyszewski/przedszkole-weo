@@ -50,6 +50,22 @@ const slugify = (text) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 160);
+const offerIconPicker = document.querySelector("[data-offer-icon-picker]");
+if (offerIconPicker) {
+  const parent = document.getElementById("parent-id");
+  const choice = document.getElementById("offer-icon");
+  const preview = offerIconPicker.querySelector("[data-offer-icon-preview]");
+  const update = () => {
+    const show = parent.selectedOptions[0]?.hasAttribute("data-offer-parent");
+    offerIconPicker.hidden = !show;
+    choice.disabled = !show;
+    preview.src = choice.selectedOptions[0].dataset.iconSrc;
+  };
+  parent.addEventListener("change", update);
+  choice.addEventListener("change", update);
+  update();
+}
+
 const slugSource = document.querySelector("[data-slug-source]");
 const slugTarget = document.querySelector("[data-slug-target]");
 if (slugSource && slugTarget) {
@@ -257,11 +273,25 @@ const postInBackground = async (body, url = location.pathname + location.search)
   return data;
 };
 
+// Saving other fields should not rewrite HTML normalized by TinyMCE on load.
+function omitUnchangedContent(editor) {
+  editor.on("init", () => {
+    const field = editor.getElement();
+    const initial = editor.getContent();
+    field.form.addEventListener("formdata", ({formData}) => {
+      if (!field.hasAttribute("data-retry") && editor.getContent() === initial) {
+        formData.delete(field.name);
+      }
+    });
+  });
+}
+
 // Rich text editor for page content (loaded only in the pages section).
 // The server keeps only safe markup: headings, lists, tables, links, local images and text alignment.
 if (window.tinymce && document.querySelector(".cms-editor")) {
   window.tinymce.init({
     selector: ".cms-editor",
+    setup: omitUnchangedContent,
     language: "pl",
     skin: "oxide",
     content_css: "default",
@@ -1174,17 +1204,7 @@ if (planDescription && window.tinymce) {
   window.tinymce.init({
     ...simpleEditorOptions,
     target: planDescription,
-    setup(editor) {
-      editor.on("init", () => {
-        // TinyMCE normalizes HTML on load. Saving the table alone must leave the page untouched.
-        const initial = editor.getContent();
-        planDescription.form.addEventListener("formdata", ({formData}) => {
-          if (!planDescription.hasAttribute("data-retry") && editor.getContent() === initial) {
-            formData.delete(planDescription.name);
-          }
-        });
-      });
-    },
+    setup: omitUnchangedContent,
   });
 }
 

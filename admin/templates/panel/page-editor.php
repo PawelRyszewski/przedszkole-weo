@@ -2,7 +2,9 @@
 $isNew = empty($this->record['id']);
 $id = (int) ($this->record['id'] ?? 0);
 $fixedPath = $this->record['public_path'] ?? '';
-$checked = fn($name, $value) => $this->error ? isset($_POST[$name]) : !empty($value);
+$isAbout = !$isNew && CmsSite::pagePath($this->record) === KubusAbout::PATH;
+$retryPage = $this->error && ($_POST['action'] ?? '') === 'page';
+$checked = fn($name, $value) => $retryPage ? isset($_POST[$name]) : !empty($value);
 ?>
 <form method="post" enctype="multipart/form-data" class="kubus-editor" id="editor" data-live-form>
     <?php $this->csrf() ?>
@@ -10,7 +12,14 @@ $checked = fn($name, $value) => $this->error ? isset($_POST[$name]) : !empty($va
     <input type="hidden" name="id" value="<?= $id ?>">
     <input type="hidden" name="noindex_fields" value="1">
     <section class="pt-panel">
-        <h2><?= $isNew ? 'Nowa podstrona' : $this->e($this->record['title']) ?></h2>
+        <?php if ($isAbout): ?>
+            <div class="pt-panel-heading">
+                <h2><?= $this->e($this->record['title']) ?></h2>
+                <a class="pt-button pt-ghost" href="#about-procedures">Procedury dla rodziców</a>
+            </div>
+        <?php else: ?>
+            <h2><?= $isNew ? 'Nowa podstrona' : $this->e($this->record['title']) ?></h2>
+        <?php endif ?>
         <div class="pt-columns">
             <div><label for="title">Tytuł</label><input id="title" name="title" maxlength="255" value="<?= $this->field('title') ?>" <?= $isNew ? 'data-slug-source' : '' ?> required></div>
             <div>
@@ -27,14 +36,14 @@ $checked = fn($name, $value) => $this->error ? isset($_POST[$name]) : !empty($va
                 <select id="parent-id" name="parent_id">
                     <option value="0">Bez strony nadrzędnej</option>
                     <?php foreach ($this->records as $parent): if ((int) $parent['id'] === $id || $this->isHiddenPage($parent) || ($parent['public_path'] ?? '') === '/galeria') continue; ?>
-                    <option value="<?= (int) $parent['id'] ?>" <?= (int) ($this->record['parent_id'] ?? 0) === (int) $parent['id'] ? 'selected' : '' ?>><?= $this->e($parent['title']) ?></option>
+                    <option value="<?= (int) $parent['id'] ?>" <?= (int) ($this->record['parent_id'] ?? 0) === (int) $parent['id'] ? 'selected' : '' ?><?= KubusOffer::isRoot($parent) ? ' data-offer-parent' : '' ?>><?= $this->e($parent['title']) ?></option>
                     <?php endforeach ?>
                 </select>
             </div>
             <div>
                 <label for="page-group-id">Kategoria w panelu</label>
                 <?php
-                $chosenCategory = $this->error ? ($_POST['page_group_id'] ?? 'auto') : $this->pageCategoryKey((int) ($this->record['page_group_id'] ?? 0));
+                $chosenCategory = $retryPage ? ($_POST['page_group_id'] ?? 'auto') : $this->pageCategoryKey((int) ($this->record['page_group_id'] ?? 0));
                 ?>
                 <select id="page-group-id" name="page_group_id">
                     <option value="auto"<?= $chosenCategory === 'auto' ? ' selected' : '' ?>>Automatyczna</option>
@@ -52,6 +61,23 @@ $checked = fn($name, $value) => $this->error ? isset($_POST[$name]) : !empty($va
                 </details>
             </div>
         </div>
+        <?php
+        $offerIcon = $this->record['offer_icon'] ?? $this->settings[KubusOffer::iconSetting($id)] ?? 'auto';
+        $defaultIcon = KubusOffer::defaultIcon($this->record['url'] ?? '');
+        ?>
+        <div data-offer-icon-picker>
+            <label for="offer-icon">Ikona na liście ofert</label>
+            <div class="pt-offer-icon-picker">
+                <select id="offer-icon" name="offer_icon" aria-describedby="offer-icon-help">
+                    <option value="auto" data-icon-src="/utils/vendor/lucide/<?= $this->e($defaultIcon) ?>.svg">Domyślna (<?= $this->e(KubusOffer::ICONS[$defaultIcon]) ?>)</option>
+                    <?php foreach (KubusOffer::ICONS as $key => $label): ?>
+                        <option value="<?= $this->e($key) ?>" data-icon-src="/utils/vendor/lucide/<?= $this->e($key) ?>.svg"<?= $key === $offerIcon ? ' selected' : '' ?>><?= $this->e($label) ?></option>
+                    <?php endforeach ?>
+                </select>
+                <img data-offer-icon-preview src="/utils/vendor/lucide/<?= $this->e(isset(KubusOffer::ICONS[$offerIcon]) ? $offerIcon : $defaultIcon) ?>.svg" width="24" height="24" alt="">
+            </div>
+            <p class="pt-help" id="offer-icon-help">Ikona na kafelku podstrony w „Ofercie edukacyjnej”. Zdjęcie nagłówka ustawisz osobno.</p>
+        </div>
         <label for="content-short">Krótki opis na liście</label>
         <textarea id="content-short" name="content_short" rows="2" maxlength="400"><?= $this->field('content_short') ?></textarea>
     </section>
@@ -68,14 +94,30 @@ $checked = fn($name, $value) => $this->error ? isset($_POST[$name]) : !empty($va
                 <?php $this->categoryOptions(); ?>
             </select>
         </div>
-        <textarea id="content" name="content" class="cms-editor" rows="14"><?= $this->field('content') ?></textarea>
+        <textarea id="content" name="content" class="cms-editor" rows="14"<?= $this->error && isset($_POST['content']) ? ' data-retry' : '' ?>><?= $this->field('content') ?></textarea>
+        <?php if ($isAbout):
+            $aboutPhoto = KubusAbout::activitiesImage($this->settings);
+            $photoValue = CmsContent::image($this->record['about_activities_image'] ?? $aboutPhoto['src']);
+            $photoAlt = $this->record['about_activities_alt'] ?? $aboutPhoto['alt'];
+        ?>
+            <fieldset id="about-activities-photo" class="pt-columns">
+                <legend>Zdjęcie w treści</legend>
+                <?php $this->mediaField('about_activities_image', $photoValue, 'Zdjęcie przy sekcji „Zajęcia i wsparcie dzieci”', 'image',
+                    'Zdjęcie zmieni się po zapisaniu podstrony.', ['allowEmpty' => true, 'fallback' => '']); ?>
+                <div>
+                    <label for="about-activities-alt">Tekst alternatywny zdjęcia w treści</label>
+                    <input id="about-activities-alt" name="about_activities_alt" value="<?= $this->e($photoAlt) ?>" maxlength="255">
+                </div>
+            </fieldset>
+        <?php endif ?>
         <div class="pt-columns">
             <?php if (rtrim($fixedPath, '/') === '/orkiestra-kubusia-puchatka'): ?>
                 <?php $this->mediaField('page_image', $this->record['img'] ?? '', 'Zdjęcie w nagłówku', 'image',
                     'Możesz wybrać zdjęcie z treści Orkiestry. Usuń wybór i zapisz podstronę, aby przywrócić ilustrację instrumentów.',
                     ['allowEmpty' => true, 'fallback' => '/utils/images/sekcje/orkiestra-640.webp']); ?>
             <?php else: ?>
-                <?php $this->mediaField('page_image', $this->record['img'] ?? '', 'Zdjęcie lub miniatura podstrony'); ?>
+                <?php $this->mediaField('page_image', $this->record['img'] ?? '', 'Zdjęcie w nagłówku', 'image', '',
+                    ['allowEmpty' => true, 'fallback' => '']); ?>
             <?php endif ?>
             <div><label for="page-image-alt">Tekst alternatywny zdjęcia</label><input id="page-image-alt" name="page_image_alt" maxlength="255" value="<?= $this->field('img_title') ?>"></div>
         </div>
@@ -94,3 +136,4 @@ $checked = fn($name, $value) => $this->error ? isset($_POST[$name]) : !empty($va
         <a class="pt-button pt-ghost" href="/admin/cms?section=pages">Wróć do listy</a>
     </div>
 </form>
+<?php if ($isAbout) require __DIR__ . '/about-procedures.php'; ?>

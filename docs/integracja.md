@@ -14,6 +14,10 @@
 
 ## Obsługa panelu
 
+W „Podstrony → O przedszkolu” pole „Zdjęcie w treści” steruje zdjęciem przy zajęciach. Można wybrać plik z Mediów, wgrać nowy, opisać go tekstem alternatywnym lub usunąć wybór. Zmiana jest widoczna po zapisie. Domyślna ilustracja ma warianty 480 i 900 px. Wybór zapisuje się w `about_activities_image` w tabeli `settings`. Jeśli tekst po edycji nie wydziela osobnej sekcji zajęć, zdjęcie wyświetla się przy pierwszej sekcji opisowej.
+
+Jeśli bezpośrednią stroną nadrzędną jest „Oferta edukacyjna”, edytor udostępnia pole „Ikona na liście ofert” z podglądem. Wariant domyślny wynika z adresu podstrony. Można go przywrócić, wybierając opcję „Domyślna”. Ręczny wybór jest zapisywany jako `offer_icon_<id>` w `settings`. Ikony pochodzą z Lucide 0.468.0 (ISC).
+
 - **Strona główna** zawiera przełączniki dla powitania, skrótów, sekcji o przedszkolu, aktualności, jadłospisu i ważnych informacji. W sekcji **Ważne informacje** można dodać, edytować, pokazać, ukryć i trwale usunąć każdą kartę. Treść przyjmuje podstawowe formatowanie HTML. Karty zapisują się niezależnie od ogólnych ustawień strony głównej. Jeżeli wszystkie karty są ukryte lub usunięte, sekcja znika ze strony publicznej.
 - **Jadłospis** pozwala podać zakres dat i wybrać tabelę lub grafikę. Tabelę wypełnia się od poniedziałku do piątku. Każdy posiłek ma osobny przełącznik widoczności i godziny. Pod tabelą można dodać informację o alergenach. Grafikę można wgrać z dysku lub wybrać z biblioteki. Zapis aktywnego formatu zachowuje dane drugiego formatu. Oba warianty otwierają się w oknie dialogowym na stronie głównej. Adres `/jadlospis` pokazuje tę samą treść i działa także bez JavaScript.
 - **Strona główna → Teksty i kontakt** ma jeden zestaw pól używany w stopce całej witryny. Dane początkowe potwierdzono ponownie 10.12.2026 na stronie [Kontakt](https://kubuspuchatek-grodzisk.pl/kontakt.php).
@@ -209,15 +213,19 @@ Powyżej tego samego progu miś po prawej zajmuje 94% wysokości nagłówka i za
 
 ## Materiały dla rodziców
 
+W zakładce „Ramowy rozkład dnia” można dodać rozkład z własnym tytułem, podpisem grup, nazwą przycisku i tabelą lub dokumentem. Każdy widoczny rozkład ma własny odnośnik, także w mapie witryny. Główny rozkład zachowuje adres `/ramowy-rozklad-dnia` i można go ukryć. Dodatkowe rozkłady mają stałe adresy pod tym adresem i można je usunąć. Wartości są zapisywane osobno w kluczach `parent_resource_daily-routine-*` w tabeli `settings`. Ukrycie rozkładu zamyka publiczny dostęp do jego dokumentu.
+
 Przyciski planu zajęć i rozkładu dnia na stronie głównej otwierają okna z bieżącymi danymi z CMS. Tabela ma akcje „Pobierz PDF” i „Drukuj”. PDF w trybie dokumentu otwiera się w nowej karcie, a pliki Word i ODT można pobrać. Link „Otwórz pełną stronę” prowadzi do podstrony, na której można przeczytać także opis planu zajęć. Bez JavaScript przycisk na stronie głównej prowadzi bezpośrednio do podstrony.
 
-Pod skrótami strony głównej znajdują się dwie procedury, plan zajęć i rozkład dnia 5- i 6-latków. Plan tygodniowy jest częścią istniejącej podstrony w ofercie edukacyjnej. Tabela rozkładu obejmuje część „Kangurki i Sowy” z dostarczonego ODT. Oryginał ODT zawiera również rozkład drugiej grupy wiekowej i jest dostępny w panelu obok oryginału DOCX z planem zajęć. Wydruk i PDF tabeli zajęć mają orientację poziomą, a wydruk i PDF rozkładu dnia pionową.
+Pod skrótami strony głównej znajdują się plan zajęć i opublikowane rozkłady dnia. Plan tygodniowy jest częścią istniejącej podstrony w ofercie edukacyjnej. Tabela głównego rozkładu obejmuje część „Kangurki i Sowy” z dostarczonego ODT. Oryginał ODT zawiera również rozkład drugiej grupy wiekowej i jest dostępny w panelu obok oryginału DOCX z planem zajęć. Wydruk i PDF tabeli zajęć mają orientację poziomą, a wydruk i PDF rozkładu dnia pionową.
+
+Obie procedury są dostępne na stronie „O przedszkolu” bezpośrednio pod RODO. Jeśli sekcji RODO brakuje, przyciski pojawiają się po treści. Formularze są w „Podstrony → O przedszkolu → Procedury dla rodziców”. Zmiana miejsca zachowuje zapisane nazwy, ustawienia widoczności i adresy dokumentów.
 
 Panel zapisuje tryb, widoczność, plik, dane tabeli oraz rok planu w kluczach `parent_resource_*` tabeli `settings`. Pliki źródłowe i domyślne tabele są dostarczane z widokami. Dokumenty przesłane w panelu trafiają do `uploads/dokumenty-panelu/`. CMS udostępnia publicznie widoczne procedury i aktualnie wybrany dokument planu lub rozkładu. Kopia zapasowa tej funkcji obejmuje bazę i katalog przesłanych dokumentów.
 
 Na osobnej bazie sprawdzono zapis tabeli i roku, przełączanie formatów, podmianę PDF, przesyłanie DOCX i ODT, odrzucenie pliku o błędnym formacie, widoczność przycisków oraz wydruk i pobranie PDF. Test układu jest w `tests/parent-resources.cjs` i korzysta z Playwright oraz zmiennych `BASE_URL` i `CHROMIUM_PATH`. Uruchamia się go na lokalnej instalacji z początkowymi materiałami.
 
-Opcjonalne pole `button_label` ustala podpis na stronie głównej. Każda procedura ma osobny formularz. Dla obu planów pole jest w sekcji „Publikacja”. Pusta wartość przywraca domyślny podpis, w tym aktualny rok planu. Tytuły stron i wydruków korzystają z nazw dokumentów.
+Opcjonalne pole `button_label` ustala etykietę przycisku. Każda procedura ma osobny formularz. Dla planu i rozkładów pole jest w sekcji „Publikacja”. Pusta wartość przywraca domyślną nazwę, w tym aktualny rok planu. Tytuły stron i wydruków korzystają z nazw dokumentów.
 
 Porównanie z załącznikami potwierdziło 26 zajęć w 20 komórkach dla czterech grup oraz 15 przedziałów czasowych w rozkładzie Kangurków i Sów. W ODT występuje przerwa między 8:00 a 8:30 oraz nakładające się godziny zajęć popołudniowych. Zachowano je zgodnie ze źródłem. Znormalizowano zapis godzin, wielkość liter, oznaczenia grup i zbędny spójnik w opisie zabaw stolikowych.
 

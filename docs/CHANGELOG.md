@@ -1,5 +1,15 @@
 # Zmiany
 
+## 2026-12-16
+
+- Dwie procedury dla rodziców są dostępne pod blokiem RODO na stronie „O przedszkolu”. Edycja nazw i załączników jest w panelu tej podstrony.
+- Panel pozwala dodawać, edytować, ukrywać i usuwać dodatkowe rozkłady dnia. Każdy opublikowany rozkład ma przycisk na stronie głównej i własne okno z tabelą lub dokumentem.
+- Zdjęcie w treści „O przedszkolu” można podmienić, opisać lub usunąć w edytorze podstrony.
+- Zdjęcia w nagłówkach podstron mają wspólny układ i proporcje 16:10 jak w Galerii. Zapis samego zdjęcia lub ikony zachowuje formatowanie treści.
+- Kafelki ofert mają domyślne ikony tematyczne. W edytorze można wybrać inną ikonę niezależnie od zdjęcia podstrony.
+- Przy edycji podstrony można wyczyścić pole zdjęcia przyciskiem „Usuń wybór”.
+- W albumach można usunąć pojedyncze zdjęcie z siatki lub listy. Plik jest nadal dostępny w Mediach.
+
 ## 2026-12-15
 
 - „Plan zajęć” i „Rozkład dnia” otwierają się na stronie głównej w oknach takich jak jadłospis. Tabelę można pobrać w PDF lub wydrukować. W trybie dokumentu okno pokazuje odnośniki do pliku.

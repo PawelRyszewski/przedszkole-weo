@@ -2,6 +2,20 @@
 
 final class KubusAbout
 {
+    public const PATH = '/przedszkole';
+    public const ACTIVITIES_IMAGE_SETTING = 'about_activities_image';
+    public const DEFAULT_ACTIVITIES_IMAGE = '/utils/images/przedszkole/zajecia-900.webp';
+    public const DEFAULT_ACTIVITIES_ALT = 'Ilustracja stołu do zajęć z ksylofonem i papierowym kolażem';
+
+    public static function activitiesImage(array $settings): array
+    {
+        $image = json_decode($settings[self::ACTIVITIES_IMAGE_SETTING] ?? '', true);
+        return [
+            'src' => is_string($image['src'] ?? null) ? $image['src'] : self::DEFAULT_ACTIVITIES_IMAGE,
+            'alt' => is_string($image['alt'] ?? null) ? $image['alt'] : '',
+        ];
+    }
+
     /** Arrange the imported text without replacing the editor's saved content. */
     public static function content(string $html, bool $extractLead): array
     {
