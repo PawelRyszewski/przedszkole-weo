@@ -75,7 +75,8 @@ $checked = fn($name, $value) => $this->error ? isset($_POST[$name]) : !empty($va
                     'Możesz wybrać zdjęcie z treści Orkiestry. Usuń wybór i zapisz podstronę, aby przywrócić ilustrację instrumentów.',
                     ['allowEmpty' => true, 'fallback' => '/utils/images/sekcje/orkiestra-640.webp']); ?>
             <?php else: ?>
-                <?php $this->mediaField('page_image', $this->record['img'] ?? '', 'Zdjęcie lub miniatura podstrony'); ?>
+                <?php $this->mediaField('page_image', $this->record['img'] ?? '', 'Zdjęcie lub miniatura podstrony', 'image', '',
+                    ['allowEmpty' => true, 'fallback' => '']); ?>
             <?php endif ?>
             <div><label for="page-image-alt">Tekst alternatywny zdjęcia</label><input id="page-image-alt" name="page_image_alt" maxlength="255" value="<?= $this->field('img_title') ?>"></div>
         </div>

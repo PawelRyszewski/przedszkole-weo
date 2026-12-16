@@ -306,3 +306,7 @@ Wgraj `templates/kubus/page.php` i `admin/templates/panel/page-editor.php`. Nag�
 ## Usuwanie zdjęcia z albumu
 
 Wgraj `admin/utils/library.css`, `CLASS/CmsAdmin.class.php` i `admin/templates/panel/galleries.php`. Zmiana działa z dotychczasową bazą i konfiguracją.
+
+## Usuwanie wyboru zdjęcia podstrony
+
+Wgraj `admin/templates/panel/page-editor.php`. Kliknij „Usuń wybór” przy zdjęciu i zapisz podstronę. Zmiana działa z dotychczasową bazą i konfiguracją.

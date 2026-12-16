@@ -2,6 +2,7 @@
 
 ## 2026-12-16
 
+- Przy edycji podstrony można wyczyścić pole zdjęcia przyciskiem „Usuń wybór”.
 - W albumach można usunąć pojedyncze zdjęcie z siatki lub listy. Plik jest nadal dostępny w Mediach.
 
 ## 2026-12-15
