@@ -85,14 +85,14 @@ $checked = fn($name, $value) => $this->error ? isset($_POST[$name]) : !empty($va
                 <?php $this->categoryOptions(); ?>
             </select>
         </div>
-        <textarea id="content" name="content" class="cms-editor" rows="14"><?= $this->field('content') ?></textarea>
+        <textarea id="content" name="content" class="cms-editor" rows="14"<?= $this->error && isset($_POST['content']) ? ' data-retry' : '' ?>><?= $this->field('content') ?></textarea>
         <div class="pt-columns">
             <?php if (rtrim($fixedPath, '/') === '/orkiestra-kubusia-puchatka'): ?>
                 <?php $this->mediaField('page_image', $this->record['img'] ?? '', 'Zdjęcie w nagłówku', 'image',
                     'Możesz wybrać zdjęcie z treści Orkiestry. Usuń wybór i zapisz podstronę, aby przywrócić ilustrację instrumentów.',
                     ['allowEmpty' => true, 'fallback' => '/utils/images/sekcje/orkiestra-640.webp']); ?>
             <?php else: ?>
-                <?php $this->mediaField('page_image', $this->record['img'] ?? '', 'Zdjęcie lub miniatura podstrony', 'image', '',
+                <?php $this->mediaField('page_image', $this->record['img'] ?? '', 'Zdjęcie w nagłówku', 'image', '',
                     ['allowEmpty' => true, 'fallback' => '']); ?>
             <?php endif ?>
             <div><label for="page-image-alt">Tekst alternatywny zdjęcia</label><input id="page-image-alt" name="page_image_alt" maxlength="255" value="<?= $this->field('img_title') ?>"></div>

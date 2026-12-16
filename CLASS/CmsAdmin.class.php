@@ -37,7 +37,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261216-ikony-oferty';
+    public const VERSION = '20261216-zdjecia-naglowkow';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
     public $section;
@@ -1289,6 +1289,7 @@ class CmsAdmin
 
     private function submittedPageContent(?array $existing): string
     {
+        if ($existing && !isset($_POST['content'])) { return (string) $existing['content']; }
         if ($existing && isset($_POST['content_version']) && $_POST['content_version'] !== hash('sha256', (string) $existing['content'])) {
             throw new InvalidArgumentException('Opis planu zmienił się w innym oknie. Skopiuj swoje poprawki i odśwież stronę przed ponownym zapisem.');
         }

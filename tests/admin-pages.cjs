@@ -75,6 +75,21 @@ async function checkPages() {
     if (cover) assert.equal(await banner.getAttribute('srcset'), null);
     await banner.evaluate(image => image.decode());
     await checkWidths();
+
+    await page.goto(base + '/oferta-edukacyjna/');
+    const religion = '/oferta-edukacyjna/zajecia-dydaktyczne/97/religia/';
+    const icon = page.locator(`.offer-card[href="${religion}"] .offer-card__mark img`);
+    assert.match(await icon.getAttribute('src'), /^\/utils\/vendor\/lucide\/[a-z-]+\.svg$/);
+    await icon.evaluate(image => image.decode());
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(base + '/galeria');
+      const gallery = await page.locator('.family-illustration img').boundingBox();
+      await page.goto(base + religion);
+      const cover = await page.locator('.family-illustration--cover img').boundingBox();
+      assert.ok(Math.abs(gallery.width - cover.width) < 1, `Cover width at ${width}px`);
+      assert.ok(Math.abs(gallery.height - cover.height) < 1, `Cover height at ${width}px`);
+    }
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

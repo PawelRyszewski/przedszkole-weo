@@ -316,3 +316,7 @@ Wgraj `admin/templates/panel/page-editor.php`. Kliknij „Usuń wybór” przy z
 1. Wgraj `utils/vendor/lucide/book-open.svg`, `utils/vendor/lucide/cross.svg`, `utils/vendor/lucide/dumbbell.svg`, `utils/vendor/lucide/languages.svg` i `utils/vendor/lucide/palette.svg`.
 2. Wgraj `admin/utils/panel.css`, `admin/utils/panel.js` i `utils/css/family-pages.css`.
 3. Wgraj `CLASS/KubusOffer.class.php`, `CLASS/CmsAdmin.class.php`, `admin/templates/panel/page-editor.php`, `templates/kubus/offer-page-children.php` i `templates/kubus/layout.php`. Ręczne wybory ikon zapisują się w istniejącej tabeli ustawień. Zmiana działa z dotychczasową bazą i konfiguracją.
+
+## Wspólny układ zdjęć nagłówków
+
+Wgraj `utils/css/family-pages.css` i `admin/utils/panel.js`. Następnie wgraj `CLASS/CmsAdmin.class.php`, `templates/kubus/family-page-illustration.php`, `templates/kubus/about-page-banner.php`, `templates/kubus/page.php`, `templates/kubus/layout.php` oraz `admin/templates/panel/page-editor.php`. Zmiana działa z dotychczasową bazą i konfiguracją.

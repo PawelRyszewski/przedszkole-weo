@@ -38,6 +38,12 @@ if ($aboutPage) {
     $aboutCopy = KubusAbout::content($page['content'], empty($page['content_short']));
 }
 $galleryImages = $page && !$home && !$mealPage && $pageNumber === 1 ? CmsPageImages::gallery($page['content']) : [];
+$albumPage = str_starts_with($canonicalPath, '/galeria/');
+$hero = $home ? '' : CmsContent::image($page['img'] ?? '');
+// Album covers are generated from the photos, so keep the album's duplicate check.
+if ($albumPage && $hero !== '' && (isset($galleryImages[$hero]) || str_contains($page['content'], 'src="' . $hero . '"'))) {
+    $hero = '';
+}
 ?>
 <!doctype html>
 <html lang="pl">
@@ -59,7 +65,7 @@ $galleryImages = $page && !$home && !$mealPage && $pageNumber === 1 ? CmsPageIma
 <?php if (($mealPage || ($home && KubusHome::enabled($settings, 'meal'))) && $menu['mode'] === 'table'): ?>
 <link rel="stylesheet" href="/utils/css/meal-week.css?v=1">
 <?php endif ?>
-<?php if ($offerPage || $contactPage || $illustratedSection): ?><link rel="stylesheet" href="/utils/css/family-pages.css?v=8"><?php endif ?>
+<?php if ($offerPage || $contactPage || $illustratedSection || ($hero !== '' && !$albumPage)): ?><link rel="stylesheet" href="/utils/css/family-pages.css?v=9"><?php endif ?>
 <?php if ($contactPage && $contactCopy['routeDestination'] !== ''): ?><script defer src="/utils/js/contact-route.js?v=1"></script><?php endif ?>
 <?php if ($aboutPage): ?><link rel="stylesheet" href="/utils/css/about-page.css?v=2"><?php endif ?>
 <?php if ($galleryImages): ?>

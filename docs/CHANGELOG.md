@@ -2,6 +2,7 @@
 
 ## 2026-12-16
 
+- Zdjęcia w nagłówkach podstron mają wspólny układ i proporcje 16:10 jak w Galerii. Zapis samego zdjęcia lub ikony zachowuje formatowanie treści.
 - Kafelki ofert mają domyślne ikony tematyczne. W edytorze można wybrać inną ikonę niezależnie od zdjęcia podstrony.
 - Przy edycji podstrony można wyczyścić pole zdjęcia przyciskiem „Usuń wybór”.
 - W albumach można usunąć pojedyncze zdjęcie z siatki lub listy. Plik jest nadal dostępny w Mediach.

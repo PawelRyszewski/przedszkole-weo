@@ -84,6 +84,7 @@
   object-fit: cover;
   border-radius: var(--r-lg);
 }
+.family-illustration--cover img { aspect-ratio: 16 / 10; }
 @media (min-width: 48rem) {
   .family-hero__inner:has(.family-illustration) {
     grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);

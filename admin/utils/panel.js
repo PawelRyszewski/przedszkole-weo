@@ -273,11 +273,25 @@ const postInBackground = async (body, url = location.pathname + location.search)
   return data;
 };
 
+// Saving other fields should not rewrite HTML normalized by TinyMCE on load.
+function omitUnchangedContent(editor) {
+  editor.on("init", () => {
+    const field = editor.getElement();
+    const initial = editor.getContent();
+    field.form.addEventListener("formdata", ({formData}) => {
+      if (!field.hasAttribute("data-retry") && editor.getContent() === initial) {
+        formData.delete(field.name);
+      }
+    });
+  });
+}
+
 // Rich text editor for page content (loaded only in the pages section).
 // The server keeps only safe markup: headings, lists, tables, links, local images and text alignment.
 if (window.tinymce && document.querySelector(".cms-editor")) {
   window.tinymce.init({
     selector: ".cms-editor",
+    setup: omitUnchangedContent,
     language: "pl",
     skin: "oxide",
     content_css: "default",
@@ -1190,17 +1204,7 @@ if (planDescription && window.tinymce) {
   window.tinymce.init({
     ...simpleEditorOptions,
     target: planDescription,
-    setup(editor) {
-      editor.on("init", () => {
-        // TinyMCE normalizes HTML on load. Saving the table alone must leave the page untouched.
-        const initial = editor.getContent();
-        planDescription.form.addEventListener("formdata", ({formData}) => {
-          if (!planDescription.hasAttribute("data-retry") && editor.getContent() === initial) {
-            formData.delete(planDescription.name);
-          }
-        });
-      });
-    },
+    setup: omitUnchangedContent,
   });
 }
 
