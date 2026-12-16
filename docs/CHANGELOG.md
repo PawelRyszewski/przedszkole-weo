@@ -2,6 +2,7 @@
 
 ## 2026-12-16
 
+- Zdjęcie w treści „O przedszkolu” można podmienić, opisać lub usunąć w edytorze podstrony.
 - Zdjęcia w nagłówkach podstron mają wspólny układ i proporcje 16:10 jak w Galerii. Zapis samego zdjęcia lub ikony zachowuje formatowanie treści.
 - Kafelki ofert mają domyślne ikony tematyczne. W edytorze można wybrać inną ikonę niezależnie od zdjęcia podstrony.
 - Przy edycji podstrony można wyczyścić pole zdjęcia przyciskiem „Usuń wybór”.

@@ -3,6 +3,7 @@
 require_once __DIR__ . '/CmsMedia.class.php';
 require_once __DIR__ . '/CmsAlbum.class.php';
 require_once __DIR__ . '/KubusOffer.class.php';
+require_once __DIR__ . '/KubusAbout.class.php';
 
 class CmsAdmin
 {
@@ -22,6 +23,7 @@ class CmsAdmin
     // Human names for fields in validation messages.
     private const FIELD_LABELS = [
         'button_label' => 'Nazwa przycisku', 'offer_icon' => 'Ikona na liście ofert',
+        'about_activities_image' => 'Zdjęcie w treści', 'about_activities_alt' => 'Tekst alternatywny zdjęcia w treści',
         'subtitle' => 'Podpis grup',
         'category_name' => 'Nazwa kategorii', 'page_group_new' => 'Nazwa kategorii', 'notice_title' => 'Tytuł karty', 'notice_content' => 'Treść karty',
         'title' => 'Nazwa', 'slug' => 'Adres strony', 'starts_at' => 'Data i godzina', 'lineup' => 'Lineup',
@@ -646,6 +648,14 @@ class CmsAdmin
         $usage = [];
         $add = function ($url, $label, $link) use (&$usage) { if (is_string($url) && $url !== '') { $usage[$url][] = [$label, $link]; } };
         $add(KubusHome::menuData($this->settings)['image'], 'Grafika jadłospisu', '/admin/cms?section=meals');
+        $aboutImage = KubusAbout::activitiesImage($this->settings);
+        if ($aboutImage['src'] !== '') {
+            $aboutId = $this->execute("SELECT id FROM pages WHERE category=? AND type='subpage' AND (public_path=? OR (public_path IS NULL AND url=?)) LIMIT 1",
+                [CmsContent::languageCategoryId('pl'), KubusAbout::PATH, ltrim(KubusAbout::PATH, '/')])->fetchColumn();
+            if ($aboutId) {
+                $add($aboutImage['src'], 'Zdjęcie w treści strony „O przedszkolu”', '/admin/cms?section=pages&id=' . (int) $aboutId . '#about-activities-photo');
+            }
+        }
         $albumRoot = $this->albumRoot();
         foreach ($this->execute("SELECT id,title,img,parent_id FROM pages WHERE img<>''")->fetchAll(PDO::FETCH_ASSOC) as $pageImage) {
             $section = $albumRoot && (int) $pageImage['parent_id'] === $albumRoot ? 'galleries' : 'pages';
@@ -937,6 +947,9 @@ class CmsAdmin
             // Short description: the lead under the heading of main subpages and the text of offer cards.
             if (array_key_exists('content_short', $_POST)) { $short = $this->text('content_short', 400); $this->execute('UPDATE pages SET content_short=? WHERE id=?', [$short === '' ? null : $short, $pageId]); }
             $this->execute('UPDATE pages SET parent_id=?,img=?,img_title=? WHERE id=?', [$parent ?: null,$image,array_key_exists('page_image_alt', $_POST) ? $this->text('page_image_alt',255) : (string) ($existing['img_title'] ?? ''),$pageId]);
+            if ($existing && CmsSite::pagePath($existing) === KubusAbout::PATH && isset($_POST['about_activities_image'])) {
+                $this->saveAboutActivitiesImage();
+            }
 
             $this->message = 'Strona „' . $title . '” zapisana' . ($published ? '.' : ' jako ukryta.');
             $this->redirect = '/admin/cms?section=pages&id=' . $pageId;
@@ -1045,6 +1058,9 @@ class CmsAdmin
         } elseif ($action === 'media_delete' && $this->section === 'media') {
             $this->lockWeeklyMenu();
             $row = $this->existing('images', $id, ' AND id_gallery=' . (int) CmsMedia::galleryId($this->pdo) . ' FOR UPDATE');
+            $this->settings[KubusAbout::ACTIVITIES_IMAGE_SETTING] = (string) $this->execute(
+                'SELECT value FROM settings WHERE setting_key=? FOR UPDATE', [KubusAbout::ACTIVITIES_IMAGE_SETTING]
+            )->fetchColumn();
             $url = CmsMedia::url($row['name']);
             $usage = $this->mediaUsage()[$url] ?? [];
             if ($usage) { throw new InvalidArgumentException('Ten plik jest używany: ' . implode(', ', array_column($usage, 0)) . '. Najpierw wybierz tam inny plik.'); }
@@ -1262,6 +1278,20 @@ class CmsAdmin
     private function setting(string $key, string $value): void
     {
         $this->execute('INSERT INTO settings (setting_key,value) VALUES (?,?) ON DUPLICATE KEY UPDATE value=?', [$key, $value, $value]);
+    }
+
+    private function saveAboutActivitiesImage(): void
+    {
+        $src = $this->optionalUpload('about_activities_image_file', $this->text('about_activities_image', 255));
+        if ($src !== '' && $src !== KubusAbout::DEFAULT_ACTIVITIES_IMAGE) {
+            $imageId = $this->execute('SELECT id FROM images WHERE name=? AND id_gallery=? FOR UPDATE',
+                [CmsMedia::nameFromUrl($src), CmsMedia::galleryId($this->pdo)])->fetchColumn();
+            if (!$imageId || CmsContent::image($src) === '') {
+                throw new InvalidArgumentException('Wybierz dostępne zdjęcie do treści z biblioteki Mediów.');
+            }
+        }
+        $image = ['src' => $src, 'alt' => $src !== '' ? $this->text('about_activities_alt', 255) : ''];
+        $this->setting(KubusAbout::ACTIVITIES_IMAGE_SETTING, json_encode($image, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     }
 
     private function previewResource(): void

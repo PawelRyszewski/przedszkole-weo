@@ -86,6 +86,21 @@ $checked = fn($name, $value) => $this->error ? isset($_POST[$name]) : !empty($va
             </select>
         </div>
         <textarea id="content" name="content" class="cms-editor" rows="14"<?= $this->error && isset($_POST['content']) ? ' data-retry' : '' ?>><?= $this->field('content') ?></textarea>
+        <?php if (!$isNew && CmsSite::pagePath($this->record) === KubusAbout::PATH):
+            $aboutPhoto = KubusAbout::activitiesImage($this->settings);
+            $photoValue = CmsContent::image($this->record['about_activities_image'] ?? $aboutPhoto['src']);
+            $photoAlt = $this->record['about_activities_alt'] ?? $aboutPhoto['alt'];
+        ?>
+            <fieldset id="about-activities-photo" class="pt-columns">
+                <legend>Zdjęcie w treści</legend>
+                <?php $this->mediaField('about_activities_image', $photoValue, 'Zdjęcie przy sekcji „Zajęcia i wsparcie dzieci”', 'image',
+                    'Zdjęcie zmieni się po zapisaniu podstrony.', ['allowEmpty' => true, 'fallback' => '']); ?>
+                <div>
+                    <label for="about-activities-alt">Tekst alternatywny zdjęcia w treści</label>
+                    <input id="about-activities-alt" name="about_activities_alt" value="<?= $this->e($photoAlt) ?>" maxlength="255">
+                </div>
+            </fieldset>
+        <?php endif ?>
         <div class="pt-columns">
             <?php if (rtrim($fixedPath, '/') === '/orkiestra-kubusia-puchatka'): ?>
                 <?php $this->mediaField('page_image', $this->record['img'] ?? '', 'Zdjęcie w nagłówku', 'image',

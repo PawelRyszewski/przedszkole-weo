@@ -90,6 +90,20 @@ async function checkPages() {
       assert.ok(Math.abs(gallery.width - cover.width) < 1, `Cover width at ${width}px`);
       assert.ok(Math.abs(gallery.height - cover.height) < 1, `Cover height at ${width}px`);
     }
+    await page.goto(url + '&q=O+przedszkolu');
+    await rows.filter({ has: page.locator('a[href="/przedszkole"]') }).locator('h3 a').click();
+    const aboutPhoto = page.locator('#about-activities-photo');
+    const aboutSrc = await aboutPhoto.locator('[name="about_activities_image"]').inputValue();
+    assert.ok(await aboutPhoto.getByRole('button', { name: 'Wybierz z biblioteki' }).isVisible());
+    if (aboutSrc) {
+      assert.equal(await aboutPhoto.locator('[data-media-preview]').getAttribute('src'), aboutSrc);
+      assert.ok(await aboutPhoto.getByRole('button', { name: 'Usuń wybór' }).isVisible());
+    }
+    await checkWidths();
+    await page.goto(base + '/przedszkole');
+    const aboutImage = page.locator('.about-page-photo--activities img');
+    assert.equal(await aboutImage.count(), aboutSrc ? 1 : 0);
+    if (aboutSrc) assert.equal(await aboutImage.getAttribute('src'), aboutSrc);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

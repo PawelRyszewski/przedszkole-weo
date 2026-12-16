@@ -320,3 +320,7 @@ Wgraj `admin/templates/panel/page-editor.php`. Kliknij „Usuń wybór” przy z
 ## Wspólny układ zdjęć nagłówków
 
 Wgraj `utils/css/family-pages.css` i `admin/utils/panel.js`. Następnie wgraj `CLASS/CmsAdmin.class.php`, `templates/kubus/family-page-illustration.php`, `templates/kubus/about-page-banner.php`, `templates/kubus/page.php`, `templates/kubus/layout.php` oraz `admin/templates/panel/page-editor.php`. Zmiana działa z dotychczasową bazą i konfiguracją.
+
+## Edycja zdjęcia w treści „O przedszkolu”
+
+Wgraj `CLASS/KubusAbout.class.php`, `CLASS/CmsAdmin.class.php`, `templates/kubus/about-page-content.php` i `admin/templates/panel/page-editor.php`. W edytorze podstrony sprawdź pole „Zdjęcie w treści”. Pierwszy zapis z tego pola korzysta z istniejącej tabeli `settings`. Zmiana działa z dotychczasową bazą i konfiguracją.
