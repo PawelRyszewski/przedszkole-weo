@@ -26,6 +26,7 @@ class CmsAdmin
         'about_activities_image' => 'Zdjęcie w treści', 'about_activities_alt' => 'Tekst alternatywny zdjęcia w treści',
         'subtitle' => 'Podpis grup',
         'category_name' => 'Nazwa kategorii', 'page_group_new' => 'Nazwa kategorii', 'notice_title' => 'Tytuł karty', 'notice_content' => 'Treść karty',
+        'notice_visible_from' => 'Widoczna od', 'notice_visible_to' => 'Widoczna do',
         'title' => 'Nazwa', 'slug' => 'Adres strony', 'starts_at' => 'Data i godzina', 'lineup' => 'Lineup',
         'description_pl' => 'Opis po polsku', 'description_en' => 'Opis po angielsku', 'ticket_url' => 'Link do biletów', 'poster' => 'Plakat',
         'question_pl' => 'Pytanie po polsku', 'answer_pl' => 'Odpowiedź po polsku', 'question_en' => 'Pytanie po angielsku', 'answer_en' => 'Odpowiedź po angielsku',
@@ -39,7 +40,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261222-kolejnosc-kart';
+    public const VERSION = '20261222-terminy-kart';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
     public $section;
@@ -1610,7 +1611,13 @@ class CmsAdmin
                 throw new InvalidArgumentException('Wybierz prawidłowy stan widoczności karty.');
             }
             $this->execute('UPDATE home_notices SET is_visible=? WHERE id=?', [(int) $visible, $id]);
-            $this->message = $visible === '1' ? 'Karta jest widoczna na stronie.' : 'Karta została ukryta.';
+            $notice['is_visible'] = (int) $visible;
+            $this->message = match (KubusHome::noticeStatus($notice, date('Y-m-d'))) {
+                'scheduled' => 'Karta została włączona i pojawi się w ustalonym terminie.',
+                'expired' => 'Karta została włączona. Zmień datę końcową, aby pojawiła się na stronie.',
+                'hidden' => 'Karta została ukryta.',
+                default => 'Karta jest widoczna na stronie.',
+            };
             return;
         }
 
@@ -1623,6 +1630,16 @@ class CmsAdmin
             throw new InvalidArgumentException('Wpisz tytuł lub treść karty.');
         }
 
+        $dates = null;
+        if (isset($_POST['notice_visible_from']) || isset($_POST['notice_visible_to'])) {
+            if (!KubusHome::noticeDatesAvailable()) {
+                throw new InvalidArgumentException('Aby zapisać daty widoczności, zaktualizuj bazę danych.');
+            }
+            $from = isset($_POST['notice_visible_from']) ? $this->text('notice_visible_from', 10) : ($notice['visible_from'] ?? '');
+            $to = isset($_POST['notice_visible_to']) ? $this->text('notice_visible_to', 10) : ($notice['visible_to'] ?? '');
+            $dates = KubusHome::validateNoticeDates($from, $to);
+        }
+
         if ($notice) {
             $this->execute('UPDATE home_notices SET title=?,content=? WHERE id=?', [$title, $content, $id]);
         } else {
@@ -1632,6 +1649,10 @@ class CmsAdmin
                 ['notice-' . bin2hex(random_bytes(16)), $title, $content, $sortOrder, $this->checked('notice_visible')]
             );
             $id = (int) $this->pdo->lastInsertId();
+        }
+        if ($dates !== null) {
+            [$from, $to] = $dates;
+            $this->execute('UPDATE home_notices SET visible_from=?,visible_to=? WHERE id=?', [$from, $to, $id]);
         }
 
         if (isset($_POST['notice_icon'], $_POST['notice_layout'])) {

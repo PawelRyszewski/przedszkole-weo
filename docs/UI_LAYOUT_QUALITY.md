@@ -41,6 +41,7 @@ Panel obsługuje osoba bez znajomości HTML i CSS, dlatego każdy ekran używa t
 - Jadłospis: dni tygodnia w jednym rzędzie od 80 rem szerokości, poniżej w siatce automatycznej.
 - Ramowy rozkład dnia: każdy wiersz ma uchwyt i strzałki z obszarem klikalnym co najmniej 44 × 44 px. Na wąskim ekranie strzałki przechodzą pod tytuł, a pojedynczy rozkład zajmuje całą szerokość wiersza.
 - Ważne informacje: uchwyt i strzałki mają obszar klikalny co najmniej 44 × 44 px. Kolejność kart w panelu odpowiada kolejności na stronie głównej. Pasek informacyjny zajmuje pełną szerokość w wybranym miejscu.
+- Edytor karty grupuje daty w polu „Okres widoczności”. Na wąskim ekranie pola dat są jedno pod drugim. Lista pokazuje termin i wynikający z niego stan karty, także gdy jest zaplanowana lub po terminie.
 - Karty ważnych informacji: akcje (Edytuj, Ukryj lub Pokaż, Usuń) w jednym rzędzie, a otwarty formularz edycji zajmuje całą szerokość karty.
 - Menu boczne panelu poniżej 900 px chowa się pod przyciskiem „Menu”.
 

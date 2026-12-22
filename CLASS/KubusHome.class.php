@@ -62,6 +62,35 @@ final class KubusHome
         }
     }
 
+    public static function noticeDatesAvailable(): bool
+    {
+        return count(CmsContent::query("SELECT COLUMN_NAME FROM information_schema.COLUMNS
+            WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='home_notices'
+                AND COLUMN_NAME IN ('visible_from', 'visible_to') AND DATA_TYPE='date' AND IS_NULLABLE='YES'
+                AND COALESCE(COLUMN_DEFAULT, 'NULL')='NULL'")) === 2;
+    }
+
+    public static function noticeStatus(array $notice, string $today): string
+    {
+        if (empty($notice['is_visible'])) { return 'hidden'; }
+        $from = $notice['visible_from'] ?? null;
+        $to = $notice['visible_to'] ?? null;
+        if ($from !== null && $today < $from) { return 'scheduled'; }
+        if ($to !== null && $today > $to) { return 'expired'; }
+        return 'visible';
+    }
+
+    public static function validateNoticeDates(string $from, string $to): array
+    {
+        if (($from !== '' && !self::parseDate($from)) || ($to !== '' && !self::parseDate($to))) {
+            throw new InvalidArgumentException('Wpisz poprawne daty widoczności karty.');
+        }
+        if ($from !== '' && $to !== '' && $to < $from) {
+            throw new InvalidArgumentException('Data „Widoczna do” musi być taka sama lub późniejsza niż data „Widoczna od”.');
+        }
+        return [$from === '' ? null : $from, $to === '' ? null : $to];
+    }
+
     public static function newsData(array $settings): array
     {
         $data = json_decode($settings['home_news_selection'] ?? '', true);
@@ -96,14 +125,14 @@ final class KubusHome
 
     public static function articleDate(array $article): ?DateTimeImmutable
     {
-        return self::menuDate($article['event_date'] ?? '');
+        return self::parseDate($article['event_date'] ?? '');
     }
 
     public static function menuData(array $settings): array
     {
         $data = json_decode($settings['weekly_menu'] ?? '', true);
         $data = is_array($data) ? $data : [];
-        $week = self::menuDate($data['week'] ?? '');
+        $week = self::parseDate($data['week'] ?? '');
         return [
             'mode' => ($data['mode'] ?? '') === 'image' ? 'image' : 'table',
             'date_from' => $data['date_from'] ?? ($week ? $week->format('Y-m-d') : ''),
@@ -143,7 +172,7 @@ final class KubusHome
     // A date written the Polish way, e.g. "16 listopada 2026". Other values come back unchanged.
     public static function dateLabel($value): string
     {
-        $date = self::menuDate($value);
+        $date = self::parseDate($value);
         if (!$date) {
             return is_string($value) ? $value : '';
         }
@@ -151,7 +180,7 @@ final class KubusHome
         return $date->format('j') . ' ' . $months[(int) $date->format('n')] . ' ' . $date->format('Y');
     }
 
-    private static function menuDate($value): ?DateTimeImmutable
+    private static function parseDate($value): ?DateTimeImmutable
     {
         if (!is_string($value) || !preg_match('/^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}$/D', $value)) {
             return null;
@@ -170,8 +199,8 @@ final class KubusHome
         $from = $input['date_from'] ?? '';
         $to = $input['date_to'] ?? '';
         if ($from !== '' || $to !== '') {
-            $start = self::menuDate($from);
-            $end = self::menuDate($to);
+            $start = self::parseDate($from);
+            $end = self::parseDate($to);
             if (!$start || !$end || $end < $start) {
                 throw new InvalidArgumentException('Wpisz poprawny zakres dat. Data końcowa musi być taka sama lub późniejsza niż początkowa.');
             }

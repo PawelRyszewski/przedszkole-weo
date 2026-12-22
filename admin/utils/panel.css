@@ -2743,8 +2743,13 @@ button.pt-eye:disabled {
 .kubus-notices h2, .kubus-notice-heading h3 { margin:0; overflow-wrap:anywhere; }
 .kubus-notice-heading { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-bottom:.75rem; }
 .kubus-notice-title { display:flex; flex:1 1 12rem; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; min-width:0; }
+.kubus-notice-period { flex-basis:100%; margin:0; }
 .kubus-notice-heading .pt-order-actions { margin-inline-start:auto; }
 .kubus-note-form { margin-top:.5rem; }
+.kubus-notice-date-fields { min-width:0; margin:0; padding:0; border:0; }
+.kubus-notice-date-fields .pt-columns { gap:.5rem 1.5rem; }
+.kubus-notice-date-fields input[type="date"] { min-width:0; margin-bottom:0; }
+.kubus-notice-date-fields .pt-help { margin:.5rem 0 0; }
 .kubus-notice-delete { margin-top:1rem; }
 
 :is(.pt-media-categories, .pt-media-upload) > summary {

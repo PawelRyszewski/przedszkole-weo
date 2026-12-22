@@ -2,6 +2,79 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 
+async function testNoticeDates(admin, home, settings) {
+  const title = 'Test terminu widoczności';
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Warsaw' });
+  const dateOffset = days => new Date(Date.parse(today + 'T00:00:00Z') + days * 86400000).toISOString().slice(0, 10);
+  const card = admin.getByRole('article', { name: title, exact: true });
+  const publicCard = home.getByRole('heading', { name: title, exact: true });
+  const submit = async button => {
+    const [response] = await Promise.all([admin.waitForNavigation(), button.click()]);
+    return response.status();
+  };
+  const checkVisibility = async (label, visible) => {
+    assert.equal(await card.locator('.pt-badge').textContent(), label);
+    await home.reload();
+    assert.equal(await publicCard.isVisible(), visible);
+  };
+  const edit = async () => {
+    await card.getByText('Edytuj kartę', { exact: true }).click();
+  };
+  const from = card.getByLabel('Widoczna od', { exact: true });
+  const to = card.getByLabel('Widoczna do', { exact: true });
+  const save = card.getByRole('button', { name: 'Zapisz kartę', exact: true });
+
+  await admin.goto(settings.href);
+  try {
+    const add = admin.locator('.kubus-note-add');
+    await add.getByText('Dodaj kartę', { exact: true }).click();
+    await add.getByLabel('Tytuł', { exact: true }).fill(title);
+    await add.getByLabel('Widoczna od', { exact: true }).fill(dateOffset(1));
+    assert.equal(await submit(add.getByRole('button', { name: 'Zapisz nową kartę' })), 200);
+    await checkVisibility('Zaplanowana', false);
+
+    await edit();
+    assert.equal(await from.inputValue(), dateOffset(1));
+    assert.equal(await to.inputValue(), '');
+    await from.fill(today);
+    await to.fill(today);
+    assert.equal(await submit(save), 200);
+    await checkVisibility('Widoczna', true);
+    assert.equal(await card.locator('time[datetime="' + today + '"]').count(), 2);
+
+    await submit(card.getByRole('button', { name: 'Ukryj kartę', exact: true }));
+    await checkVisibility('Ukryta', false);
+    await submit(card.getByRole('button', { name: 'Pokaż kartę', exact: true }));
+    await checkVisibility('Widoczna', true);
+
+    await edit();
+    await from.fill('');
+    await to.fill(dateOffset(-1));
+    assert.equal(await submit(save), 200);
+    await checkVisibility('Po terminie', false);
+
+    await edit();
+    await from.fill(dateOffset(1));
+    assert.equal(await submit(save), 422);
+    await admin.getByText(/Data „Widoczna do” musi być taka sama lub późniejsza/).waitFor();
+    await checkVisibility('Po terminie', false);
+    assert.equal(await from.inputValue(), dateOffset(1));
+    await from.fill('');
+    await to.fill('');
+    assert.equal(await submit(save), 200);
+    await checkVisibility('Widoczna', true);
+    await edit();
+    assert.equal(await from.inputValue(), '');
+    assert.equal(await to.inputValue(), '');
+  } finally {
+    await admin.goto(settings.href);
+    if (await card.count()) {
+      await card.getByText('Usuń kartę', { exact: true }).click();
+      assert.equal(await submit(card.getByRole('button', { name: 'Potwierdź usunięcie' })), 200);
+    }
+  }
+}
+
 async function testNotices() {
   const base = new URL(process.env.BASE_URL || 'http://127.0.0.1:3000');
   assert.ok(['127.0.0.1', 'localhost'].includes(base.hostname), 'Use a local test installation');
@@ -90,6 +163,8 @@ async function testNotices() {
       });
       assert.equal(response.status(), 200, 'Restore the initial announcement order');
     }
+    await testNoticeDates(admin, home, settings);
+    assert.deepEqual(errors, []);
   } finally {
     await browser.close();
   }

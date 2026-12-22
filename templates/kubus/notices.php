@@ -1,5 +1,7 @@
 <?php
-$notices = array_filter(KubusHome::notices(), fn($notice) => $notice['is_visible'] && ($notice['title'] !== '' || $notice['content'] !== ''));
+$today = date('Y-m-d');
+$notices = array_filter(KubusHome::notices(), fn($notice) =>
+    KubusHome::noticeStatus($notice, $today) === 'visible' && ($notice['title'] !== '' || $notice['content'] !== ''));
 $tags = [
     'photographer' => 'Wydarzenie', 'activities' => 'Zajęcia fakultatywne', 'health' => 'Zdrowie',
     'language' => 'Kultura języka', 'media' => 'Tablety i telefony',

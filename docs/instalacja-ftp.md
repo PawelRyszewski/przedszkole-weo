@@ -358,3 +358,11 @@ Pełne pakiety `database/instalacja.sql` i `database/instalacja.sql.gz` służą
 1. Wgraj `admin/utils/panel.css`, `admin/utils/panel.js` i `utils/css/site.css`.
 2. Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/layout.php`, `admin/templates/panel/home-notices.php`, `admin/templates/panel/routine-list.php`, `templates/kubus/notices.php` i `templates/kubus/layout.php`.
 3. W **Strona główna → Ważne informacje** przesuń kartę i odśwież stronę główną. Aktualizacja korzysta z istniejącego pola `home_notices.sort_order` i działa bez importu SQL oraz zmian konfiguracji.
+
+## Terminy widoczności kart w Ważnych informacjach
+
+1. Po zapisaniu kopii bazy zaimportuj w phpMyAdmin `database/aktualizacje/20261222-terminy-waznych-informacji.sql`. Wynik „Dodano daty widoczności kart” albo „Daty widoczności kart są już dostępne” potwierdza przygotowanie bazy.
+2. Wgraj `admin/utils/panel.css`, a następnie `CLASS/KubusHome.class.php`, `CLASS/CmsAdmin.class.php`, `admin/templates/panel/home-notices.php`, `admin/templates/panel/notice-fields.php` i `templates/kubus/notices.php`.
+3. W **Strona główna → Ważne informacje → Edytuj kartę** ustaw okres widoczności i zapisz. Kartę obejmuje cały dzień wskazany jako data końcowa w czasie polskim.
+
+Pełne pakiety `database/instalacja.sql` i `database/instalacja.sql.gz` zawierają 15 tabel, w tym 1178 rekordów w `pages`, 4955 w `images`, 7 w `home_notices` i 29 w `settings`, w tym 11 znaczników migracji.

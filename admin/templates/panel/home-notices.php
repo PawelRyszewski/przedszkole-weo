@@ -1,11 +1,15 @@
 <?php
 $notices = KubusHome::notices();
 $canReorder = count($notices) > 1;
+$canSchedule = KubusHome::noticeDatesAvailable();
+$today = date('Y-m-d');
+$statusLabels = ['hidden' => 'Ukryta', 'scheduled' => 'Zaplanowana', 'expired' => 'Po terminie', 'visible' => 'Widoczna'];
 $failedSave = $this->error && ($_POST['action'] ?? '') === 'notice_save';
 $failedId = $failedSave ? filter_var($_POST['id'] ?? '0', FILTER_VALIDATE_INT) : false;
 ?>
 <section class="pt-panel kubus-notices" aria-labelledby="notices-heading">
     <h2 id="notices-heading">Ważne informacje</h2>
+    <?php if (!$canSchedule): ?><p class="pt-help">Daty widoczności kart będą dostępne po aktualizacji bazy danych.</p><?php endif ?>
     <details class="kubus-note kubus-note-add"<?= $failedId === 0 ? ' open' : '' ?>>
         <summary class="pt-button pt-primary"><?= $this->icon('plus') ?> Dodaj kartę</summary>
         <form method="post" class="kubus-editor kubus-note-form">
@@ -32,6 +36,9 @@ $failedId = $failedSave ? filter_var($_POST['id'] ?? '0', FILTER_VALIDATE_INT) :
             $id = (int) $notice['id'];
             $retry = $failedId === $id;
             $visible = (bool) $notice['is_visible'];
+            $status = KubusHome::noticeStatus($notice, $today);
+            $visibleFrom = $notice['visible_from'] ?? null;
+            $visibleTo = $notice['visible_to'] ?? null;
             $title = $this->e($notice['title'] ?: 'Komunikat ' . $id);
         ?>
         <article class="kubus-note" data-order-key="<?= $id ?>" aria-labelledby="notice-heading-<?= $id ?>">
@@ -41,7 +48,13 @@ $failedId = $failedSave ? filter_var($_POST['id'] ?? '0', FILTER_VALIDATE_INT) :
                 <?php endif ?>
                 <div class="kubus-notice-title">
                     <h3 id="notice-heading-<?= $id ?>"><?= $title ?></h3>
-                    <span class="pt-badge <?= $visible ? 'pt-badge-live' : 'pt-badge-draft' ?>"><?= $visible ? 'Widoczna' : 'Ukryta' ?></span>
+                    <span class="pt-badge <?= $status === 'visible' ? 'pt-badge-live' : 'pt-badge-draft' ?>"><?= $statusLabels[$status] ?></span>
+                    <?php if ($visibleFrom || $visibleTo): ?>
+                        <p class="pt-help kubus-notice-period">
+                            <?php if ($visibleFrom): ?>od <time datetime="<?= $this->e($visibleFrom) ?>"><?= $this->e(KubusHome::dateLabel($visibleFrom)) ?></time><?php endif ?>
+                            <?php if ($visibleTo): ?>do <time datetime="<?= $this->e($visibleTo) ?>"><?= $this->e(KubusHome::dateLabel($visibleTo)) ?></time><?php endif ?>
+                        </p>
+                    <?php endif ?>
                 </div>
                 <?php if ($canReorder): ?>
                     <div class="pt-order-actions">
