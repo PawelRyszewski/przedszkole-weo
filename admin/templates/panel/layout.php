@@ -3,7 +3,7 @@
 $sectionUrl = fn($key) => '/admin/cms' . ($key === 'dashboard' ? '' : '?section=' . $key);
 $primaryActions = [
     'dashboard' => ['/', 'Otwórz stronę ↗', true],
-    'pages' => ['/admin/cms?section=pages&new=1#editor', 'Dodaj podstronę', false],
+    'pages' => [$this->pageListQuery(['new' => 1]) . '#editor', 'Dodaj podstronę', false],
     'menu' => ['#add', 'Dodaj pozycję', false],
     'users' => ['#add', 'Dodaj konto', false],
 ];

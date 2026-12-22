@@ -133,7 +133,7 @@ $checked = fn($name, $value) => $retryPage ? isset($_POST[$name]) : !empty($valu
     </section>
     <div class="pt-row-actions">
         <button class="pt-button pt-primary">Zapisz podstronę</button>
-        <a class="pt-button pt-ghost" href="/admin/cms?section=pages">Wróć do listy</a>
+        <a class="pt-button pt-ghost" href="<?= $this->e($this->pageListQuery()) ?>#own-pages">Wróć do listy</a>
     </div>
 </form>
 <?php if ($isAbout) require __DIR__ . '/about-procedures.php'; ?>

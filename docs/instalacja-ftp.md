@@ -390,3 +390,11 @@ Dotychczasowy układ zostaje zachowany do pierwszego przesunięcia. Aktualizacja
 2. W „Podstronach” wyszukaj stronę kadry. Na liście pozostaje strona zbiorcza. Edycję poszczególnych pracowników otworzysz w „Kadrze”.
 
 Aktualizacja nie usuwa profili ani zdjęć. Nie wymaga importu SQL ani zmian konfiguracji.
+
+## Sortowanie listy Podstron
+
+1. Wgraj `admin/utils/panel.css` i `admin/utils/panel.js`.
+2. Wgraj `CLASS/CmsAdmin.class.php`, następnie `admin/templates/panel/layout.php`, `admin/templates/panel/page-editor.php` i `admin/templates/panel/pages.php`. Ten zestaw obejmuje też poprzednią poprawkę ukrywającą profile pracowników.
+3. Odśwież „Podstrony”. Obok pola „Na stronie” wybierz kolejność w polu „Sortuj”. Sprawdź zmianę strony wyników i powrót z edytora. Przy pozycjach bez daty wpisu „Dodano” oznacza dzień dodania do CMS.
+
+Bez importu SQL i zmian konfiguracji. Nie trzeba usuwać żadnych plików.

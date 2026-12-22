@@ -57,7 +57,9 @@ Przed uznaniem zmiany układu za gotową:
 
 ## Lista podstron
 
-Test `node tests/admin-pages.cjs` wymaga lokalnej instalacji z danymi startowymi, zmiennej `BASE_URL` i identyfikatora zalogowanej sesji testowej w `CMS_SESSION_ID`. Opcjonalnie można wskazać `CHROMIUM_PATH`. Test przechodzi przez limity, zaznaczanie klawiaturą i dotykiem, listę pustą, podgląd usuwania oraz anulowanie. Kończy się przed trwałym usunięciem danych. Sprawdza też brak pracowników i albumów na liście i w wyborze strony nadrzędnej, dostępność strony kadry, dawne odnośniki do edytorów oraz odrzucenie próby usunięcia profilu z „Podstron”.
+Pola „Sortuj” i „Na stronie” zachowują swoje etykiety po zawinięciu paska filtrów. Na telefonie zajmują oddzielne wiersze. Zmiana wartości odświeża wyniki, a bez JavaScriptu służy do tego „Zastosuj”. Po przejściu do `#own-pages` nagłówek powinien być widoczny pod mobilnym menu. Pod tytułem widnieje data wpisu lub dzień dodania do CMS.
+
+Test `node tests/admin-pages.cjs` wymaga lokalnej instalacji z danymi startowymi, zmiennej `BASE_URL` i identyfikatora zalogowanej sesji testowej w `CMS_SESSION_ID`. Opcjonalnie można wskazać `CHROMIUM_PATH`. Test przechodzi przez limity, zaznaczanie klawiaturą i dotykiem, listę pustą, podgląd usuwania oraz anulowanie. Kończy się przed trwałym usunięciem danych. Sprawdza też brak pracowników i albumów na liście i w wyborze strony nadrzędnej, dostępność strony kadry, dawne odnośniki do edytorów oraz odrzucenie próby usunięcia profilu z „Podstron”. Porównuje sortowanie dat na kolejnych stronach z pełnym zestawem wyników, sprawdza oba kierunki sortowania tytułów, zmianę filtrów, powrót z edytora i nieprawidłową wartość sortowania.
 
 ## Kadra
 

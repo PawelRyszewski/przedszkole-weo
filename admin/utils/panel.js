@@ -1183,7 +1183,9 @@ if (scheduleEditor) {
 
 const mediaPageSize = document.querySelector("[data-media-page-size]");
 if (mediaPageSize) {
-  mediaPageSize.elements.per_page.addEventListener("change", () => mediaPageSize.requestSubmit());
+  mediaPageSize.querySelectorAll("select").forEach(select => {
+    select.addEventListener("change", () => mediaPageSize.requestSubmit());
+  });
   mediaPageSize.querySelector("button").hidden = true;
 }
 

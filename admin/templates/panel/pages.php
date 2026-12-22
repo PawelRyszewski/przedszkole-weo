@@ -33,22 +33,31 @@ $custom = $list['rows'] ?? [];
    <form class="pt-media-search" method="get" action="/admin/cms#own-pages" role="search">
     <input type="hidden" name="section" value="pages">
     <input type="hidden" name="per_page" value="<?= $list['per_page'] ?>">
+    <input type="hidden" name="sort" value="<?= $this->e($list['sort']) ?>">
     <?php if ($list['group'] !== 'all'): ?><input type="hidden" name="group" value="<?= $this->e($list['group']) ?>"><?php endif ?>
     <label class="pt-sr" for="pages-q">Szukaj w tytułach i adresach podstron</label>
-    <input id="pages-q" type="search" name="q" value="<?= $this->e($list['q']) ?>" maxlength="100" placeholder="Szukaj po tytule lub adresie">
+    <input id="pages-q" type="search" name="q" value="<?= $this->e($list['q']) ?>" maxlength="100" placeholder="Tytuł lub adres">
     <button class="pt-button"><?= $this->icon('search') ?> Filtruj</button>
     <?php if ($list['q'] !== ''): ?><a class="pt-button pt-ghost" href="<?= $this->e($this->pageListQuery(['q' => null, 'page' => null])) ?>#own-pages">Wyczyść</a><?php endif ?>
    </form>
-   <form class="pt-pages-size" method="get" action="/admin/cms#own-pages" data-media-page-size>
+   <form class="pt-pages-size pt-pages-options" method="get" action="/admin/cms#own-pages" data-media-page-size>
     <input type="hidden" name="section" value="pages">
     <input type="hidden" name="group" value="<?= $this->e($list['group']) ?>">
     <input type="hidden" name="q" value="<?= $this->e($list['q']) ?>">
-    <label for="pages-per-page">Na stronie</label>
-    <select id="pages-per-page" name="per_page">
-     <?php foreach (self::PAGE_LIMITS as $value => $label): ?>
-      <option value="<?= $value ?>"<?= $list['per_page'] === (string) $value ? ' selected' : '' ?>><?= $label ?></option>
-     <?php endforeach ?>
-    </select>
+    <label for="pages-sort">Sortuj
+     <select id="pages-sort" name="sort">
+      <?php foreach (self::PAGE_SORTS as $value => [$label]): ?>
+       <option value="<?= $value ?>"<?= $list['sort'] === $value ? ' selected' : '' ?>><?= $label ?></option>
+      <?php endforeach ?>
+     </select>
+    </label>
+    <label for="pages-per-page">Na stronie
+     <select id="pages-per-page" name="per_page">
+      <?php foreach (self::PAGE_LIMITS as $value => $label): ?>
+       <option value="<?= $value ?>"<?= $list['per_page'] === (string) $value ? ' selected' : '' ?>><?= $label ?></option>
+      <?php endforeach ?>
+     </select>
+    </label>
     <button class="pt-button">Zastosuj</button>
    </form>
   </div>
@@ -63,6 +72,7 @@ $custom = $list['rows'] ?? [];
    </form>
   <?php endif ?>
   <?php foreach ($custom as $row): $live = (int) $row['is_published'] === 1; $deletable = $this->canDeletePage($row); ?>
+   <?php $edit = $this->e($this->pageListQuery(['id' => (int) $row['id']])) . '#editor'; ?>
    <article class="pt-row pt-row-plain kubus-list-row<?= $live ? '' : ' is-hidden' ?>" id="row-<?= (int) $row['id'] ?>">
     <?php if ($deletable): ?>
      <label class="kubus-check pt-page-check">
@@ -71,13 +81,20 @@ $custom = $list['rows'] ?? [];
      </label>
     <?php endif ?>
     <div class="pt-row-main">
-     <h3><a href="/admin/cms?section=pages&id=<?= (int) $row['id'] ?>#editor"><?= $this->e($row['title']) ?></a></h3>
+     <h3><a href="<?= $edit ?>"><?= $this->e($row['title']) ?></a></h3>
      <?php if (!$deletable): ?><span class="pt-muted">Strona systemowa</span><?php endif ?>
-     <p class="pt-row-tags"><?= $this->menuBadges('page', (int) $row['id']) ?><span class="pt-badge"><?= $this->e($row['page_category_label']) ?></span><span class="pt-address"><?= $this->e($this->pageLink($row)) ?></span></p>
+     <p class="pt-row-tags">
+      <?php if ($row['list_date']): ?>
+       <time class="pt-page-date" datetime="<?= $this->e($row['list_date']) ?>"><?= $row['list_date'] === $row['event_date'] ? '' : 'Dodano ' ?><?= date('d.m.Y', strtotime($row['list_date'])) ?></time>
+      <?php endif ?>
+      <?= $this->menuBadges('page', (int) $row['id']) ?>
+      <span class="pt-badge"><?= $this->e($row['page_category_label']) ?></span>
+      <span class="pt-address"><?= $this->e($this->pageLink($row)) ?></span>
+     </p>
     </div>
     <?php $this->visibilityToggle($row['id'], $live, $row['title']); ?>
     <div class="pt-row-actions">
-     <a class="pt-button pt-small" href="/admin/cms?section=pages&id=<?= (int) $row['id'] ?>#editor">Edytuj</a>
+     <a class="pt-button pt-small" href="<?= $edit ?>">Edytuj</a>
      <a class="pt-button pt-small pt-ghost" href="<?= $this->e($this->pageLink($row)) ?>" target="_blank" rel="noopener" data-live-only<?= $live ? '' : ' hidden' ?>>Podgląd <?= $this->icon('external-link') ?></a>
      <?php if ($deletable): ?>
       <button form="pages-bulk" class="pt-button pt-small pt-danger" name="single_page" value="<?= (int) $row['id'] ?>" aria-label="Usuń podstronę <?= $this->e($row['title']) ?>"><?= $this->icon('trash-2') ?> Usuń</button>

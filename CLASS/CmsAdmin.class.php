@@ -42,7 +42,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261222-kolejnosc-kadry';
+    public const VERSION = '20261222-sortowanie-podstron';
     private const STAFF_PATH = '/kadra-pedagogiczna/kadra-pedagogiczna';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
@@ -63,6 +63,13 @@ class CmsAdmin
     // Direct children of these pages have their own admin sections.
     private array $pageRoots = [];
     public const PAGE_LIMITS = ['25' => '25', '50' => '50', '100' => '100', 'all' => 'Wszystkie'];
+    private const PAGE_SORTS = [
+        'default' => ['Domyślnie', 'p.category, p.id'],
+        'date_desc' => ['Data od najnowszej', 'list_date DESC, p.id DESC'],
+        'date_asc' => ['Data od najstarszej', 'list_date, p.id'],
+        'name_asc' => ['Nazwa A-Z', 'p.title, p.id'],
+        'name_desc' => ['Nazwa Z-A', 'p.title DESC, p.id DESC'],
+    ];
     public const PAGE_GROUPS = ['all' => 'Wszystkie', 'offer' => 'Oferta edukacyjna', 'articles' => 'Aktualności i kronika', 'other' => 'Pozostałe'];
     // The media library view: files on this page, filter, search and counts.
     public $media = [];
@@ -191,9 +198,13 @@ class CmsAdmin
             $this->loadStaff($id);
         } elseif ($this->section === 'pages') {
             $this->pageGroups = $this->execute('SELECT id,name FROM page_groups ORDER BY name')->fetchAll(PDO::FETCH_KEY_PAIR);
+            $sort = $_GET['sort'] ?? 'default';
+            if ($this->editing || !is_string($sort) || !isset(self::PAGE_SORTS[$sort])) { $sort = 'default'; }
+            $order = self::PAGE_SORTS[$sort][1];
             $this->records = CmsContent::query(
-                "SELECT p.*,a.group_id AS page_group_id FROM pages p LEFT JOIN page_group_assignments a ON a.page_id=p.id
-                 WHERE p.type='subpage' AND (p.parent_id IS NULL OR p.parent_id=0 OR p.parent_id NOT IN (?,?)) ORDER BY p.category,p.id",
+                "SELECT p.*,a.group_id AS page_group_id,COALESCE(DATE(NULLIF(p.event_date,'')),DATE(p.created_at)) AS list_date
+                 FROM pages p LEFT JOIN page_group_assignments a ON a.page_id=p.id
+                 WHERE p.type='subpage' AND (p.parent_id IS NULL OR p.parent_id=0 OR p.parent_id NOT IN (?,?)) ORDER BY $order",
                 array_values($this->pageRoots)
             );
             $this->record = $id ? ($this->pageById($id) ?? []) : [];
@@ -205,7 +216,7 @@ class CmsAdmin
                     exit;
                 }
             }
-            if (!$this->editing) { $this->pageList = $this->loadPageList(); }
+            if (!$this->editing) { $this->pageList = $this->loadPageList($sort); }
             if ($this->record && $this->isHiddenPage($this->record)) { $hiddenRoute = $this->record['route'] ?? 'retired'; $this->record = []; }
         } elseif ($this->section === 'users') {
             // Password hashes never leave the database.
@@ -352,7 +363,7 @@ class CmsAdmin
         return $labels;
     }
 
-    private function loadPageList()
+    private function loadPageList(string $sort)
     {
         $rows = array_values(array_filter($this->records, fn($row) => empty($row['route']) && !$this->isHiddenPage($row)));
         $offer = 0;
@@ -389,19 +400,18 @@ class CmsAdmin
         $limit = $perPage === 'all' ? max(1, count($found)) : (int) $perPage;
         $pages = max(1, (int) ceil(count($found) / $limit));
         $page = min($pages, filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1);
-        return ['rows' => array_slice($found, ($page - 1) * $limit, $limit), 'group' => $group, 'q' => $search, 'counts' => $counts, 'found' => count($found), 'total' => count($rows), 'page' => $page, 'pages' => $pages, 'per_page' => $perPage];
+        return ['rows' => array_slice($found, ($page - 1) * $limit, $limit), 'group' => $group, 'q' => $search, 'counts' => $counts, 'found' => count($found), 'total' => count($rows), 'page' => $page, 'pages' => $pages, 'per_page' => $perPage, 'sort' => $sort];
     }
     // Address of the subpage list with the current group, search and page, changed as given.
     public function pageListQuery(array $change = [])
     {
-        if (!$this->pageList) {
-            $filters = array_intersect_key($_GET, array_flip(['group', 'page_group', 'q', 'page', 'per_page']));
-            return '/admin/cms?' . http_build_query(['section' => 'pages'] + array_filter($filters, 'is_string'));
-        }
-        $list = $this->pageList;
-        $query = array_filter(['section' => 'pages', 'group' => $list['group'] ?? 'all', 'q' => $list['q'] ?? '', 'page' => $list['page'] ?? 1, 'per_page' => $list['per_page'] ?? ''], fn($value, $key) => !($key === 'group' && $value === 'all') && $value !== '' && !($key === 'page' && (int) $value === 1), ARRAY_FILTER_USE_BOTH);
-        $query = array_filter(array_replace($query, $change), fn($value) => $value !== null && $value !== '');
-        return '/admin/cms?' . http_build_query($query);
+        $list = $this->pageList ?: array_filter($_GET, 'is_string');
+        $filters = array_intersect_key($list, array_flip(['group', 'page_group', 'q', 'page', 'per_page', 'sort']));
+        $query = array_replace($filters, $change);
+        if (($query['group'] ?? '') === 'all') { unset($query['group']); }
+        if ((int) ($query['page'] ?? 0) === 1) { unset($query['page']); }
+        if (($query['sort'] ?? '') === 'default') { unset($query['sort']); }
+        return '/admin/cms?' . http_build_query(['section' => 'pages'] + array_filter($query, fn($value) => $value !== null && $value !== ''));
     }
     public function plural($number, $one, $few, $many)
     {
@@ -978,7 +988,7 @@ class CmsAdmin
             }
 
             $this->message = 'Strona „' . $title . '” zapisana' . ($published ? '.' : ' jako ukryta.');
-            $this->redirect = '/admin/cms?section=pages&id=' . $pageId;
+            $this->redirect = $this->pageListQuery(['id' => $pageId]);
         } elseif ($action === 'editor_image' && $this->section === 'pages') {
             // Images added in the content editor: the same WebP conversion and size rules as other uploads.
             if (!isset($_FILES['file'])) { throw new InvalidArgumentException('Wybierz zdjęcie do wstawienia.'); }
@@ -1063,6 +1073,7 @@ class CmsAdmin
             $page = $this->editableSubpage($id);
             if ($this->isHiddenPage($page)) { throw new OutOfBoundsException('Tej strony nie edytuje się na liście podstron.'); }
             $this->togglePageVisibility($page);
+            $this->redirect = $this->pageListQuery();
         } elseif ($this->section === 'media' && in_array($action, ['media_category_save', 'media_category_remove', 'media_assign'], true)) {
             $this->manageMediaCategories($action, $id);
         } elseif ($action === 'media_upload' && $this->section === 'media') {
@@ -1622,7 +1633,7 @@ class CmsAdmin
         $this->message = !$isSchedule ? 'Procedura została zapisana.'
             : ($key === 'activity-plan' ? 'Plan zajęć został zapisany.' : 'Rozkład został zapisany.');
         if (!$isSchedule) {
-            $this->redirect = '/admin/cms?section=pages&id=' . $procedurePageId . '#about-procedures';
+            $this->redirect = $this->pageListQuery(['id' => $procedurePageId]) . '#about-procedures';
         } elseif ($this->section === 'daily-routine') {
             $this->redirect = $this->routineAdminUrl($key);
         }

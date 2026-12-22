@@ -3469,6 +3469,44 @@ html:has(.pt-staff-editor) { scroll-padding-block: 5rem 6rem; }
 .pt-pages-size select {
   min-height: 44px;
 }
+.pt-pages-options {
+  gap: 8px 16px;
+  min-width: 0;
+}
+.pt-pages-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pt-pages-options select { font-weight: 400; }
+.pt-page-date {
+  color: var(--muted);
+  font-size: .86rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+@media (max-width: 900px) {
+  #own-pages, .pt-pages-filters :is(input, select, button, a) { scroll-margin-top: 5rem; }
+  html:not(.js):has(#own-pages) .pt-sidebar { position: static; }
+  html:not(.js):has(#own-pages) .pt-nav-toggle { display: none; }
+}
+@media (max-width: 35rem) {
+  .pt-pages-options,
+  .pt-pages-options label,
+  .pt-pages-options select {
+    width: 100%;
+  }
+  .pt-pages-options label {
+    display: grid;
+    grid-template-columns: 5.25rem minmax(0, 1fr);
+  }
+}
+@media (max-width: 23rem) {
+  .pt-pages-options label {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
 /* Pagination: the same labels and page counter under every long list. */
 .pt-tabs {
   align-items: center;
