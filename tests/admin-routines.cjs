@@ -60,8 +60,8 @@ async function testRoutines() {
       const routinePaths = () => routineLinks.evaluateAll(links => links.map(link => link.getAttribute('href')));
       const defaultPath = '/ramowy-rozklad-dnia';
       assert.deepEqual(await routinePaths(), [defaultPath, tablePath]);
-      const orderRows = admin.locator('.pt-routine-list [data-routine-key]');
-      const grip = orderRows.last().locator('[data-routine-grip]');
+      const orderRows = admin.locator('.pt-routine-list [data-order-key]');
+      const grip = orderRows.last().locator('[data-order-grip]');
       await grip.scrollIntoViewIfNeeded();
       const from = await grip.boundingBox();
       const to = await orderRows.first().boundingBox();

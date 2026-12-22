@@ -1,5 +1,11 @@
 # Zmiany
 
+## 2026-12-22
+
+- Karty w „Ważnych informacjach” mają opcjonalne daty „Widoczna od” i „Widoczna do”. Strona główna uwzględnia je w czasie polskim, a ręczne ukrycie nadal ma pierwszeństwo. Pola dodaje aktualizacja `20261222-terminy-waznych-informacji.sql` albo pełny pakiet nowej instalacji.
+- Karty w „Ważnych informacjach” można przeciągać lub przesuwać strzałkami. Kolejność zapisuje się po przesunięciu i obejmuje także paski informacyjne oraz karty ukryte.
+- Aktualizacja `20261222-dni-otwarte.sql` dodaje kartę „Dni Otwarte” w „Ważnych informacjach” przed kartą „Fotograf w przedszkolu”. Kartę można edytować i ukryć w panelu. Oba pełne pakiety bazy zawierają nową kartę.
+
 ## 2026-12-16
 
 - Menu „Na tej stronie” na podstronie „O przedszkolu” zawiera skrót do przycisków „Procedury dla rodziców”, gdy dostępny jest co najmniej jeden dokument.

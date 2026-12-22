@@ -32,6 +32,22 @@ $chosenLayout = $noticeValue('notice_layout', 'layout', 'auto');
         </div>
     </div>
 </div>
+<?php if (!empty($canSchedule)): ?>
+<fieldset class="kubus-notice-date-fields" aria-describedby="notice-period-help-<?= $id ?>">
+    <legend>Okres widoczności</legend>
+    <div class="pt-columns">
+        <div>
+            <label for="notice-from-<?= $id ?>">Widoczna od</label>
+            <input id="notice-from-<?= $id ?>" name="notice_visible_from" type="date" min="1000-01-01" max="9999-12-31" value="<?= $this->e($noticeValue('notice_visible_from', 'visible_from')) ?>">
+        </div>
+        <div>
+            <label for="notice-to-<?= $id ?>">Widoczna do</label>
+            <input id="notice-to-<?= $id ?>" name="notice_visible_to" type="date" min="1000-01-01" max="9999-12-31" value="<?= $this->e($noticeValue('notice_visible_to', 'visible_to')) ?>">
+        </div>
+    </div>
+    <p id="notice-period-help-<?= $id ?>" class="pt-help">Każde pole możesz zostawić puste. Data końcowa obejmuje cały dzień. Ręczne ukrycie karty ma pierwszeństwo.</p>
+</fieldset>
+<?php endif ?>
 <div>
     <label for="notice-content-<?= $id ?>">Treść</label>
     <input type="hidden" name="notice_content_edited" value="1">

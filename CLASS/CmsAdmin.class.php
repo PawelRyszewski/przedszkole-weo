@@ -26,6 +26,7 @@ class CmsAdmin
         'about_activities_image' => 'Zdjęcie w treści', 'about_activities_alt' => 'Tekst alternatywny zdjęcia w treści',
         'subtitle' => 'Podpis grup',
         'category_name' => 'Nazwa kategorii', 'page_group_new' => 'Nazwa kategorii', 'notice_title' => 'Tytuł karty', 'notice_content' => 'Treść karty',
+        'notice_visible_from' => 'Widoczna od', 'notice_visible_to' => 'Widoczna do',
         'title' => 'Nazwa', 'slug' => 'Adres strony', 'starts_at' => 'Data i godzina', 'lineup' => 'Lineup',
         'description_pl' => 'Opis po polsku', 'description_en' => 'Opis po angielsku', 'ticket_url' => 'Link do biletów', 'poster' => 'Plakat',
         'question_pl' => 'Pytanie po polsku', 'answer_pl' => 'Odpowiedź po polsku', 'question_en' => 'Pytanie po angielsku', 'answer_en' => 'Odpowiedź po angielsku',
@@ -39,7 +40,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261216-kolejnosc-rozkladow';
+    public const VERSION = '20261222-terminy-kart';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
     public $section;
@@ -879,6 +880,8 @@ class CmsAdmin
             $this->deleteRoutine();
         } elseif (in_array($action, ['reorder_routines', 'move_routine'], true) && $this->section === 'daily-routine') {
             $this->saveRoutineOrder($action === 'move_routine');
+        } elseif ($this->section === 'settings' && in_array($action, ['reorder_notices', 'move_notice'], true)) {
+            $this->saveNoticeOrder($action === 'move_notice');
         } elseif ($this->section === 'settings' && in_array($action, ['notice_save', 'notice_visibility', 'notice_delete'], true)) {
             $this->manageNotice($action, $id);
         } elseif ($action === 'meal_menu' && $this->section === 'meals') {
@@ -1482,11 +1485,20 @@ class CmsAdmin
             throw new InvalidArgumentException('Lista rozkładów zmieniła się. Odśwież panel i spróbuj ponownie.');
         }
 
+        $order = $this->requestedOrder($current, 'routine', $singleMove);
+        $this->setting(KubusResources::ROUTINE_ORDER_SETTING, json_encode($order, JSON_THROW_ON_ERROR));
+        $this->payload['version'] = KubusResources::routineOrderVersion($order);
+        $this->message = 'Kolejność rozkładów została zapisana.';
+        $this->redirect = $this->routineAdminUrl($this->routineSelection() ?? 'daily-routine') . '#routine-list-title';
+    }
+
+    private function requestedOrder(array $current, string $kind, bool $singleMove): array
+    {
         if ($singleMove) {
-            [$direction, $key] = array_pad(explode(':', $this->text('routine_move', 80), 2), 2, '');
+            [$direction, $key] = array_pad(explode(':', $this->text($kind . '_move', 80), 2), 2, '');
             $index = array_search($key, $current, true);
             if ($index === false || !in_array($direction, ['up', 'down'], true)) {
-                throw new InvalidArgumentException('Wskaż rozkład i kierunek przesunięcia.');
+                throw new InvalidArgumentException('Wskaż pozycję i kierunek przesunięcia.');
             }
             $order = $current;
             $other = $index + ($direction === 'up' ? -1 : 1);
@@ -1494,18 +1506,15 @@ class CmsAdmin
                 [$order[$other], $order[$index]] = [$order[$index], $order[$other]];
             }
         } else {
-            $order = json_decode($this->text('routine_order', 60000), true, 2);
+            $order = json_decode($this->text($kind . '_order', 60000), true, 2);
             if (!is_array($order) || !array_is_list($order)
                 || count($order) !== count($current) || count(array_filter($order, 'is_string')) !== count($order)
                 || array_diff($current, $order)) {
-                throw new InvalidArgumentException('Prześlij bieżącą listę rozkładów w wybranej kolejności.');
+                throw new InvalidArgumentException('Prześlij bieżącą listę pozycji w wybranej kolejności.');
             }
         }
 
-        $this->setting(KubusResources::ROUTINE_ORDER_SETTING, json_encode($order, JSON_THROW_ON_ERROR));
-        $this->payload['version'] = KubusResources::routineOrderVersion($order);
-        $this->message = 'Kolejność rozkładów została zapisana.';
-        $this->redirect = $this->routineAdminUrl($this->routineSelection() ?? 'daily-routine') . '#routine-list-title';
+        return $order;
     }
 
     private function saveHomeNews(): void
@@ -1552,8 +1561,41 @@ class CmsAdmin
         $this->message = 'Strona główna została zapisana.';
     }
 
+    private function lockNoticeOrder(): void
+    {
+        // Adding, deleting and reordering share the same transaction lock.
+        $this->execute("INSERT INTO settings (setting_key,value) VALUES ('home_notice_order_lock','')
+            ON DUPLICATE KEY UPDATE setting_key=setting_key");
+    }
+
+    private function noticeOrderVersion(array $ids): string
+    {
+        return hash('sha256', implode(',', $ids));
+    }
+
+    private function saveNoticeOrder(bool $singleMove): void
+    {
+        $this->lockNoticeOrder();
+        $current = array_map('strval', $this->execute('SELECT id FROM home_notices ORDER BY sort_order,id')->fetchAll(PDO::FETCH_COLUMN));
+        if (($_POST['notice_order_version'] ?? null) !== $this->noticeOrderVersion($current)) {
+            throw new InvalidArgumentException('Lista kart zmieniła się. Odśwież panel i spróbuj ponownie.');
+        }
+
+        $order = $this->requestedOrder($current, 'notice', $singleMove);
+        $update = $this->pdo->prepare('UPDATE home_notices SET sort_order=? WHERE id=?');
+        foreach ($order as $index => $id) {
+            $update->execute([$index + 1, $id]);
+        }
+        $this->payload['version'] = $this->noticeOrderVersion($order);
+        $this->message = 'Kolejność kart została zapisana.';
+        $this->redirect = '/admin/cms?section=settings#notices-heading';
+    }
+
     private function manageNotice(string $action, int $id): void
     {
+        if ($action === 'notice_delete' || ($action === 'notice_save' && $id === 0)) {
+            $this->lockNoticeOrder();
+        }
         $notice = $id || $action !== 'notice_save' ? $this->existing('home_notices', $id, ' FOR UPDATE') : null;
         $this->redirect = '/admin/cms?section=settings#notices-heading';
 
@@ -1569,7 +1611,13 @@ class CmsAdmin
                 throw new InvalidArgumentException('Wybierz prawidłowy stan widoczności karty.');
             }
             $this->execute('UPDATE home_notices SET is_visible=? WHERE id=?', [(int) $visible, $id]);
-            $this->message = $visible === '1' ? 'Karta jest widoczna na stronie.' : 'Karta została ukryta.';
+            $notice['is_visible'] = (int) $visible;
+            $this->message = match (KubusHome::noticeStatus($notice, date('Y-m-d'))) {
+                'scheduled' => 'Karta została włączona i pojawi się w ustalonym terminie.',
+                'expired' => 'Karta została włączona. Zmień datę końcową, aby pojawiła się na stronie.',
+                'hidden' => 'Karta została ukryta.',
+                default => 'Karta jest widoczna na stronie.',
+            };
             return;
         }
 
@@ -1582,6 +1630,16 @@ class CmsAdmin
             throw new InvalidArgumentException('Wpisz tytuł lub treść karty.');
         }
 
+        $dates = null;
+        if (isset($_POST['notice_visible_from']) || isset($_POST['notice_visible_to'])) {
+            if (!KubusHome::noticeDatesAvailable()) {
+                throw new InvalidArgumentException('Aby zapisać daty widoczności, zaktualizuj bazę danych.');
+            }
+            $from = isset($_POST['notice_visible_from']) ? $this->text('notice_visible_from', 10) : ($notice['visible_from'] ?? '');
+            $to = isset($_POST['notice_visible_to']) ? $this->text('notice_visible_to', 10) : ($notice['visible_to'] ?? '');
+            $dates = KubusHome::validateNoticeDates($from, $to);
+        }
+
         if ($notice) {
             $this->execute('UPDATE home_notices SET title=?,content=? WHERE id=?', [$title, $content, $id]);
         } else {
@@ -1591,6 +1649,10 @@ class CmsAdmin
                 ['notice-' . bin2hex(random_bytes(16)), $title, $content, $sortOrder, $this->checked('notice_visible')]
             );
             $id = (int) $this->pdo->lastInsertId();
+        }
+        if ($dates !== null) {
+            [$from, $to] = $dates;
+            $this->execute('UPDATE home_notices SET visible_from=?,visible_to=? WHERE id=?', [$from, $to, $id]);
         }
 
         if (isset($_POST['notice_icon'], $_POST['notice_layout'])) {

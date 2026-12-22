@@ -16739,3 +16739,80 @@ COMMIT;
 SELECT CASE WHEN @plan_updated = 1 THEN 'Plan zajęć zaktualizowany'
     WHEN @plan_done > 0 THEN 'Aktualizacja planu była już wykonana'
     ELSE 'Pominięto plan zajęć. Sprawdź treść podstrony w panelu.' END AS wynik FROM DUAL;
+
+-- Dodaj kartę „Dni Otwarte” przed istniejącą kartą fotografa.
+SET NAMES utf8mb4;
+START TRANSACTION;
+
+-- Blokada karty fotografa szereguje równoległe importy tej aktualizacji.
+SET @open_days_anchor = (SELECT id FROM home_notices WHERE block_key = 'photographer' FOR UPDATE);
+SET @open_days_position = (SELECT sort_order FROM home_notices WHERE id = @open_days_anchor FOR UPDATE);
+SET @open_days_done = (SELECT COUNT(*) FROM settings WHERE setting_key = 'migration_20261222_dni_otwarte');
+SET @open_days_existing = (SELECT COUNT(*) FROM home_notices WHERE block_key = 'open-days' OR title = 'Dni Otwarte' FOR UPDATE);
+SET @open_days_max_order = (SELECT MAX(sort_order) FROM home_notices);
+SET @open_days_apply = @open_days_done = 0 AND @open_days_existing = 0
+    AND @open_days_anchor IS NOT NULL AND @open_days_max_order < 2147483647;
+
+UPDATE home_notices
+SET sort_order = sort_order + 1
+WHERE @open_days_apply = 1 AND (sort_order > @open_days_position
+    OR (sort_order = @open_days_position AND id >= @open_days_anchor));
+
+INSERT INTO home_notices (block_key, title, content, icon, sort_order, is_visible)
+SELECT 'open-days', 'Dni Otwarte',
+    '<p>Dni otwarte to okazja, by razem z dzieckiem zobaczyć przedszkole, poznać nauczycieli i zapytać o adaptację oraz zapisy.</p><p>W sprawie najbliższego terminu i szczegółów wizyty <a href="/kontakt">skontaktuj się z przedszkolem</a>.</p>',
+    'calendar', @open_days_position, 1
+FROM DUAL WHERE @open_days_apply = 1;
+SET @open_days_inserted = ROW_COUNT();
+
+INSERT INTO settings (setting_key, value)
+SELECT 'migration_20261222_dni_otwarte', '1' FROM DUAL WHERE @open_days_inserted = 1;
+
+COMMIT;
+
+SELECT CASE WHEN @open_days_inserted = 1 THEN 'Dodano kartę „Dni Otwarte” przed kartą fotografa.'
+    WHEN @open_days_done > 0 THEN 'Aktualizacja była już wykonana.'
+    WHEN @open_days_existing > 0 THEN 'Pominięto aktualizację. Karta „Dni Otwarte” już istnieje.'
+    WHEN @open_days_anchor IS NULL THEN 'Pominięto aktualizację. Brak oryginalnej karty fotografa.'
+    ELSE 'Pominięto aktualizację. Brak miejsca w kolejności kart.' END AS wynik FROM DUAL;
+
+-- Opcjonalne terminy widoczności kart w istniejącej tabeli.
+SET NAMES utf8mb4;
+SET @notice_dates_lock_name = CONCAT('kubus-notice-dates-', MD5(DATABASE()));
+SET @notice_dates_locked = COALESCE(GET_LOCK(@notice_dates_lock_name, 10), 0);
+SET @notice_dates_table = (SELECT COUNT(*) FROM information_schema.TABLES
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'home_notices' AND TABLE_TYPE = 'BASE TABLE');
+SET @notice_dates_columns = (SELECT COUNT(*) FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'home_notices' AND COLUMN_NAME IN ('visible_from', 'visible_to'));
+SET @notice_dates_valid = (SELECT COUNT(*) FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'home_notices' AND COLUMN_NAME IN ('visible_from', 'visible_to')
+        AND DATA_TYPE = 'date' AND IS_NULLABLE = 'YES' AND COALESCE(COLUMN_DEFAULT, 'NULL') = 'NULL');
+
+-- Sprawdź schemat przed DDL i dodaj tylko brakujące kolumny.
+SET @notice_dates_ddl = CASE
+    WHEN @notice_dates_locked <> 1 OR @notice_dates_table <> 1 OR @notice_dates_columns <> @notice_dates_valid THEN 'DO 0'
+    WHEN @notice_dates_columns = 0 THEN 'ALTER TABLE home_notices ADD COLUMN visible_from DATE DEFAULT NULL, ADD COLUMN visible_to DATE DEFAULT NULL'
+    WHEN @notice_dates_columns = 2 THEN 'DO 0'
+    WHEN (SELECT COUNT(*) FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'home_notices' AND COLUMN_NAME = 'visible_from') = 1
+        THEN 'ALTER TABLE home_notices ADD COLUMN visible_to DATE DEFAULT NULL'
+    ELSE 'ALTER TABLE home_notices ADD COLUMN visible_from DATE DEFAULT NULL'
+END;
+PREPARE notice_dates_stmt FROM @notice_dates_ddl;
+EXECUTE notice_dates_stmt;
+DEALLOCATE PREPARE notice_dates_stmt;
+
+SET @notice_dates_applied = (SELECT COUNT(*) FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'home_notices' AND COLUMN_NAME IN ('visible_from', 'visible_to')
+        AND DATA_TYPE = 'date' AND IS_NULLABLE = 'YES' AND COALESCE(COLUMN_DEFAULT, 'NULL') = 'NULL');
+INSERT INTO settings (setting_key, value)
+SELECT 'migration_20261222_notice_dates', '1' FROM DUAL
+WHERE @notice_dates_locked = 1 AND @notice_dates_applied = 2
+    AND NOT EXISTS (SELECT 1 FROM settings WHERE setting_key = 'migration_20261222_notice_dates');
+
+SET @notice_dates_released = IF(@notice_dates_locked = 1, RELEASE_LOCK(@notice_dates_lock_name), NULL);
+SELECT CASE WHEN @notice_dates_locked <> 1 THEN 'Pominięto aktualizację. Inny import nadal trwa.'
+    WHEN @notice_dates_table <> 1 THEN 'Pominięto aktualizację. Brak tabeli home_notices.'
+    WHEN @notice_dates_applied <> 2 THEN 'Pominięto aktualizację. Istniejące pola dat mają niezgodną definicję.'
+    WHEN @notice_dates_columns = 2 THEN 'Daty widoczności kart są już dostępne.'
+    ELSE 'Dodano daty widoczności kart.' END AS wynik FROM DUAL;

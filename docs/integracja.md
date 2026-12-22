@@ -245,3 +245,11 @@ Sumy SHA-256 oryginałów w `templates/kubus/resources/`
 | `procedura-powypadkowa.pdf` | `be2259af54070cdcb9164348ff0bb4f8045e1006548689f51a1e4a0b3236abd4` |
 | `plan-zajec.docx` | `0915e54795448bd3370159b995ec3768090a9254eb8759d421085c1db325447c` |
 | `ramowy-rozklad-dnia.odt` | `202fbb1ce33847c24a3ca3e80ec4f2e156b7d56627fcab2e5bfb6b8893449ac0` |
+
+## Karta Dni Otwarte
+
+Migracja `20261222-dni-otwarte.sql` dodaje widoczną kartę do `home_notices` przed pozycją `photographer`. Przesuwa pozycje w tej samej kolejności, zapisuje znacznik w `settings` i pomija zapis, gdy karta już istnieje. Ponowny import zachowuje zmiany oraz usunięcia wykonane w panelu. Aby przywrócić cały stan sprzed importu, odtwórz kopię w osobnej bazie, sprawdź dane i przełącz połączenie.
+
+Panel zapisuje kolejność „Ważnych informacji” w `home_notices.sort_order`. Zapis porównuje aktualny zestaw i kolejność identyfikatorów kart z wersją listy otwartej w panelu. Ukryta karta zachowuje pozycję i wraca na nią po ponownym pokazaniu. Test `tests/admin-notices.cjs` sprawdza przeciąganie, obsługę klawiaturą, wygląd paska informacyjnego i zachowanie szkicu w edytorze.
+
+Migracja `20261222-terminy-waznych-informacji.sql` dodaje do `home_notices` dwie opcjonalne kolumny typu `DATE`, `visible_from` i `visible_to`. Puste daty zostawiają widoczność według ręcznego ustawienia karty. Strona główna sprawdza obie daty włącznie przy każdym renderowaniu, według strefy `Europe/Warsaw` z `bootstrap.php`. Import zachowuje zapisane terminy i stan ręcznego ukrycia. Aby cofnąć całą aktualizację, odtwórz kopię w osobnej bazie, sprawdź wynik i przełącz połączenie.
