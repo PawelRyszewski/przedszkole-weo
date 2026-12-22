@@ -36,6 +36,12 @@ async function testPublicResources() {
     assert.equal(await page.locator('.resource-link[href="/oferta-edukacyjna/plan-zajec/"] span').textContent(), 'Plan zajęć 2026/2027');
     assert.equal(await page.locator('.resource-link[target]').count(), 0);
     assert.equal(await page.locator('a[href^="/materialy-dla-rodzicow/procedura-"]').count(), 0);
+    const noticeTitles = await page.locator('.parents-grid .pcard h3').allTextContents();
+    const openDaysIndex = noticeTitles.indexOf('Dni Otwarte');
+    assert.ok(openDaysIndex >= 0);
+    assert.equal(noticeTitles[openDaysIndex + 1], 'Fotograf w przedszkolu');
+    const openDays = page.locator('.parents-grid .pcard').filter({ has: page.getByRole('heading', { name: 'Dni Otwarte', exact: true }) });
+    assert.equal(await openDays.getByRole('link', { name: 'skontaktuj się z przedszkolem' }).getAttribute('href'), '/kontakt');
     await checkWidths(page);
 
     for (const [width, count] of [[390, 1], [768, 2], [1440, 2], [2560, 2]]) {

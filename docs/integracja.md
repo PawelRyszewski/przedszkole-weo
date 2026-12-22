@@ -245,3 +245,7 @@ Sumy SHA-256 oryginałów w `templates/kubus/resources/`
 | `procedura-powypadkowa.pdf` | `be2259af54070cdcb9164348ff0bb4f8045e1006548689f51a1e4a0b3236abd4` |
 | `plan-zajec.docx` | `0915e54795448bd3370159b995ec3768090a9254eb8759d421085c1db325447c` |
 | `ramowy-rozklad-dnia.odt` | `202fbb1ce33847c24a3ca3e80ec4f2e156b7d56627fcab2e5bfb6b8893449ac0` |
+
+## Karta Dni Otwarte
+
+Migracja `20261222-dni-otwarte.sql` dodaje widoczną kartę do `home_notices` przed pozycją `photographer`. Przesuwa pozycje w tej samej kolejności, zapisuje znacznik w `settings` i pomija zapis, gdy karta już istnieje. Ponowny import zachowuje zmiany oraz usunięcia wykonane w panelu. Aby przywrócić cały stan sprzed importu, odtwórz kopię w osobnej bazie, sprawdź dane i przełącz połączenie.

@@ -346,3 +346,9 @@ Wgraj `admin/utils/panel.css`, `admin/utils/panel.js`, `CLASS/KubusResources.cla
 ## Odsyłacz do procedur w menu O przedszkolu
 
 Wgraj razem `templates/kubus/about-page-content.php` i `templates/kubus/about-procedure-links.php`. W menu „Na tej stronie” kliknij „Procedury dla rodziców”, aby przejść do przycisków z dokumentami. Aktualizacja działa bez importu SQL i zmian konfiguracji.
+
+## Karta Dni Otwarte na stronie głównej
+
+Po wykonaniu kopii bazy zaimportuj w phpMyAdmin `database/aktualizacje/20261222-dni-otwarte.sql`. W panelu **Strona główna → Ważne informacje** sprawdź kartę „Dni Otwarte” bezpośrednio przed kartą fotografa. Wynik importu informuje także o wcześniejszym wykonaniu aktualizacji, istniejącej karcie lub braku oryginalnej karty fotografa. Aktualizacja wymaga tylko importu SQL.
+
+Pełne pakiety `database/instalacja.sql` i `database/instalacja.sql.gz` służą do nowej instalacji. Zawierają 15 tabel, w tym 1178 rekordów w `pages`, 4955 w `images`, 7 w `home_notices` i 28 w `settings`, w tym 10 znaczników migracji.

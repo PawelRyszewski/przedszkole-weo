@@ -1,5 +1,9 @@
 # Zmiany
 
+## 2026-12-22
+
+- Aktualizacja `20261222-dni-otwarte.sql` dodaje kartę „Dni Otwarte” w „Ważnych informacjach” przed kartą „Fotograf w przedszkolu”. Kartę można edytować i ukryć w panelu. Oba pełne pakiety bazy zawierają nową kartę.
+
 ## 2026-12-16
 
 - Menu „Na tej stronie” na podstronie „O przedszkolu” zawiera skrót do przycisków „Procedury dla rodziców”, gdy dostępny jest co najmniej jeden dokument.
