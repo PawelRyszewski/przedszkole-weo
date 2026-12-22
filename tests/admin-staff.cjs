@@ -19,9 +19,9 @@ async function checkStaff() {
       for (const width of [320, 360, 390, 768, 900, 1024, 1440]) {
         await page.setViewportSize({ width, height: 800 });
         const layout = await page.evaluate(() => {
-          const actions = document.querySelectorAll('.pt-staff-tools, .pt-form-actions, .pt-media-field-actions');
+          const actions = document.querySelectorAll('.pt-staff-member, .pt-form-actions, .pt-media-field-actions');
           return document.documentElement.scrollWidth <= innerWidth && [...actions].every(group => {
-            const buttons = [...group.querySelectorAll('button,a')].filter(el => el.offsetWidth);
+            const buttons = [...group.querySelectorAll('button,.pt-button,[data-order-grip]')].filter(el => el.offsetWidth);
             return buttons.every((el, i) => {
               const a = el.getBoundingClientRect();
               return el.scrollWidth <= el.clientWidth + 1 && a.width >= 44 && a.height >= 44 &&
@@ -62,9 +62,60 @@ async function checkStaff() {
     await site.goto(publicUrl);
     const cards = site.locator('.page-card');
     const original = await cards.locator('strong').allTextContents();
-    assert.ok(original.length > 0);
+    assert.ok(original.length > 1);
     assert.deepEqual(await rows.locator('h3').allTextContents(), original);
     await checkWidths(admin);
+
+    const csrf = await admin.locator('meta[name=pt-csrf]').getAttribute('content');
+    const post = form => admin.request.post(url, { form, headers: { 'X-Cms-Ajax': '1' } });
+    const orderVersion = admin.locator('[name=staff_order_version]');
+    const versionBefore = await orderVersion.inputValue();
+    const ids = await rows.evaluateAll(items => items.map(item => item.dataset.orderKey));
+    const reorder = async move => {
+      const request = admin.waitForResponse(response =>
+        response.request().method() === 'POST' && response.request().postData()?.includes('reorder_staff')
+      );
+      await move();
+      assert.equal((await request).status(), 200);
+      await admin.getByRole('status').filter({ hasText: 'Kolejność pracowników została zapisana.' }).waitFor();
+    };
+    const grip = await rows.nth(1).locator('[data-order-grip]').boundingBox();
+    const target = await rows.first().boundingBox();
+    await reorder(async () => {
+      const x = grip.x + grip.width / 2;
+      await admin.mouse.move(x, grip.y + grip.height / 2);
+      await admin.mouse.down();
+      await admin.mouse.move(x, target.y + 6, { steps: 20 });
+      await admin.mouse.up();
+    });
+    const swapped = [original[1], original[0], ...original.slice(2)];
+    await admin.reload();
+    await site.reload();
+    assert.deepEqual(await rows.locator('h3').allTextContents(), swapped);
+    assert.deepEqual(await cards.locator('strong').allTextContents(), swapped);
+    const submission = { action: 'reorder_staff', staff_order: JSON.stringify(ids), csrf };
+    assert.equal((await post({ ...submission, staff_order_version: versionBefore })).status(), 422);
+    const current = await orderVersion.inputValue();
+    for (const invalid of [ids.slice(1), [ids[1], ...ids.slice(1)], ['0', ...ids.slice(1)]]) {
+      assert.equal((await post({ ...submission, staff_order_version: current, staff_order: JSON.stringify(invalid) })).status(), 422);
+    }
+    assert.ok(await rows.first().locator('[data-direction=up]').isDisabled());
+    assert.ok(await rows.last().locator('[data-direction=down]').isDisabled());
+    await reorder(() => rows.nth(1).locator('[data-direction=up]').press('Enter'));
+    assert.ok(await rows.first().locator('[data-direction=down]').evaluate(button => button === document.activeElement));
+    assert.deepEqual(await rows.locator('h3').allTextContents(), original);
+    await site.reload();
+    assert.deepEqual(await cards.locator('strong').allTextContents(), original);
+
+    // The full mobile navigation must scroll away when JavaScript is unavailable.
+    const native = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 660 } });
+    await native.context().addCookies(await admin.context().cookies());
+    await native.goto(url);
+    for (const expected of [swapped, original]) {
+      await Promise.all([native.waitForNavigation(), native.locator('[data-direction=down]').first().click()]);
+      assert.deepEqual(await native.locator('.pt-staff-member h3').allTextContents(), expected);
+    }
+    await native.close();
 
     const cover = site.locator('.family-hero--staff img');
     const defaultImage = await cover.getAttribute('src');
@@ -73,8 +124,6 @@ async function checkStaff() {
     assert.equal(await admin.locator('[name=page_image]').inputValue(), '');
     assert.equal((await editor.innerText()).trim(), '');
     const rootId = await admin.locator('[name=id]').inputValue();
-    const csrf = await admin.locator('meta[name=pt-csrf]').getAttribute('content');
-    const post = form => admin.request.post(url, { form, headers: { 'X-Cms-Ajax': '1' } });
     assert.equal((await post({ action: 'toggle_visibility', id: rootId, csrf })).status(), 404);
     assert.equal((await post({ action: 'staff_delete', id: rootId, csrf })).status(), 404);
     assert.equal((await post({ action: 'staff_save', staff_name: 'Test' })).status(), 403);
@@ -111,14 +160,26 @@ async function checkStaff() {
     await save();
     const member = rows.filter({ hasText: name });
     assert.equal(await member.locator('.pt-muted').textContent(), description);
+    await checkWidths(admin);
+    await admin.setViewportSize({ width: 390, height: 800 });
+    await reorder(() => member.locator('[data-direction=up]').tap());
+    assert.ok(await admin.evaluate(() => {
+      const active = document.activeElement;
+      const rect = active.getBoundingClientRect();
+      return active.dataset.direction === 'up' &&
+        document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2) === active;
+    }));
+    await admin.reload();
+    assert.equal(await rows.nth(original.length - 1).locator('h3').textContent(), name);
     const card = cards.filter({ hasText: name });
     await site.reload();
-    assert.equal(await card.count(), 0);
+    assert.deepEqual(await cards.locator('strong').allTextContents(), original);
     const eye = member.locator('.pt-eye');
     await eye.focus();
     await admin.keyboard.press('Enter');
     await member.locator('[aria-pressed=true]').waitFor();
     await site.reload();
+    assert.equal(await cards.nth(original.length - 1).locator('strong').textContent(), name);
     assert.equal(await card.locator('img').getAttribute('src'), photo);
     const profile = new URL(await card.getAttribute('href'), base).href;
     await site.goto(profile);

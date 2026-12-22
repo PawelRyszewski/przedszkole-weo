@@ -19,18 +19,30 @@ $nameOf = fn($member) => CmsSite::cardTitle($root['title'], $member['title']);
         <a class="pt-button" href="<?= $url ?>&amp;id=<?= (int) $root['id'] ?>"><?= $this->icon('pencil') ?> Edytuj zdjęcie i opis</a>
     </section>
     <section class="pt-panel" aria-labelledby="staff-title">
-        <h2 id="staff-title">Pracownicy <span class="pt-count"><?= count($this->records) ?></span></h2>
+        <?php $total = count($this->records); ?>
+        <h2 id="staff-title">Pracownicy <span class="pt-count"><?= $total ?></span></h2>
         <?php if (!$this->records): ?>
             <p class="pt-empty">Lista jest pusta. Wybierz „Dodaj pracownika”, aby utworzyć pierwszy profil.</p>
+        <?php elseif ($total > 1): ?>
+            <form method="post" id="move-staff" data-order-list="staff-order-list" data-order-action="reorder_staff" data-order-field="staff_order">
+                <?php $this->csrf() ?>
+                <input type="hidden" name="action" value="move_staff">
+                <input type="hidden" name="staff_order_version" data-order-version value="<?= $this->e(implode(',', array_column($this->records, 'id'))) ?>">
+                <p class="pt-help" data-order-hint="Przeciągnij pracownika za uchwyt lub użyj strzałek. Kolejność na stronie zapisuje się automatycznie.">Użyj strzałek, aby zmienić kolejność pracowników na stronie.</p>
+            </form>
         <?php endif ?>
-        <?php foreach ($this->records as $member):
+        <div id="staff-order-list">
+        <?php foreach ($this->records as $index => $member):
             $id = (int) $member['id'];
             $name = $nameOf($member);
             $edit = $url . '&amp;id=' . $id;
             $photo = CmsContent::image($member['img']);
         ?>
-            <article id="staff-<?= $id ?>" class="pt-row pt-staff-member<?= $member['is_published'] ? '' : ' is-hidden' ?>">
+            <article id="staff-<?= $id ?>" data-order-key="<?= $id ?>" class="pt-row pt-staff-member<?= $member['is_published'] ? '' : ' is-hidden' ?>">
                 <div class="pt-row-main">
+                    <?php if ($total > 1): ?>
+                        <span class="pt-order-grip" data-order-grip aria-hidden="true" hidden><?= $this->icon('grip-vertical') ?></span>
+                    <?php endif ?>
                     <?php if ($photo): ?>
                         <img class="pt-thumb" loading="lazy" src="<?= $this->e($this->mediaThumb($photo, CmsMedia::nameFromUrl($photo))) ?>" alt="" width="64" height="64">
                     <?php endif ?>
@@ -39,6 +51,12 @@ $nameOf = fn($member) => CmsSite::cardTitle($root['title'], $member['title']);
                         <?php if ($member['content_short']): ?><p class="pt-muted"><?= $this->e($member['content_short']) ?></p><?php endif ?>
                     </div>
                 </div>
+                <?php if ($total > 1): ?>
+                    <div class="pt-order-actions">
+                        <button class="pt-button pt-ghost" form="move-staff" name="staff_move" value="up:<?= $id ?>" data-direction="up" aria-label="Przesuń „<?= $this->e($name) ?>” wyżej"<?= $index === 0 ? ' disabled' : '' ?>>↑</button>
+                        <button class="pt-button pt-ghost" form="move-staff" name="staff_move" value="down:<?= $id ?>" data-direction="down" aria-label="Przesuń „<?= $this->e($name) ?>” niżej"<?= $index === $total - 1 ? ' disabled' : '' ?>>↓</button>
+                    </div>
+                <?php endif ?>
                 <div class="pt-staff-tools">
                     <?php $this->visibilityToggle($id, $member['is_published'], $name); ?>
                     <a class="pt-button pt-small" href="<?= $edit ?>" aria-label="Edytuj profil <?= $this->e($name) ?>"><?= $this->icon('pencil') ?> Edytuj</a>
@@ -46,12 +64,13 @@ $nameOf = fn($member) => CmsSite::cardTitle($root['title'], $member['title']);
                 </div>
             </article>
         <?php endforeach ?>
+        </div>
     </section>
 <?php else:
     $row = $this->record;
     $id = (int) ($row['id'] ?? 0);
     $intro = $id === (int) $root['id'];
-    $version = hash('sha256', serialize($row));
+    $version = $this->staffVersion($row);
     if (isset($_GET['remove'])): ?>
         <form method="post" class="pt-panel pt-staff-delete">
             <?php $this->csrf() ?>

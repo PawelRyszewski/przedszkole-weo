@@ -44,7 +44,7 @@ Panel obsługuje osoba bez znajomości HTML i CSS, dlatego każdy ekran używa t
 - Edytor karty grupuje daty w polu „Okres widoczności”. Na wąskim ekranie pola dat są jedno pod drugim. Lista pokazuje termin i wynikający z niego stan karty, także gdy jest zaplanowana lub po terminie.
 - Karty ważnych informacji: akcje (Edytuj, Ukryj lub Pokaż, Usuń) w jednym rzędzie, a otwarty formularz edycji zajmuje całą szerokość karty.
 - Menu boczne panelu poniżej 900 px chowa się pod przyciskiem „Menu”.
-- „Kadra” pokazuje pracowników w kolejności z publicznej listy. Na małym ekranie przycisk widoczności zajmuje osobny wiersz nad edycją i usuwaniem. Liczba kolumn zależy od szerokości obszaru roboczego panelu. Edytor zostawia miejsce na przyklejony pasek zapisu podczas nawigacji klawiaturą.
+- „Kadra” od dwóch profili pokazuje uchwyt i strzałki z polem dotykowym co najmniej 44 × 44 px. Na małym ekranie strzałki są obok przełącznika widoczności, a edycja i usuwanie poniżej. Aktywny przycisk pozostaje w zasięgu wzroku po przesunięciu. Bez JavaScriptu menu mobilne przewija się ze stroną i działają strzałki. Edytor zostawia miejsce na przyklejony pasek zapisu podczas nawigacji klawiaturą.
 
 ## Bramka
 
@@ -61,7 +61,7 @@ Test `node tests/admin-pages.cjs` wymaga lokalnej instalacji z danymi startowymi
 
 ## Kadra
 
-Test `node tests/admin-staff.cjs` zapisuje dane. Uruchamiaj go tylko na lokalnej, tymczasowej bazie z pakietu instalacyjnego, z tymi samymi zmiennymi co test podstron. Sprawdza edycję i przywracanie okładki, publikację i usuwanie profilu, odrzucanie nieaktualnych danych, dostęp do właściwych rekordów, długie nazwiska i układ przycisków.
+Test `node tests/admin-staff.cjs` zapisuje dane. Uruchamiaj go tylko na lokalnej, tymczasowej bazie z pakietu instalacyjnego, z tymi samymi zmiennymi co test podstron. Sprawdza edycję i przywracanie okładki, publikację i usuwanie profilu, odrzucanie nieaktualnych danych, dostęp do właściwych rekordów, długie nazwiska i układ przycisków. Porównuje kolejność z publiczną listą po przeciąganiu, użyciu klawiatury i publikacji ukrytego profilu. Sprawdza też przesuwanie strzałkami bez JavaScriptu.
 
 ## Znane ograniczenia
 

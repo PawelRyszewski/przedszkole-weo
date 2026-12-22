@@ -1025,6 +1025,12 @@ document.querySelectorAll("[data-order-list]").forEach((form) => {
   if (!grips.length) return;
   const status = form.querySelector("[data-order-status]");
   const version = form.querySelector("[data-order-version]");
+  const report = (message, failed = false) => {
+    // On a long list the heading can be several screens away from the moved row.
+    if (!status) return announce(message, failed);
+    status.classList.toggle("is-error", failed);
+    status.textContent = message;
+  };
   let saved = [...list.children];
   let sorting;
   let busy = false;
@@ -1041,8 +1047,7 @@ document.querySelectorAll("[data-order-list]").forEach((form) => {
     busy = true;
     sorting?.option("disabled", true);
     refresh();
-    status.classList.remove("is-error");
-    status.textContent = "Zapisywanie kolejności…";
+    report("Zapisywanie kolejności…");
 
     const body = new FormData();
     body.append("action", form.dataset.orderAction);
@@ -1055,11 +1060,10 @@ document.querySelectorAll("[data-order-list]").forEach((form) => {
       }
       saved = [...list.children];
       version.value = result.version;
-      status.textContent = result.message;
+      report(result.message);
     } catch (error) {
       list.replaceChildren(...saved);
-      status.classList.add("is-error");
-      status.textContent = error.message;
+      report(error.message, true);
     } finally {
       busy = false;
       sorting?.option("disabled", false);
@@ -1068,6 +1072,7 @@ document.querySelectorAll("[data-order-list]").forEach((form) => {
       if (control) {
         const nextControl = control.disabled ? control.closest(".pt-order-actions").querySelector("button:enabled") : control;
         nextControl?.focus({ preventScroll: true });
+        if (list.id === "staff-order-list") nextControl?.scrollIntoView({ block: "nearest" });
       }
     }
   };

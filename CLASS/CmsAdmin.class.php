@@ -42,7 +42,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261222-kadra';
+    public const VERSION = '20261222-kolejnosc-kadry';
     private const STAFF_PATH = '/kadra-pedagogiczna/kadra-pedagogiczna';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
@@ -1216,11 +1216,43 @@ class CmsAdmin
         return rtrim(preg_replace('/\s+\S*$/u', '', mb_substr($text, 0, 199))) . '…';
     }
 
+    private function staffVersion(array $row): string
+    {
+        // Reordering does not change any field in the profile editor.
+        unset($row['queue']);
+        return hash('sha256', serialize($row));
+    }
+
+    private function saveStaffOrder(int $parent, bool $singleMove): void
+    {
+        // The parent is already locked by manageStaff, including for additions and deletions.
+        $current = array_map('strval', $this->execute(
+            "SELECT id FROM pages WHERE parent_id=? AND type='subpage' AND route IS NULL ORDER BY queue,id FOR UPDATE",
+            [$parent]
+        )->fetchAll(PDO::FETCH_COLUMN));
+        if (($_POST['staff_order_version'] ?? null) !== implode(',', $current)) {
+            throw new InvalidArgumentException('Lista pracowników zmieniła się. Odśwież panel i spróbuj ponownie.');
+        }
+
+        $order = $this->requestedOrder($current, 'staff', $singleMove);
+        $update = $this->pdo->prepare('UPDATE pages SET queue=? WHERE id=? AND parent_id=?');
+        foreach ($order as $index => $id) {
+            $update->execute([$index + 1, $id, $parent]);
+        }
+        $this->payload['version'] = implode(',', $order);
+        $this->message = 'Kolejność pracowników została zapisana.';
+        $this->redirect = '/admin/cms?section=staff#staff-title';
+    }
+
     private function manageStaff(string $action, int $id): void
     {
         $root = $this->staffRoot(true);
         if (!$root) { throw new OutOfBoundsException('Brakuje strony z listą pracowników.'); }
         $parent = (int) $root['id'];
+        if (in_array($action, ['reorder_staff', 'move_staff'], true)) {
+            $this->saveStaffOrder($parent, $action === 'move_staff');
+            return;
+        }
         $intro = $action === 'staff_intro';
         if ($intro && $id !== $parent) { throw new OutOfBoundsException('Nie znaleziono strony kadry.'); }
         $row = $intro ? $root : ($id ? $this->existing('pages', $id, " AND parent_id=$parent AND type='subpage' AND route IS NULL FOR UPDATE") : null);
@@ -1228,7 +1260,7 @@ class CmsAdmin
             $this->togglePageVisibility($row);
             return;
         }
-        if ($row && ($_POST['version'] ?? '') !== hash('sha256', serialize($row))) {
+        if ($row && ($_POST['version'] ?? '') !== $this->staffVersion($row)) {
             throw new InvalidArgumentException('Dane zmieniły się w innym oknie. Skopiuj poprawki i otwórz formularz ponownie.');
         }
         if ($action === 'staff_delete' && $row && $this->canDeletePage($row)) {

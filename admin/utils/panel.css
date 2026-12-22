@@ -3293,6 +3293,32 @@ fieldset:not(.pt-panel) > legend:not(.pt-sr) {
 .pt-staff-tools .pt-visibility { grid-column: 1 / -1; }
 .pt-staff-tools .pt-eye { width: 100%; justify-content: center; }
 .pt-staff-tools :is(.pt-button,.pt-eye), .pt-staff-editor .pt-button { min-height: 44px; }
+#staff-title, .pt-staff-member { scroll-margin-block: 5rem 1rem; }
+@media (max-width: 900px) {
+  html:not(.js):has(#staff-order-list) .pt-sidebar { position: static; }
+  html:not(.js):has(#staff-order-list) .pt-nav-toggle { display: none; }
+}
+.pt-staff-member.is-ghost { opacity: .4; }
+.pt-staff-member.sortable-fallback { background: var(--surface); }
+.pt-staff-member .pt-order-grip { color: var(--muted); }
+.pt-staff-member .pt-order-grip:hover { background: var(--surface-2); border-radius: var(--radius); }
+.pt-staff-member .pt-order-actions .pt-button { font-size: 1.15rem; scroll-margin-block: 5rem 6rem; }
+body:has(#staff-order-list) .pt-toast { bottom: max(1rem, env(safe-area-inset-bottom)); }
+@container staff (width < 34rem) {
+  .pt-staff-member:has(.pt-order-actions) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+  }
+  .pt-staff-member .pt-row-main { grid-column: 1 / -1; gap: .5rem; }
+  .pt-staff-member .pt-order-actions .pt-button { flex: 1; width: auto; }
+  .pt-staff-member:has(.pt-order-actions) .pt-staff-tools { display: contents; }
+  .pt-staff-member:has(.pt-order-actions) .pt-visibility { grid-column: auto; }
+  .pt-staff-member .pt-eye { padding: .25rem .4rem; border-radius: var(--radius); }
+}
+@container staff (34rem <= width < 52rem) {
+  .pt-staff-member:has(.pt-order-actions) { grid-template-columns: minmax(0, 1fr) auto; gap: .6rem 1rem; }
+  .pt-staff-member:has(.pt-order-actions) .pt-staff-tools { grid-column: 1 / -1; }
+}
 .pt-staff-delete { overflow-wrap: anywhere; }
 html:has(.pt-staff-editor) { scroll-padding-block: 5rem 6rem; }
 .pt-staff-editor { grid-template-columns: minmax(0, 1fr); }
@@ -3311,6 +3337,9 @@ html:has(.pt-staff-editor) { scroll-padding-block: 5rem 6rem; }
 @container staff (min-width: 43rem) {
   .pt-row.pt-staff-member { grid-template-columns: minmax(0, 1fr) auto; }
   .pt-staff-fields { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}
+@container staff (min-width: 52rem) {
+  .pt-staff-member:has(.pt-order-actions) { grid-template-columns: minmax(0, 1fr) auto auto; }
 }
 .pt-procedures, .pt-schedule-cells {
   display: grid;

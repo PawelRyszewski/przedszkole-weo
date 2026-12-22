@@ -164,6 +164,8 @@ Ilustracje przypisuje mapa `$illustratedSection` w `templates/kubus/layout.php` 
 
 Od 22.12.2026 zakładka **Kadra** edytuje stronę `/kadra-pedagogiczna/kadra-pedagogiczna/` i jej bezpośrednie podstrony w `pages`. To te same rekordy co w „Podstronach”, gdzie nadal można edytować metadane. Przycisk **Edytuj zdjęcie i opis** zmienia zdjęcie główne i wprowadzenie. Aby przywrócić ilustrację, wybierz **Usuń wybór** i zapisz. Nowe profile trafiają na koniec listy, a adres istniejącego profilu zostaje zachowany po zmianie nazwiska. Jeśli pole krótkiego opisu jest puste, podczas zapisu panel pobiera do 200 znaków z treści profilu. Własny krótki opis ma pierwszeństwo.
 
+Przeciągnięcie profilu za uchwyt lub użycie strzałki zapisuje kolejność w `pages.queue` dla całej kadry. Panel uwzględnia także ukryte profile. Publiczna lista odczytuje opublikowane wpisy w tej kolejności przed podziałem na strony. Jeśli w innym oknie zmienił się skład lub kolejność zespołu, panel odrzuca nieaktualny zapis i prosi o odświeżenie listy.
+
 Ilustrację nagłówka `/filmy` wygenerowano 15.12.2026 w OpenAI Images (PNG 1536 × 1024). Przedstawia drewnianą kamerę i klaps na stoliku w świetle dziennym, w kolorach drewna i szałwii. ALT „Drewniana kamera na statywie i klaps filmowy na stoliku z kredkami”. Własne zdjęcie główne ustawione w CMS ma pierwszeństwo, o ile nie powtarza obrazu z treści. Aby odtworzyć warianty, przeskaluj oryginał 3:2 do szerokości 1200 i 640 px, usuń metadane i zapisz jako WebP z jakością 83.
 
 | Plik | Rozmiar | SHA-256 |

@@ -375,3 +375,11 @@ Pełne pakiety `database/instalacja.sql` i `database/instalacja.sql.gz` zawieraj
 4. W panelu otwórz **Kadra** nad **Podstronami**. Porównaj profile ze stroną publiczną i sprawdź podgląd w **Edytuj zdjęcie i opis**.
 
 Aktualizacja korzysta z istniejących podstron. Nie wymaga importu SQL ani zmian konfiguracji.
+
+## Kolejność pracowników w zakładce Kadra
+
+1. Na instalacji z zakładką „Kadra” wgraj `admin/utils/panel.css` i `admin/utils/panel.js`. Mechanizm korzysta z biblioteki Sortable i ikony uchwytu obecnych już przy rozkładach dnia.
+2. Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/layout.php` oraz `admin/templates/panel/staff.php`. Odśwież otwarte formularze kadry.
+3. W **Kadra → Pracownicy** przeciągnij profil za uchwyt po lewej lub użyj strzałki. Poczekaj na potwierdzenie i odśwież publiczną stronę kadry. Przy mniej niż dwóch profilach panel pomija przyciski zmiany kolejności.
+
+Dotychczasowy układ zostaje zachowany do pierwszego przesunięcia. Aktualizacja nie wymaga importu SQL ani zmian konfiguracji.
