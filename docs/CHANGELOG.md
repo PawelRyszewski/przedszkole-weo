@@ -2,6 +2,7 @@
 
 ## 2026-12-22
 
+- Profile pracowników przeniesiono w panelu wyłącznie do „Kadry”. „Podstrony” pomijają je na liście, w wyszukiwaniu, licznikach i wyborze strony nadrzędnej. Stare odnośniki do edycji profilu otwierają „Kadrę”. Dodano testy rozdzielenia sekcji i ochrony przed usunięciem profilu z „Podstron”.
 - W „Kadrze” można przeciągać pracowników za uchwyt lub zmieniać ich kolejność strzałkami. Panel zapisuje kolejność automatycznie. Strona publiczna pomija ukryte profile, które po publikacji wracają na swoje miejsce.
 - Nad „Podstronami” dodano zakładkę „Kadra”. Pozwala zarządzać profilami pracowników, ich zdjęciami i widocznością oraz zmieniać zdjęcie główne i wprowadzenie nad listą. Usuwanie profilu wymaga potwierdzenia, zdjęcia pozostają w Mediach. Zabezpieczono stronę zbiorczą przed usunięciem. Długie nazwiska zawijają się w ścieżce nawigacji profilu.
 - Karty w „Ważnych informacjach” mają opcjonalne daty „Widoczna od” i „Widoczna do”. Strona główna uwzględnia je w czasie polskim, a ręczne ukrycie nadal ma pierwszeństwo. Pola dodaje aktualizacja `20261222-terminy-waznych-informacji.sql` albo pełny pakiet nowej instalacji.

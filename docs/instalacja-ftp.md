@@ -383,3 +383,10 @@ Aktualizacja korzysta z istniejących podstron. Nie wymaga importu SQL ani zmian
 3. W **Kadra → Pracownicy** przeciągnij profil za uchwyt po lewej lub użyj strzałki. Poczekaj na potwierdzenie i odśwież publiczną stronę kadry. Przy mniej niż dwóch profilach panel pomija przyciski zmiany kolejności.
 
 Dotychczasowy układ zostaje zachowany do pierwszego przesunięcia. Aktualizacja nie wymaga importu SQL ani zmian konfiguracji.
+
+## Profile pracowników wyłącznie w Kadrze
+
+1. Na instalacji z zakładką „Kadra” wgraj kolejno `CLASS/CmsAdmin.class.php` i `admin/templates/panel/page-editor.php`. Odśwież otwarte edytory podstron.
+2. W „Podstronach” wyszukaj stronę kadry. Na liście pozostaje strona zbiorcza. Edycję poszczególnych pracowników otworzysz w „Kadrze”.
+
+Aktualizacja nie usuwa profili ani zdjęć. Nie wymaga importu SQL ani zmian konfiguracji.

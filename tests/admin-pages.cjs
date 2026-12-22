@@ -26,6 +26,34 @@ async function checkPages() {
       }
     };
 
+    // Staff and album editors own their children, but the landing pages remain editable here.
+    await page.goto(base + '/admin/cms?section=staff');
+    const staff = await page.locator('.pt-staff-member').evaluateAll(items => items.map(item => item.dataset.orderKey));
+    assert.ok(staff.length > 0);
+    const root = new URL(await page.locator('.pt-staff-cover .pt-button').getAttribute('href'), base).searchParams.get('id');
+    await page.goto(base + '/admin/cms?section=galleries');
+    const album = new URL(await page.locator('.pt-library-item a[href*="id="]').first().getAttribute('href'), base).searchParams.get('id');
+    assert.ok(root && album);
+    await page.goto(url + '&q=kadra&per_page=all');
+    assert.equal(await page.locator('#row-' + root).count(), 1);
+    assert.ok(await rows.filter({ hasText: 'Dni otwarte' }).count());
+    assert.equal(Number(await page.locator('.pt-segments [aria-current] .pt-count').textContent()), await rows.count());
+    await page.goto(url + '&per_page=all');
+    const listed = await rows.evaluateAll(items => items.map(item => item.id.slice(4)));
+    assert.equal(listed.length, Number(await page.locator('#own-pages .pt-count').textContent()));
+    assert.ok([...staff, album].every(id => !listed.includes(id)));
+    const csrf = await page.locator('#pages-bulk [name=csrf]').inputValue();
+    const stale = await page.request.post(url, { form: { csrf, action: 'delete_page', single_page: staff[0] } });
+    assert.equal(stale.status(), 422);
+    assert.match(await stale.text(), /profil pracownika/);
+    await page.goto(url + '&new=1');
+    const parents = await page.locator('#parent-id option').evaluateAll(items => items.map(item => item.value));
+    assert.ok([root, ...staff, album].every(id => !parents.includes(id)));
+    for (const [section, id] of [['staff', staff[0]], ['galleries', album]]) {
+      await page.goto(url + '&id=' + id);
+      assert.equal(page.url(), base + '/admin/cms?section=' + section + '&id=' + id);
+    }
+
     await page.goto(url + '&group=articles&per_page=25');
     assert.equal(await rows.count(), 25);
     await checkWidths();

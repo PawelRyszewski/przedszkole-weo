@@ -60,6 +60,8 @@ class CmsAdmin
     public $pageList = [];
     public array $pageDeletion = [];
     public array $pageGroups = [];
+    // Direct children of these pages have their own admin sections.
+    private array $pageRoots = [];
     public const PAGE_LIMITS = ['25' => '25', '50' => '50', '100' => '100', 'all' => 'Wszystkie'];
     public const PAGE_GROUPS = ['all' => 'Wszystkie', 'offer' => 'Oferta edukacyjna', 'articles' => 'Aktualności i kronika', 'other' => 'Pozostałe'];
     // The media library view: files on this page, filter, search and counts.
@@ -98,6 +100,9 @@ class CmsAdmin
         $this->section = is_string($section) && isset(self::SECTIONS[$section]) ? $section : 'dashboard';
         if (!is_string($_SESSION['cms_csrf'] ?? null)) { $_SESSION['cms_csrf'] = bin2hex(random_bytes(32)); }
         $this->settings = CmsContent::settings();
+        if ($this->section === 'pages') {
+            $this->pageRoots = ['galleries' => $this->albumRoot(), 'staff' => (int) ($this->staffRoot()['id'] ?? 0)];
+        }
         if (in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true) && isset($_GET['document'])) {
             $this->previewResource();
         }
@@ -185,18 +190,20 @@ class CmsAdmin
         } elseif ($this->section === 'staff') {
             $this->loadStaff($id);
         } elseif ($this->section === 'pages') {
-            $albumRoot = $this->albumRoot();
             $this->pageGroups = $this->execute('SELECT id,name FROM page_groups ORDER BY name')->fetchAll(PDO::FETCH_KEY_PAIR);
             $this->records = CmsContent::query(
                 "SELECT p.*,a.group_id AS page_group_id FROM pages p LEFT JOIN page_group_assignments a ON a.page_id=p.id
-                 WHERE p.type='subpage' AND (?=0 OR p.parent_id IS NULL OR p.parent_id<>?) ORDER BY p.category,p.id",
-                [$albumRoot, $albumRoot]
+                 WHERE p.type='subpage' AND (p.parent_id IS NULL OR p.parent_id=0 OR p.parent_id NOT IN (?,?)) ORDER BY p.category,p.id",
+                array_values($this->pageRoots)
             );
             $this->record = $id ? ($this->pageById($id) ?? []) : [];
-            if ($id && !$this->record && $albumRoot && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
-                && $this->countRows("SELECT COUNT(*) FROM pages WHERE id=? AND parent_id=? AND type='subpage'", [$id, $albumRoot])) {
-                header('Location: ' . $this->albumUrl(['id' => $id]));
-                exit;
+            if ($id && !$this->record && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+                $parent = (int) $this->execute("SELECT parent_id FROM pages WHERE id=? AND type='subpage'", [$id])->fetchColumn();
+                $section = $this->childSection($parent);
+                if ($section) {
+                    header('Location: /admin/cms?section=' . $section . '&id=' . $id);
+                    exit;
+                }
             }
             if (!$this->editing) { $this->pageList = $this->loadPageList(); }
             if ($this->record && $this->isHiddenPage($this->record)) { $hiddenRoute = $this->record['route'] ?? 'retired'; $this->record = []; }
@@ -231,6 +238,11 @@ class CmsAdmin
     private function countRows($sql, $args = [])
     {
         return (int) $this->execute($sql, $args)->fetchColumn();
+    }
+
+    private function childSection(int $parent): ?string
+    {
+        return $parent ? (array_search($parent, $this->pageRoots, true) ?: null) : null;
     }
 
     private function albumRoot(): int
@@ -927,16 +939,19 @@ class CmsAdmin
                     ['/' . $existing['url'], $pageId, '']);
             }
             $parent = $this->id($_POST['parent_id'] ?? (string) ($existing['parent_id'] ?? 0));
-            $albumRoot = $parent && $parent !== (int) ($existing['parent_id'] ?? 0) ? $this->albumRoot() : 0;
+            $changedParent = $parent !== (int) ($existing['parent_id'] ?? 0);
             $seen = [$pageId => true]; $ancestor = $parent;
             $offerChild = false;
             while ($ancestor) {
                 if (isset($seen[$ancestor])) { throw new InvalidArgumentException('Strona nie może być własnym przodkiem.'); }
                 $seen[$ancestor] = true;
                 $parentRow = $this->existing('pages', $ancestor, " AND type='subpage'");
-                if ($ancestor === $parent) { $offerChild = KubusOffer::isRoot($parentRow); }
-                if ($albumRoot && $ancestor === $parent && ($ancestor === $albumRoot || (int) $parentRow['parent_id'] === $albumRoot)) {
-                    throw new InvalidArgumentException('Albumy dodajesz w sekcji „Galerie”. Wybierz inną stronę nadrzędną.');
+                if ($ancestor === $parent) {
+                    $offerChild = KubusOffer::isRoot($parentRow);
+                    $section = $this->childSection($parent) ?? $this->childSection((int) $parentRow['parent_id']);
+                    if ($changedParent && $section) {
+                        throw new InvalidArgumentException('Tymi wpisami zarządzasz w sekcji „' . self::SECTIONS[$section][0] . '”. Wybierz inną stronę nadrzędną.');
+                    }
                 }
                 if (str_starts_with($parentRow['url'], 'sekcja-')) { throw new InvalidArgumentException('Sekcja strony głównej nie może być stroną nadrzędną.'); }
                 if ((int) $parentRow['category'] !== $category) { throw new InvalidArgumentException('Strona nadrzędna musi mieć ten sam język.'); }
@@ -1134,10 +1149,9 @@ class CmsAdmin
         if (count($rows) !== count($ids)) {
             throw new InvalidArgumentException('Lista podstron zmieniła się. Sprawdź zaznaczenie i spróbuj ponownie.');
         }
-        $gallery = $this->albumRoot();
         foreach ($rows as $row) {
-            if (!$this->canDeletePage($row) || ($gallery && (int) $row['parent_id'] === $gallery)) {
-                throw new InvalidArgumentException('Wśród wybranych pozycji jest strona systemowa lub album. Nie usunięto żadnej podstrony.');
+            if (!$this->canDeletePage($row) || $this->childSection((int) $row['parent_id'])) {
+                throw new InvalidArgumentException('Wśród wybranych pozycji jest strona systemowa, album lub profil pracownika. Nie usunięto żadnej podstrony.');
             }
         }
         return $rows;
@@ -1848,8 +1862,9 @@ class CmsAdmin
     private function editableSubpage(int $id): array
     {
         $page = $this->existing('pages', $id, " AND type='subpage' FOR UPDATE");
-        if (!empty($page['parent_id']) && (int) $page['parent_id'] === $this->albumRoot()) {
-            throw new InvalidArgumentException('Albumem zarządzasz w sekcji „Galerie”.');
+        $section = $this->childSection((int) $page['parent_id']);
+        if ($section) {
+            throw new InvalidArgumentException('Tym wpisem zarządzasz w sekcji „' . self::SECTIONS[$section][0] . '”.');
         }
         return $page;
     }
