@@ -1018,14 +1018,17 @@ document.querySelectorAll("[data-sortable-menu]").forEach((list) => {
   });
 });
 
-const routineOrder = document.querySelector("[data-routine-order]");
-if (routineOrder?.querySelector("[data-routine-grip]")) {
-  const list = routineOrder.querySelector(".pt-routine-list");
-  const status = routineOrder.querySelector("[data-routine-order-status]");
-  const version = routineOrder.elements.routine_order_version;
+document.querySelectorAll("[data-order-list]").forEach((form) => {
+  const list = document.getElementById(form.dataset.orderList);
+  const grips = list.querySelectorAll("[data-order-grip]");
+  if (!grips.length) return;
+  const status = form.querySelector("[data-order-status]");
+  const version = form.querySelector("[data-order-version]");
   let saved = [...list.children];
   let sorting;
   let busy = false;
+  const beforeMove = () => list.dispatchEvent(new Event("pt-order-before-move"));
+  const afterMove = () => list.dispatchEvent(new Event("pt-order-after-move"));
 
   const refresh = () => {
     [...list.children].forEach((item, index) => {
@@ -1041,11 +1044,14 @@ if (routineOrder?.querySelector("[data-routine-grip]")) {
     status.textContent = "Zapisywanie kolejności…";
 
     const body = new FormData();
-    body.append("action", "reorder_routines");
-    body.append("routine_order_version", version.value);
-    body.append("routine_order", JSON.stringify([...list.children].map(item => item.dataset.routineKey)));
+    body.append("action", form.dataset.orderAction);
+    body.append(version.name, version.value);
+    body.append(form.dataset.orderField, JSON.stringify([...list.children].map(item => item.dataset.orderKey)));
     try {
       const result = await postInBackground(body);
+      if (typeof result.version !== "string") {
+        throw new Error("Nie udało się potwierdzić zapisu. Odśwież panel i spróbuj ponownie.");
+      }
       saved = [...list.children];
       version.value = result.version;
       status.textContent = result.message;
@@ -1057,45 +1063,49 @@ if (routineOrder?.querySelector("[data-routine-grip]")) {
       busy = false;
       sorting?.option("disabled", false);
       refresh();
+      afterMove();
       if (control) {
-        const nextControl = control.disabled ? control.closest(".pt-routine-actions").querySelector("button:enabled") : control;
+        const nextControl = control.disabled ? control.closest(".pt-order-actions").querySelector("button:enabled") : control;
         nextControl?.focus({ preventScroll: true });
       }
     }
   };
 
   if (window.Sortable) {
-    list.querySelectorAll("[data-routine-grip]").forEach(handle => { handle.hidden = false; });
-    routineOrder.querySelector("[data-routine-order-hint]").textContent =
-      "Przeciągnij za uchwyt lub użyj strzałek, aby zmienić kolejność przycisków na stronie głównej.";
+    grips.forEach(handle => { handle.hidden = false; });
+    const hint = form.querySelector("[data-order-hint]");
+    hint.textContent = hint.dataset.orderHint;
     sorting = window.Sortable.create(list, {
-      draggable: ".pt-routine-item",
-      handle: "[data-routine-grip]",
+      draggable: "[data-order-key]",
+      handle: "[data-order-grip]",
       animation: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 160,
       forceFallback: true,
       fallbackTolerance: 4,
       delay: 150,
       delayOnTouchOnly: true,
       ghostClass: "is-ghost",
+      onStart: beforeMove,
       onEnd: (event) => {
         if (event.oldIndex !== event.newIndex) save();
+        else afterMove();
       },
     });
   }
 
-  routineOrder.addEventListener("submit", (event) => {
+  form.addEventListener("submit", (event) => {
     const control = event.submitter;
     if (!control?.dataset.direction) return;
     event.preventDefault();
     if (busy) return;
-    const row = control.closest("[data-routine-key]");
+    const row = control.closest("[data-order-key]");
     const peer = control.dataset.direction === "up" ? row.previousElementSibling : row.nextElementSibling;
     if (!peer) return;
+    beforeMove();
     if (control.dataset.direction === "up") peer.before(row);
     else peer.after(row);
     save(control);
   });
-}
+});
 
 // Adding to a menu: the address is needed only for "own link".
 const menuTarget = document.querySelector("[data-menu-target]");
@@ -1380,24 +1390,34 @@ document.querySelectorAll("[data-notice-editor]").forEach((area) => {
   });
 
   if (!window.tinymce) return;
+  let initialContent;
   const start = () => {
-    if (!details.open) return;
-    details.removeEventListener("toggle", start);
+    if (!details.open || window.tinymce.get(area.id)) return;
     window.tinymce.init({
       ...simpleEditorOptions,
       target: area,
       setup(editor) {
         editor.on("init", () => {
           richText = editor;
-          const initial = editor.getContent();
-          form.addEventListener("submit", () => {
-            form.elements.notice_content_edited.value = editor.getContent() === initial ? "0" : "1";
-            editor.save();
-          }, {capture: true});
+          initialContent ??= editor.getContent();
         });
       },
     });
   };
+  form.addEventListener("submit", () => {
+    if (initialContent !== undefined) {
+      form.elements.notice_content_edited.value = (richText?.getContent() ?? area.value) === initialContent ? "0" : "1";
+    }
+    richText?.save();
+  }, {capture: true});
+  const noticeList = area.closest("#notice-order-list");
+  // Moving an iframe in the DOM reloads it. Keep the draft in its textarea until the move is done.
+  noticeList?.addEventListener("pt-order-before-move", () => {
+    richText?.save();
+    window.tinymce.get(area.id)?.remove();
+    richText = null;
+  });
+  noticeList?.addEventListener("pt-order-after-move", start);
   details.addEventListener("toggle", start);
   start();
 });

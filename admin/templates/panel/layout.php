@@ -25,7 +25,7 @@ $primaryActions = [
 <link rel="stylesheet" href="/admin/utils/meal-export.css?v=1">
 <?php endif ?>
 <?php if (isset(KubusResources::SCHEDULES[$this->section])): ?><link rel="stylesheet" href="/utils/css/parent-resources.css?v=5"><?php endif ?>
-<?php if (($this->section === 'menu' && !$this->editing) || $this->section === 'daily-routine'): ?><script src="/admin/utils/vendor/sortable/Sortable.min.js?v=1.15.6" defer></script>
+<?php if (($this->section === 'menu' && !$this->editing) || in_array($this->section, ['settings', 'daily-routine'], true)): ?><script src="/admin/utils/vendor/sortable/Sortable.min.js?v=1.15.6" defer></script>
 <?php endif ?>
 <script src="/admin/utils/panel.js?v=<?= self::VERSION ?>" defer></script>
 <?php if (in_array($this->section, ['pages', 'settings', 'activity-plan'], true)): ?>

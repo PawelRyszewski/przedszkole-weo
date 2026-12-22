@@ -2,6 +2,7 @@
 
 ## 2026-12-22
 
+- Karty w „Ważnych informacjach” można przeciągać lub przesuwać strzałkami. Kolejność zapisuje się po przesunięciu i obejmuje także paski informacyjne oraz karty ukryte.
 - Aktualizacja `20261222-dni-otwarte.sql` dodaje kartę „Dni Otwarte” w „Ważnych informacjach” przed kartą „Fotograf w przedszkolu”. Kartę można edytować i ukryć w panelu. Oba pełne pakiety bazy zawierają nową kartę.
 
 ## 2026-12-16

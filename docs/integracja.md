@@ -249,3 +249,5 @@ Sumy SHA-256 oryginałów w `templates/kubus/resources/`
 ## Karta Dni Otwarte
 
 Migracja `20261222-dni-otwarte.sql` dodaje widoczną kartę do `home_notices` przed pozycją `photographer`. Przesuwa pozycje w tej samej kolejności, zapisuje znacznik w `settings` i pomija zapis, gdy karta już istnieje. Ponowny import zachowuje zmiany oraz usunięcia wykonane w panelu. Aby przywrócić cały stan sprzed importu, odtwórz kopię w osobnej bazie, sprawdź dane i przełącz połączenie.
+
+Panel zapisuje kolejność „Ważnych informacji” w `home_notices.sort_order`. Zapis porównuje aktualny zestaw i kolejność identyfikatorów kart z wersją listy otwartej w panelu. Ukryta karta zachowuje pozycję i wraca na nią po ponownym pokazaniu. Test `tests/admin-notices.cjs` sprawdza przeciąganie, obsługę klawiaturą, wygląd paska informacyjnego i zachowanie szkicu w edytorze.

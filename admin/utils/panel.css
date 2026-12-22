@@ -2741,7 +2741,9 @@ button.pt-eye:disabled {
 
 .kubus-notices { display:grid; gap:1rem; margin-top:1rem; }
 .kubus-notices h2, .kubus-notice-heading h3 { margin:0; overflow-wrap:anywhere; }
-.kubus-notice-heading { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; margin-bottom:.75rem; }
+.kubus-notice-heading { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-bottom:.75rem; }
+.kubus-notice-title { display:flex; flex:1 1 12rem; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; min-width:0; }
+.kubus-notice-heading .pt-order-actions { margin-inline-start:auto; }
 .kubus-note-form { margin-top:.5rem; }
 .kubus-notice-delete { margin-top:1rem; }
 
@@ -3271,7 +3273,7 @@ fieldset:not(.pt-panel) > legend:not(.pt-sr) {
   background: var(--surface);
 }
 .pt-routine-item:has([aria-current="page"]) { background: var(--surface-2); border-color: var(--accent); }
-.pt-routine-item.is-ghost { opacity: .4; }
+.pt-routine-item.is-ghost, #notice-order-list > .is-ghost { opacity: .4; }
 .pt-routine-item:not(:has(.pt-routine-actions)) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title"; }
 .pt-routine-name {
   grid-area: title;
@@ -3282,17 +3284,19 @@ fieldset:not(.pt-panel) > legend:not(.pt-sr) {
   padding-block: .4rem;
   font-weight: 700;
 }
-.pt-routine-grip, .pt-routine-actions button {
+.pt-order-grip, .pt-order-actions .pt-button {
   width: 44px;
   min-height: 44px;
   padding: 0;
   flex: none;
 }
-.pt-routine-grip { grid-area: grip; display: grid; place-items: center; cursor: grab; touch-action: none; }
-.pt-routine-grip:active { cursor: grabbing; }
-.pt-routine-actions { grid-area: actions; justify-self: end; display: flex; gap: .3rem; }
-.pt-routine-status:empty { display: none; }
-.pt-routine-status.is-error { color: var(--danger); }
+.pt-order-grip { display: grid; place-items: center; cursor: grab; touch-action: none; }
+.pt-order-grip:active { cursor: grabbing; }
+.pt-order-actions { display: flex; gap: .3rem; }
+.pt-routine-grip { grid-area: grip; }
+.pt-routine-actions { grid-area: actions; justify-self: end; }
+.pt-order-status:empty { display: none; }
+.pt-order-status.is-error { color: var(--danger); }
 #routine-list-title { scroll-margin-top: 5rem; }
 @media (max-width: 34rem) {
   .pt-routine-item {

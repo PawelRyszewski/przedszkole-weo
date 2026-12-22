@@ -1,5 +1,6 @@
 <?php
 $notices = KubusHome::notices();
+$canReorder = count($notices) > 1;
 $failedSave = $this->error && ($_POST['action'] ?? '') === 'notice_save';
 $failedId = $failedSave ? filter_var($_POST['id'] ?? '0', FILTER_VALIDATE_INT) : false;
 ?>
@@ -17,16 +18,37 @@ $failedId = $failedSave ? filter_var($_POST['id'] ?? '0', FILTER_VALIDATE_INT) :
     </details>
 
     <?php if (!$notices): ?><p>Brak kart. Dodaj pierwszą, aby uzupełnić sekcję.</p><?php endif ?>
-    <div class="kubus-notice-fields">
-        <?php foreach ($notices as $notice):
+    <?php if ($canReorder): ?>
+    <form method="post" id="move-notice" data-order-list="notice-order-list" data-order-action="reorder_notices" data-order-field="notice_order">
+        <?php $this->csrf(); ?>
+        <input type="hidden" name="action" value="move_notice">
+        <input type="hidden" name="notice_order_version" data-order-version value="<?= $this->noticeOrderVersion(array_column($notices, 'id')) ?>">
+        <p class="pt-help" data-order-hint="Przeciągnij kartę za uchwyt lub użyj strzałek. Kolejność na stronie głównej zapisuje się automatycznie.">Użyj strzałek, aby zmienić kolejność kart na stronie głównej.</p>
+        <p class="pt-help pt-order-status" role="status" data-order-status></p>
+    </form>
+    <?php endif ?>
+    <div class="kubus-notice-fields" id="notice-order-list">
+        <?php foreach ($notices as $index => $notice):
             $id = (int) $notice['id'];
             $retry = $failedId === $id;
             $visible = (bool) $notice['is_visible'];
+            $title = $this->e($notice['title'] ?: 'Komunikat ' . $id);
         ?>
-        <article class="kubus-note" aria-labelledby="notice-heading-<?= $id ?>">
+        <article class="kubus-note" data-order-key="<?= $id ?>" aria-labelledby="notice-heading-<?= $id ?>">
             <div class="kubus-notice-heading">
-                <h3 id="notice-heading-<?= $id ?>"><?= $this->e($notice['title'] ?: 'Komunikat ' . $id) ?></h3>
-                <span class="pt-badge <?= $visible ? 'pt-badge-live' : 'pt-badge-draft' ?>"><?= $visible ? 'Widoczna' : 'Ukryta' ?></span>
+                <?php if ($canReorder): ?>
+                    <span class="pt-order-grip" data-order-grip aria-hidden="true" hidden><?= $this->icon('grip-vertical') ?></span>
+                <?php endif ?>
+                <div class="kubus-notice-title">
+                    <h3 id="notice-heading-<?= $id ?>"><?= $title ?></h3>
+                    <span class="pt-badge <?= $visible ? 'pt-badge-live' : 'pt-badge-draft' ?>"><?= $visible ? 'Widoczna' : 'Ukryta' ?></span>
+                </div>
+                <?php if ($canReorder): ?>
+                    <div class="pt-order-actions">
+                        <button class="pt-button pt-ghost" form="move-notice" name="notice_move" value="up:<?= $id ?>" data-direction="up" aria-label="Przesuń „<?= $title ?>” wyżej"<?= $index === 0 ? ' disabled' : '' ?>>↑</button>
+                        <button class="pt-button pt-ghost" form="move-notice" name="notice_move" value="down:<?= $id ?>" data-direction="down" aria-label="Przesuń „<?= $title ?>” niżej"<?= $index === count($notices) - 1 ? ' disabled' : '' ?>>↓</button>
+                    </div>
+                <?php endif ?>
             </div>
             <details class="kubus-note-edit"<?= $retry ? ' open' : '' ?>>
                 <summary class="pt-button pt-primary pt-small"><?= $this->icon('pencil') ?> Edytuj kartę</summary>

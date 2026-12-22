@@ -233,6 +233,12 @@ html { scroll-padding-block-start:calc(var(--site-header-height, 6rem) + var(--s
 .parents-grid > .pcard--wide {
   flex-basis: 100%;
 }
+.parents-grid > .parents-strip {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin-top: 0;
+  overflow-wrap: anywhere;
+}
 .pcard--highlight {
   --bg: #fff4cc;
   --edge: #e7cb70;
