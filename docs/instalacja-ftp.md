@@ -366,3 +366,12 @@ Pełne pakiety `database/instalacja.sql` i `database/instalacja.sql.gz` służą
 3. W **Strona główna → Ważne informacje → Edytuj kartę** ustaw okres widoczności i zapisz. Kartę obejmuje cały dzień wskazany jako data końcowa w czasie polskim.
 
 Pełne pakiety `database/instalacja.sql` i `database/instalacja.sql.gz` zawierają 15 tabel, w tym 1178 rekordów w `pages`, 4955 w `images`, 7 w `home_notices` i 29 w `settings`, w tym 11 znaczników migracji.
+
+## Zarządzanie kadrą w panelu
+
+1. Wgraj `admin/utils/panel.css`, `admin/utils/panel.js` i `utils/css/site.css`.
+2. Wgraj nowy widok `admin/templates/panel/staff.php` oraz `admin/templates/panel/media-field.php`, `CLASS/CmsSite.class.php` i `admin/templates/panel/layout.php`.
+3. Wgraj `templates/kubus/page.php`, `templates/kubus/layout.php` i na końcu `CLASS/CmsAdmin.class.php`.
+4. W panelu otwórz **Kadra** nad **Podstronami**. Porównaj profile ze stroną publiczną i sprawdź podgląd w **Edytuj zdjęcie i opis**.
+
+Aktualizacja korzysta z istniejących podstron. Nie wymaga importu SQL ani zmian konfiguracji.

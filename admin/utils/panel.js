@@ -932,9 +932,10 @@ document.querySelectorAll("[data-media-field]").forEach((field) => {
     clear.addEventListener("click", () => {
       value.value = "";
       fileInput.value = "";
-      preview.removeAttribute("src");
-      preview.hidden = true;
-      fileText.textContent = "Nie wybrano pliku.";
+      if (preview.dataset.fallback) preview.src = preview.dataset.fallback;
+      else preview.removeAttribute("src");
+      preview.hidden = !preview.dataset.fallback;
+      fileText.textContent = preview.dataset.fallbackLabel || "Nie wybrano pliku.";
       clear.hidden = true;
       changed(null);
       pick.focus();
@@ -1288,11 +1289,11 @@ const simpleEditorOptions = {
   convert_urls: false,
 };
 
-const planDescription = document.getElementById("plan-description");
-if (planDescription && window.tinymce) {
+const descriptionEditor = document.querySelector("#plan-description, #staff-description");
+if (descriptionEditor && window.tinymce) {
   window.tinymce.init({
     ...simpleEditorOptions,
-    target: planDescription,
+    target: descriptionEditor,
     setup: omitUnchangedContent,
   });
 }

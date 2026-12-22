@@ -44,6 +44,7 @@ Panel obsługuje osoba bez znajomości HTML i CSS, dlatego każdy ekran używa t
 - Edytor karty grupuje daty w polu „Okres widoczności”. Na wąskim ekranie pola dat są jedno pod drugim. Lista pokazuje termin i wynikający z niego stan karty, także gdy jest zaplanowana lub po terminie.
 - Karty ważnych informacji: akcje (Edytuj, Ukryj lub Pokaż, Usuń) w jednym rzędzie, a otwarty formularz edycji zajmuje całą szerokość karty.
 - Menu boczne panelu poniżej 900 px chowa się pod przyciskiem „Menu”.
+- „Kadra” pokazuje pracowników w kolejności z publicznej listy. Na małym ekranie przycisk widoczności zajmuje osobny wiersz nad edycją i usuwaniem. Liczba kolumn zależy od szerokości obszaru roboczego panelu. Edytor zostawia miejsce na przyklejony pasek zapisu podczas nawigacji klawiaturą.
 
 ## Bramka
 
@@ -57,6 +58,10 @@ Przed uznaniem zmiany układu za gotową:
 ## Lista podstron
 
 Test `node tests/admin-pages.cjs` wymaga lokalnej instalacji z danymi startowymi, zmiennej `BASE_URL` i identyfikatora zalogowanej sesji testowej w `CMS_SESSION_ID`. Opcjonalnie można wskazać `CHROMIUM_PATH`. Test przechodzi przez limity, zaznaczanie klawiaturą i dotykiem, listę pustą, podgląd usuwania oraz anulowanie. Kończy się przed trwałym usunięciem danych.
+
+## Kadra
+
+Test `node tests/admin-staff.cjs` zapisuje dane. Uruchamiaj go tylko na lokalnej, tymczasowej bazie z pakietu instalacyjnego, z tymi samymi zmiennymi co test podstron. Sprawdza edycję i przywracanie okładki, publikację i usuwanie profilu, odrzucanie nieaktualnych danych, dostęp do właściwych rekordów, długie nazwiska i układ przycisków.
 
 ## Znane ograniczenia
 

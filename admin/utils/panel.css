@@ -3259,6 +3259,59 @@ fieldset:not(.pt-panel) > legend:not(.pt-sr) {
   border-top: 1px solid var(--line);
   background: var(--bg);
 }
+.pt-main:has(> .pt-staff-cover, > .pt-staff-editor) { container: staff / inline-size; }
+.pt-staff-cover, .pt-row.pt-staff-member {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.pt-staff-cover {
+  grid-template-columns: minmax(4rem, 26%) minmax(0, 1fr);
+  gap: .75rem;
+}
+.pt-staff-cover .pt-button { grid-column: 1 / -1; white-space: normal; }
+.pt-staff-cover img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+.pt-staff-cover a:not(.pt-button) { display: inline-flex; gap: .4rem; align-items: center; }
+.pt-staff-cover h2, .pt-staff-member h3 { margin-bottom: .3rem; }
+.pt-staff-cover h2 { font-size: 1.15rem; }
+.pt-staff-member .pt-row-main { display: flex; align-items: center; gap: .85rem; }
+.pt-staff-member .pt-row-main h3 { font-size: 1.08rem; }
+.pt-staff-member .pt-row-main p { margin: 0; }
+.pt-staff-member .pt-thumb { flex: none; width: 3.5rem; height: 3.5rem; border-radius: var(--radius); }
+.pt-staff-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+}
+.pt-staff-tools .pt-visibility { grid-column: 1 / -1; }
+.pt-staff-tools .pt-eye { width: 100%; justify-content: center; }
+.pt-staff-tools :is(.pt-button,.pt-eye), .pt-staff-editor .pt-button { min-height: 44px; }
+.pt-staff-delete { overflow-wrap: anywhere; }
+html:has(.pt-staff-editor) { scroll-padding-block: 5rem 6rem; }
+.pt-staff-editor { grid-template-columns: minmax(0, 1fr); }
+.pt-staff-editor .pt-panel { min-width: 0; }
+.pt-staff-fields { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); }
+.pt-staff-fields .tox-tinymce { margin-bottom: 1rem; }
+.pt-staff-fields .pt-preview { border-radius: var(--radius); object-fit: contain; }
+.pt-staff-editor .pt-form-actions .pt-button { flex: 1 1 auto; }
+@container staff (min-width: 34rem) {
+  .pt-staff-cover { grid-template-columns: 8rem minmax(0, 1fr) auto; gap: 1rem; }
+  .pt-staff-cover .pt-button { grid-column: auto; }
+  .pt-staff-tools { grid-template-columns: auto auto auto; justify-content: start; }
+  .pt-staff-tools .pt-visibility { grid-column: auto; }
+  .pt-staff-editor .pt-form-actions .pt-button { flex: none; }
+}
+@container staff (min-width: 43rem) {
+  .pt-row.pt-staff-member { grid-template-columns: minmax(0, 1fr) auto; }
+  .pt-staff-fields { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}
 .pt-procedures, .pt-schedule-cells {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));

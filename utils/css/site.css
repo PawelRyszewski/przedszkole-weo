@@ -51,7 +51,7 @@ html { scroll-padding-block-start:calc(var(--site-header-height, 6rem) + var(--s
 .page-banner h1 { max-width:26ch; overflow-wrap:anywhere; }
 .page-banner time { display:block; margin-top:.75rem; color:var(--muted); }
 .page-banner img { width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; border-radius:var(--r-md); }
-.crumbs { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:var(--s4); color:#49584d; font-size:.9rem; }
+.crumbs { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:var(--s4); color:#49584d; font-size:.9rem; overflow-wrap:anywhere; }
 .crumbs a { text-decoration:underline; text-underline-offset:.2em; }
 .page-main { padding-block:clamp(1.75rem,4vw,4rem); min-height:14rem; }
 .page-copy {

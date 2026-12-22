@@ -41,6 +41,12 @@ class CmsSite
         return CmsContent::safeUrl($page['public_path'] ?? null) ?: '/' . rawurlencode($page['url']);
     }
 
+    // Imported titles often begin with the name of the parent list.
+    public static function cardTitle(string $parent, string $title): string
+    {
+        return preg_replace('/^' . preg_quote($parent, '/') . '\s*[-:\x{2013}]\s+/u', '', $title) ?: $title;
+    }
+
     public static function find(string $path): ?array
     {
         $page = CmsContent::query(
