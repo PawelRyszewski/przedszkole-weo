@@ -270,3 +270,13 @@ Migracja `20261222-dni-otwarte.sql` dodaje widoczną kartę do `home_notices` pr
 Panel zapisuje kolejność „Ważnych informacji” w `home_notices.sort_order`. Zapis porównuje aktualny zestaw i kolejność identyfikatorów kart z wersją listy otwartej w panelu. Ukryta karta zachowuje pozycję i wraca na nią po ponownym pokazaniu. Test `tests/admin-notices.cjs` sprawdza przeciąganie, obsługę klawiaturą, wygląd paska informacyjnego i zachowanie szkicu w edytorze.
 
 Migracja `20261222-terminy-waznych-informacji.sql` dodaje do `home_notices` dwie opcjonalne kolumny typu `DATE`, `visible_from` i `visible_to`. Puste daty zostawiają widoczność według ręcznego ustawienia karty. Strona główna sprawdza obie daty włącznie przy każdym renderowaniu, według strefy `Europe/Warsaw` z `bootstrap.php`. Import zachowuje zapisane terminy i stan ręcznego ukrycia. Aby cofnąć całą aktualizację, odtwórz kopię w osobnej bazie, sprawdź wynik i przełącz połączenie.
+
+## Limit prób logowania i sesje 23 grudnia 2026
+
+- `CmsAuth` odpowiada za logowanie i sesje, `CmsThrottle` za liczenie prób w tabeli `login_attempts`. Licznik nie zależy od ciasteczka. Limit dotyczy pary login i adres (5 prób) oraz samego adresu (20 prób). Kolejne przerwy trwają 30, 60, 120, 240, 480 i najwyżej 900 sekund, a po godzinie bez prób licznik zaczyna od nowa.
+- Samo konto nie jest blokowane. Właściciel może zalogować się z innego adresu, gdy ktoś obcy zgaduje jego hasło. Tabela przechowuje skróty zamiast adresów i loginów, a wpisy starsze niż doba usuwa kolejna próba logowania.
+- Sesja przechowuje skrót hasha hasła i przy każdym żądaniu porównuje go z bazą. Zmiana hasła w panelu, przez link lub ręcznie w phpMyAdmin kończy pozostałe sesje bez dodatkowej kolumny w `users`.
+- Gdy hosting pośredniczy w ruchu z adresu prywatnego, adres odwiedzającego pochodzi z ostatniego wpisu `X-Forwarded-For`. W pozostałych przypadkach nagłówek jest pomijany.
+- Sprawdzono PHP 8.3 z serwerem deweloperskim i PHP 8.4 z Apache na MySQL 8.4, a zapytania licznika także na MySQL 5.7 i MariaDB 10.3. Reset hasła przetestowano z lokalnie przechwyconą pocztą. Doręczenia poczty i adresów na docelowym hostingu nie sprawdzono.
+- `tests/admin-login.cjs` korzysta z Playwright oraz zmiennych `BASE_URL`, `CMS_LOGIN`, `CMS_PASSWORD` i `CMS_SESSION_DIR` (katalog plików sesji testowanego serwera). Dodaje własne konto i usuwa je po zakończeniu. Nie uruchamiaj go równolegle na dwóch serwerach z jedną bazą.
+- Cofnięcie: przywróć poprzednie wersje plików. Tabela `login_attempts` może zostać, starszy kod z niej nie korzysta.

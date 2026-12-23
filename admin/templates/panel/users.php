@@ -1,7 +1,8 @@
 <?php $me = (string) ($_SESSION['login'] ?? ''); $total = count($this->records); ?>
 <section class="pt-panel" aria-labelledby="accounts-title">
  <div class="pt-panel-heading"><h2 id="accounts-title">Konta z dostępem <span class="pt-count"><?= $total ?></span></h2></div>
- <p class="pt-help">Każda osoba powinna mieć własne konto. Usunięcie konta od razu odbiera dostęp do panelu.</p>
+ <p class="pt-help">Każda osoba powinna mieć własne konto. Usunięcie konta od razu odbiera dostęp do panelu, a zmiana hasła kończy pozostałe sesje tego konta.</p>
+ <?php if (!CmsThrottle::available()): ?><p class="pt-alert pt-alert-error" role="alert">Limit prób logowania jest wyłączony. Zaimportuj aktualizację bazy „20261223-proby-logowania.sql”.</p><?php endif ?>
  <?php foreach ($this->records as $row): $id = (int) $row['id']; $self = hash_equals((string) $row['login'], $me); ?>
   <article class="pt-account">
    <div class="pt-row-main">

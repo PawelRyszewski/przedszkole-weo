@@ -3,7 +3,9 @@ ini_set("display_errors", "0");
 ini_set("log_errors", "1");
 require_once dirname(__DIR__) . '/bootstrap.php';
 require_once __DIR__ . '/CLASS/LegacyRequestGuard.class.php';
+require_once dirname(__DIR__) . '/CLASS/CmsAuth.class.php';
 LegacyRequestGuard::startSession();
+CmsAuth::checkSession();
 
 // These legacy controller values are used in numeric SQL predicates and paths.
 // Reject arrays, punctuation and nonnumeric record IDs before loading a module.

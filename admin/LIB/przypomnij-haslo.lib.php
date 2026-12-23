@@ -14,6 +14,10 @@ if (isset($_POST['new_password'])) {
         $login = $_POST['login'] ?? '';
         if (!is_string($login) || strlen($login) > 255 || !filter_var(trim($login), FILTER_VALIDATE_EMAIL)) {
             $error = 'Podaj poprawny adres e-mail konta.';
+        } elseif ($wait = CmsAuth::resetWait()) {
+            http_response_code(429);
+            header('Retry-After: ' . $wait);
+            $error = 'Za dużo próśb o zmianę hasła. Spróbuj ponownie za ' . CmsAuth::waitText($wait) . '.';
         } else {
             $_SESSION['password_reset_requested_at'] = time();
             $pdo = DatabaseManager::getConnection();
@@ -24,10 +28,10 @@ if (isset($_POST['new_password'])) {
                 $token = bin2hex(random_bytes(32));
                 // Do not invalidate a still-active link when another request arrives.
                 $update = $pdo->prepare('UPDATE users SET password_hash_link=?,hash_expire=DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 20 MINUTE) WHERE id=? AND (hash_expire IS NULL OR hash_expire<CURRENT_TIMESTAMP)');
-                $update->execute([$token, $user['id']]);
+                $update->execute([CmsAuth::tokenDigest($token), $user['id']]);
                 if ($update->rowCount() && !cmsSendPasswordResetMail($user['login'], $token, $config)) {
                     $clear = $pdo->prepare('UPDATE users SET password_hash_link=NULL,hash_expire=NULL WHERE id=? AND password_hash_link=?');
-                    $clear->execute([$user['id'], $token]);
+                    $clear->execute([$user['id'], CmsAuth::tokenDigest($token)]);
                 }
             }
             if ($error === '') {

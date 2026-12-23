@@ -4,6 +4,7 @@
   <p class="pt-lead">Teksty, zdjęcia i jadłospis strony przedszkola w jednym miejscu.</p>
   {if isset($captcha_error)}<p class="pt-alert pt-alert-error" role="alert">Sesja wygasła lub kod z obrazka jest błędny. Spróbuj ponownie.</p>{/if}
   {if isset($auth_error)}<p class="pt-alert pt-alert-error" role="alert">Nieprawidłowy login lub hasło.</p>{/if}
+  {if isset($login_wait)}<p class="pt-alert pt-alert-error" role="alert">Za dużo prób logowania. Spróbuj ponownie za {$login_wait|escape:'html'}.</p>{/if}
   <form method="post" class="pt-auth-form">
    <input type="hidden" name="login_csrf" value="{$login_csrf|escape:'html'}">
    <label for="login">Login lub adres e-mail</label>
