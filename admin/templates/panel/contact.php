@@ -23,6 +23,9 @@ $value = fn($key) => $this->e($data[$key] ?? '');
                 <input id="mobile_phone" name="mobile_phone" type="tel" value="<?= $value('mobile_phone') ?>" maxlength="32">
             </div>
         </div>
+        <label for="opening_hours">Godziny otwarcia</label>
+        <textarea id="opening_hours" name="opening_hours" rows="3" maxlength="500" aria-describedby="hours-help"><?= $value('opening_hours') ?></textarea>
+        <p id="hours-help" class="pt-help pt-help-tight">Wpisz dni i godziny. Każdy wiersz pojawi się osobno w Kontakcie i w stopce. Wyczyść pole, aby ukryć godziny.</p>
     </fieldset>
     <fieldset class="pt-panel kubus-fieldset">
         <legend>Ochrona przed botami</legend>

@@ -249,7 +249,7 @@
   margin: 0;
   font-style: normal;
 }
-.contact-method {
+.contact-method, .family-hero--contact .opening-hours {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
@@ -275,7 +275,11 @@
   text-decoration: underline;
   text-underline-offset: .15em;
 }
-.contact-method__mark, .contact-panel__mark {
+.family-hero--contact .opening-hours {
+  align-items: start;
+  margin-block-start: .55rem;
+}
+.contact-method__mark, .contact-panel__mark, .family-hero--contact .opening-hours__mark {
   display: grid;
   place-items: center;
   width: 2.45rem;

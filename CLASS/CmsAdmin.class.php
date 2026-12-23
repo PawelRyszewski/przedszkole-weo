@@ -40,7 +40,7 @@ class CmsAdmin
         'hero_title' => 'Nagłówek', 'hero_accent' => 'Wyróżnienie nagłówka', 'hero_subtitle' => 'Podpis pod nagłówkiem', 'hero_location' => 'Lokalizacja',
         'about_title' => 'Nagłówek „O nas”', 'about_accent' => 'Wyróżnienie „O nas”', 'about_summary' => 'Opis „O nas”',
         'brand_name' => 'Nazwa placówki', 'phone' => 'Telefon stacjonarny', 'mobile_phone' => 'Telefon komórkowy', 'bank_account' => 'Numer konta',
-        'address' => 'Adres przedszkola', 'email' => 'E-mail kontaktowy', 'contact_sender' => 'Nadawca wiadomości', 'booking_email' => 'E-mail do bookingu', 'map_url' => 'Link do mapy',
+        'address' => 'Adres przedszkola', 'opening_hours' => 'Godziny otwarcia', 'email' => 'E-mail kontaktowy', 'contact_sender' => 'Nadawca wiadomości', 'booking_email' => 'E-mail do bookingu', 'map_url' => 'Link do mapy',
         'login' => 'Login (e-mail)', 'password' => 'Hasło', 'password_confirmation' => 'Powtórzone hasło', 'instagram_url' => 'Instagram', 'facebook_url' => 'Facebook', 'tiktok_url' => 'TikTok', 'youtube_url' => 'YouTube', 'soundcloud_url' => 'SoundCloud',
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
@@ -114,6 +114,7 @@ class CmsAdmin
             $html = $this->execute("SELECT content FROM pages WHERE public_path IN ('/kontakt','/kontakt/') AND type='subpage' LIMIT 1")->fetchColumn();
             $this->record = KubusContact::content((string) $html, [])['imported'];
             $this->settings += $this->record;
+            $this->settings['opening_hours'] = KubusContact::openingHours($this->settings);
         }
         if ($this->section === 'pages') {
             $this->pageRoots = ['galleries' => $this->albumRoot(), 'staff' => (int) ($this->staffRoot()['id'] ?? 0)];
@@ -1762,6 +1763,9 @@ class CmsAdmin
         }
         if ($values['map_url'] !== '' && (!str_starts_with($values['map_url'], 'https://') || !CmsContent::safeUrl($values['map_url']))) {
             throw new InvalidArgumentException('Link do mapy musi być poprawnym adresem HTTPS.');
+        }
+        if (array_key_exists('opening_hours', $_POST)) {
+            $values['opening_hours'] = $this->text('opening_hours', 500);
         }
         if (isset($_POST['contact_protection'])) {
             foreach (['protect_email', 'protect_phone'] as $key) {

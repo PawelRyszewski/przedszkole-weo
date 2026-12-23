@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+- „Ustawienia” mają pole „Godziny otwarcia”. Kontakt i stopka pokazują te same dni, godziny i wyjątki z ikoną zegara. Puste pole ukrywa oba bloki. Dodano testy zapisu, zachowania wierszy, obsługi błędów i usuwania godzin.
 - „Ustawienia” mają dwa niezależne przełączniki maskowania e-maili i telefonów. Rozszerzono ochronę o telefony w Kontakcie, stopce i treściach oraz o krótkie teksty strony głównej. Domyślnie ukryty jest tylko e-mail. Poprawiono odstępy na małych ekranach i dodano testy wszystkich kombinacji przełączników.
 - Nowa zakładka „Ustawienia” nad „Kontami” skupia nazwę placówki, adres, telefony, e-mail, numer rachunku i link do mapy. Zapis strony głównej pomija te pola. Stopka, Kontakt i rozpoznane kopie danych w treści korzystają z nowych wartości. Dodano test zapisu, kontroli danych i czyszczenia pól.
 - Stopka, Kontakt, treść podstron i karty ważnych informacji maskują adresy e-mail. PHP odwraca znaki, CSS odwraca je wizualnie i rozmywa, a skrypt po interakcji przywraca tekst do kopiowania oraz link pocztowy. Publiczny opis meta pomija adresy. Dodano test obsługi myszą, klawiaturą i dotykiem.

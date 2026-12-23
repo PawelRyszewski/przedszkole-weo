@@ -9,12 +9,13 @@ $footerAddress = $settings['address'] ?? '';
 $footerPhones = array_unique(array_filter([$settings['phone'] ?? '', $settings['mobile_phone'] ?? '']));
 $footerEmail = filter_var(trim($settings['email'] ?? ''), FILTER_VALIDATE_EMAIL);
 ?>
-<?php if ($footerAddress || $footerPhones || $footerEmail): ?>
+<?php if ($footerAddress || $footerPhones || $footerEmail || $openingHours !== ''): ?>
 <address class="contact" id="kontakt">
     <span class="footer-heading">Kontakt</span>
     <?php if ($footerAddress): ?><p><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg><span><?= nl2br(e($footerAddress)) ?></span></p><?php endif ?>
     <?php foreach ($footerPhones as $footerPhone): ?><p><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg><?= $links->link('phone', $footerPhone) ?></p><?php endforeach ?>
     <?php if ($footerEmail): ?><p><svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg><?= $links->link('email', $footerEmail) ?></p><?php endif ?>
+    <?php if ($openingHours !== '') require __DIR__ . '/opening-hours.php'; ?>
 </address>
 <?php endif ?></div><div class="footer-credit"><small>© <?= date("Y") ?> <?= e($brandName) ?></small><span>Projekt i wykonanie <?php if ($home): ?><a href="https://weo.pl/" title="Strony na abonament"><img alt="WEO" height="24" src="/utils/images/weo.svg" width="72"/></a><?php else: ?><img alt="WEO" height="24" src="/utils/images/weo.svg" width="72"/><?php endif ?></span></div>
 </div>

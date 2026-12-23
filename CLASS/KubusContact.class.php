@@ -2,6 +2,22 @@
 
 final class KubusContact
 {
+    public static function openingHours(array $settings): string
+    {
+        // An explicitly empty setting hides both copies, including the imported default.
+        if (isset($settings['opening_hours'])) { return trim($settings['opening_hours']); }
+
+        $about = CmsContent::query("SELECT LEFT(content, 2000) AS intro FROM pages
+            WHERE public_path IN ('/przedszkole', '/przedszkole/') AND type='subpage' AND is_published=1 LIMIT 1");
+        $intro = self::line(html_entity_decode(strip_tags($about[0]['intro'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        if (!preg_match('/Nasze przedszkole czynne jest przez 11 miesięcy w ciągu roku \(oprócz miesiąca sierpnia\), ' .
+            'od poniedziałku do piątku w godz\. (\d{1,2})[.:](\d{2})\s*\p{Pd}\s*(\d{1,2})[.:](\d{2}), ' .
+            'z wyjątkiem dni ustawowo wolnych od pracy\./iu', $intro, $time)) {
+            return '';
+        }
+        return "Poniedziałek - piątek, {$time[1]}:{$time[2]} - {$time[3]}:{$time[4]}\nNieczynne w sierpniu i w dni ustawowo wolne od pracy.";
+    }
+
     /** Site-wide contact fields take priority over the imported contact directory. */
     public static function content(string $html, array $settings): array
     {

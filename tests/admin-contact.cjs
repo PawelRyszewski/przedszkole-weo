@@ -36,6 +36,16 @@ async function checkContact() {
     assert.equal(await admin.locator('.pt-nav [aria-current] + a').textContent(), 'Konta');
     await widths();
     const original = await read();
+    const hours = form.getByLabel('Godziny otwarcia');
+    assert.match(original.opening_hours, /7:00 - 18:00\nNieczynne w sierpniu/);
+    await site.goto(base + '/kontakt');
+    const displayedHours = () => site.locator('.opening-hours__value').allInnerTexts();
+    assert.deepEqual(await displayedHours(), [original.opening_hours, original.opening_hours]);
+    const desktop = site.viewportSize();
+    await site.setViewportSize({ width: 320, height: 800 });
+    assert.ok(await site.locator('main .opening-hours__range').evaluate(el =>
+      el.offsetHeight <= parseFloat(getComputedStyle(el).lineHeight) + 1));
+    await site.setViewportSize(desktop);
     assert.equal(original.bank_account.replace(/\D/g, '').length, 26);
     assert.equal(original.protect_email, '1');
     assert.equal(original.protect_phone, undefined);
@@ -44,15 +54,32 @@ async function checkContact() {
       bank_account: '00111122223333444455556666', map_url: '' };
     try {
       assert.equal((await admin.request.post(url, { form: { ...sample, csrf: '' } })).status(), 403);
-      for (const invalid of [{ email: 'abc' }, { phone: '-------' }, { map_url: 'http://example.org' }]) {
+      for (const invalid of [{ email: 'abc' }, { phone: '-------' }, { map_url: 'http://example.org' }, { opening_hours: 'x'.repeat(501) }]) {
         assert.equal((await admin.request.post(url, { form: { ...sample, ...invalid } })).status(), 422);
       }
+      const schedule = 'Poniedziałek i wtorek 7:15 - 17:00\nŚroda do piątku 8:00 - 16:00';
+      await hours.fill(schedule);
       await form.locator('#bank_account').fill('1234');
       await form.locator('button').click();
       assert.ok(await admin.getByRole('alert').isVisible());
+      assert.equal(await hours.inputValue(), schedule);
       await widths();
       await admin.goto(url);
       assert.equal((await read()).bank_account, original.bank_account);
+      assert.equal(await hours.inputValue(), original.opening_hours);
+      await hours.fill(schedule);
+      await form.getByRole('button', { name: 'Zapisz ustawienia' }).click();
+      await admin.reload();
+      assert.equal(await hours.inputValue(), schedule);
+      await site.goto(base + '/kontakt');
+      assert.deepEqual(await displayedHours(), [schedule, schedule]);
+      await site.goto(base + '/');
+      assert.deepEqual(await displayedHours(), [schedule]);
+      await hours.fill('');
+      await form.getByRole('button', { name: 'Zapisz ustawienia' }).click();
+      await site.goto(base + '/kontakt');
+      assert.equal(await site.locator('.opening-hours').count(), 0);
+      assert.equal(await site.locator('#kontakt').count(), 1);
       await save(sample);
       const saved = await read();
       assert.equal(saved.bank_account, '00 1111 2222 3333 4444 5555 6666');
@@ -110,9 +137,14 @@ async function checkContact() {
       await save({ ...sample, map_url: 'https://www.google.com/maps/dir/?api=1&destination=Test' });
       await site.goto(base + '/kontakt');
       assert.equal(await site.locator('#contact-route-destination').inputValue(), 'Test');
-      await save({ ...sample, address: '', email: '', phone: '', mobile_phone: '', bank_account: '' });
+      const empty = { ...sample, address: '', email: '', phone: '', mobile_phone: '', bank_account: '' };
+      await save({ ...empty, opening_hours: 'Piątek <b>krócej</b>' });
       await site.goto(base + '/kontakt');
-      assert.equal(await site.locator('.contact-methods, .contact-route, .contact-panels, #kontakt').count(), 0);
+      assert.deepEqual(await displayedHours(), ['Piątek <b>krócej</b>', 'Piątek <b>krócej</b>']);
+      assert.equal(await site.locator('#kontakt .opening-hours').count(), 1);
+      await save({ ...empty, opening_hours: '' });
+      await site.goto(base + '/kontakt');
+      assert.equal(await site.locator('.contact-methods, .contact-route, .contact-panels, #kontakt, .opening-hours').count(), 0);
       assert.deepEqual(errors, []);
     } finally {
       await save(original);

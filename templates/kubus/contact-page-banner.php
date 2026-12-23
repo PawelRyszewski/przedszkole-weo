@@ -20,6 +20,7 @@ $illustration = [
                 <?php endforeach ?>
             </address>
             <?php endif ?>
+            <?php if ($openingHours !== '') require __DIR__ . '/opening-hours.php'; ?>
             <?php if ($contactCopy['address'] || $contactCopy['directions']): ?>
             <div class="family-actions contact-jump">
                 <a class="family-button family-button--primary" href="#dojazd"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg> Adres i dojazd</a>
