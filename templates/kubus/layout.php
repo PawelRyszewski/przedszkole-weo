@@ -4,6 +4,7 @@ require_once dirname(__DIR__, 2) . '/CLASS/KubusContact.class.php';
 require_once dirname(__DIR__, 2) . '/CLASS/KubusContactReferences.class.php';
 $contacts = new KubusContactReferences($settings);
 $links = new CmsContactLinks($settings);
+$openingHours = KubusContact::openingHours($settings);
 $contactText = static fn(string $text) => $links->protectHtml(e($contacts->text($text)));
 $title = $links->description($contacts->text($title));
 $description = $links->description($contacts->text($description));
@@ -65,7 +66,7 @@ if ($albumPage && $hero !== '' && (isset($galleryImages[$hero]) || str_contains(
 <?php if (!$indexable): ?><meta name="robots" content="noindex,follow"><?php endif ?>
 <link rel="icon" href="/utils/images/favicon.svg" type="image/svg+xml">
 <?php foreach (['base','layers','style','wow','site'] as $stylesheet): ?>
-<link rel="stylesheet" href="/utils/css/<?= $stylesheet ?>.css?v=<?= $stylesheet === 'site' ? '19' : ($stylesheet === 'style' ? '6' : '1') ?>">
+<link rel="stylesheet" href="/utils/css/<?= $stylesheet ?>.css?v=<?= $stylesheet === 'site' ? '20' : ($stylesheet === 'style' ? '6' : '1') ?>">
 <?php endforeach ?>
 <?php if ($home || $aboutPage || $showSchedule): ?><link rel="stylesheet" href="/utils/css/parent-resources.css?v=5"><?php endif ?>
 <script defer src="/utils/js/main.js?v=5"></script>
@@ -73,7 +74,7 @@ if ($albumPage && $hero !== '' && (isset($galleryImages[$hero]) || str_contains(
 <?php if (($mealPage || ($home && KubusHome::enabled($settings, 'meal'))) && $menu['mode'] === 'table'): ?>
 <link rel="stylesheet" href="/utils/css/meal-week.css?v=1">
 <?php endif ?>
-<?php if ($offerPage || $contactPage || $illustratedSection || ($hero !== '' && !$albumPage)): ?><link rel="stylesheet" href="/utils/css/family-pages.css?v=9"><?php endif ?>
+<?php if ($offerPage || $contactPage || $illustratedSection || ($hero !== '' && !$albumPage)): ?><link rel="stylesheet" href="/utils/css/family-pages.css?v=10"><?php endif ?>
 <?php if ($contactPage && $contactCopy['routeDestination'] !== ''): ?><script defer src="/utils/js/contact-route.js?v=1"></script><?php endif ?>
 <?php if ($aboutPage): ?><link rel="stylesheet" href="/utils/css/about-page.css?v=3"><?php endif ?>
 <?php if ($galleryImages): ?>

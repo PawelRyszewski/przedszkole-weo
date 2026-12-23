@@ -112,6 +112,8 @@ Ilustrację Oferty wygenerowano w ImageGen 10.12.2026. Przedstawia stolik z drew
 
 Dane w zakładce **Ustawienia** są wspólne dla Kontaktu i stopki. Miejscowość w logo jest pobierana z wiersza zawierającego kod pocztowy. Po zapisie trasa korzysta z adresu placówki, chyba że podano osobny link do mapy. Zdjęcie i dodatkową treść nadal edytuje się w podstronie Kontakt.
 
+W **Ustawieniach** w części „Dane kontaktowe” pole „Godziny otwarcia” przyjmuje do 500 znaków. Kolejne dni i wyjątki można wpisać w oddzielnych wierszach. Dopóki brakuje klucza `opening_hours`, panel i witryna odczytują rozpoznany opis godzin z opublikowanej strony „O przedszkolu”. Gdy opis nie pasuje do importu, pole pozostaje puste. Po zapisie Kontakt i stopka korzystają z ustawienia, również gdy pole wyczyszczono. Opis w „O przedszkolu” nadal edytuje się osobno.
+
 Numer rachunku pochodzi początkowo z importu. Od pierwszego zapisu pierwszeństwo ma `bank_account` w tabeli `settings`, także gdy pole wyczyszczono. Panel sprawdza długość i format polskiego rachunku. Przed zapisem zweryfikuj dane odbiorcy. Przy pierwszym zapisie `contact_sources` zachowuje wzorce z importu i dotychczasowe wartości kontaktowe. Podczas wyświetlania `KubusContactReferences` zastępuje rozpoznane kopie w tekstach, m.in. w RODO i opłatach. Treści zapisane w edytorze, załączone pliki i odrębne adresy nauczycieli pozostają bez zmian.
 
 W **Ustawieniach** w części „Ochrona przed botami” osobno zaznacz „Ukryj adresy e-mail” i „Ukryj numery telefonów”. Do pierwszego zapisu domyślnie działa dotychczasowe maskowanie e-maila (`protect_email`), a oba telefony są jawne (`protect_phone`). Po odznaczeniu danej opcji jej odnośniki są dostępne od razu.

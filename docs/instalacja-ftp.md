@@ -428,3 +428,14 @@ Lista zawiera też pliki poprzedniego kroku. Wystarczy wgrać aktualne wersje je
 6. W „Ustawieniach” nad „Kontami” sprawdź dane i wybierz, co maskować. Domyślnie e-mail jest ukryty, a numery telefonów widoczne. Na stronie Kontakt i w stopce sprawdź odsłanianie każdej pozycji osobno.
 
 Bez importu SQL i zmian konfiguracji. Przełączniki są zapisywane w istniejącej tabeli ustawień.
+
+## Godziny otwarcia w Kontakcie i stopce
+
+Aktualizacja zakłada działającą zakładkę „Ustawienia” z przełącznikami ochrony kontaktu.
+
+1. Wgraj nowy widok `templates/kubus/opening-hours.php` oraz style `utils/css/site.css` i `utils/css/family-pages.css`.
+2. Wgraj kolejno `CLASS/KubusContact.class.php`, `CLASS/CmsAdmin.class.php` oraz `admin/templates/panel/contact.php`.
+3. Wgraj `templates/kubus/layout.php`, następnie `templates/kubus/contact-page-banner.php` i `templates/kubus/footer.php`.
+4. W „Ustawieniach” sprawdź godziny i wyjątki w sekcji „Dane kontaktowe”. Jeśli pole jest puste po zmianie opisu „O przedszkolu”, uzupełnij je. Po zapisaniu sprawdź kartę na stronie Kontakt oraz stopkę. Wyczyszczenie i zapisanie pola ukrywa godziny w obu miejscach.
+
+Bez importu SQL, usuwania plików i zmian konfiguracji. Pierwszy zapis z nowego formularza dodaje klucz `opening_hours` w tabeli `settings`.

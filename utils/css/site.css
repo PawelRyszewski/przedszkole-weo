@@ -48,6 +48,14 @@ html:not(.js) :is(.email-value, .phone-value) { white-space:nowrap; overflow-x:a
   :is(.email-value, .phone-value) { filter:none; }
   :is(.email-mask, .phone-mask)::after { display:none; }
 }
+.opening-hours__value {
+  display:block;
+  white-space:pre-line;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+}
+.opening-hours__mark { flex:none; }
+.opening-hours__range { display:inline-block; max-width:100%; vertical-align:top; }
 .sec--site-header .brand__category,
 .sec--site-header .brand__name { display:block; }
 .sec--site-header .brand__category { font-size:.75rem; letter-spacing:normal; }
