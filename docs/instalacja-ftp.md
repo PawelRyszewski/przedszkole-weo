@@ -453,11 +453,11 @@ Bez importu SQL, usuwania plików i zmian konfiguracji. Aktualizacja korzysta z 
 
 Wgraj całość za jednym razem i do końca aktualizacji nie loguj się do panelu.
 
-1. Wykonaj eksport bazy, a potem zaimportuj w phpMyAdmin `database/aktualizacje/20261223-proby-logowania.sql`. Plik tylko dodaje tabelę `login_attempts` i można go bezpiecznie zaimportować ponownie.
+1. Wykonaj eksport bazy, a potem zaimportuj w phpMyAdmin `database/aktualizacje/20261223-proby-logowania.sql`. Plik dodaje tabelę `login_attempts` i unieważnia niewykorzystane linki do zmiany hasła. Można go bezpiecznie zaimportować ponownie.
 2. Wgraj nowe klasy `CLASS/CmsThrottle.class.php` i `CLASS/CmsAuth.class.php`.
 3. Wgraj `admin/index.php`, następnie `admin/LIB/login.lib.php`, `admin/LIB/przypomnij-haslo.lib.php`, `admin/LIB/zmien-haslo.lib.php` i `admin/templates/login.tpl`.
 4. Wgraj `CLASS/CmsAdmin.class.php` i `admin/templates/panel/users.php`.
-5. Zaloguj się ponownie. Wszystkie wcześniejsze sesje wygasają jeden raz, a niewykorzystane linki do zmiany hasła trzeba zamówić od nowa. W „Kontach” nie powinno być komunikatu o wyłączonym limicie.
+5. Zaloguj się ponownie. Wszystkie wcześniejsze sesje wygasają jeden raz, a w miejsce niewykorzystanego linku do zmiany hasła można od razu zamówić nowy. W „Kontach” nie powinno być komunikatu o wyłączonym limicie.
 6. Sprawdź, czy serwer rozróżnia adresy odwiedzających. Na telefonie z internetem komórkowym wpisz 5 razy błędne hasło do swojego loginu, za szóstym razem pojawi się prośba o odczekanie. W tym czasie zaloguj się na komputerze w innej sieci. Jeśli komputer też każe czekać, hosting przekazuje aplikacji jeden wspólny adres i trzeba to zgłosić przed dalszym używaniem limitu.
 
 Bez zmian konfiguracji i usuwania plików. Bez importu SQL logowanie działa, ale limit jest wyłączony, o czym przypomina komunikat w „Kontach”.
