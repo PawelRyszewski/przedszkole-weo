@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+- Nowa zakładka „Ustawienia” nad „Kontami” skupia nazwę placówki, adres, telefony, e-mail, numer rachunku i link do mapy. Zapis strony głównej pomija te pola. Stopka, Kontakt i rozpoznane kopie danych w treści korzystają z nowych wartości. Dodano test zapisu, kontroli danych i czyszczenia pól.
 - Stopka, Kontakt, treść podstron i karty ważnych informacji maskują adresy e-mail. PHP odwraca znaki, CSS odwraca je wizualnie i rozmywa, a skrypt po interakcji przywraca tekst do kopiowania oraz link pocztowy. Publiczny opis meta pomija adresy. Dodano test obsługi myszą, klawiaturą i dotykiem.
 
 ## 2026-12-22

@@ -4,6 +4,7 @@ require_once __DIR__ . '/CmsMedia.class.php';
 require_once __DIR__ . '/CmsAlbum.class.php';
 require_once __DIR__ . '/KubusOffer.class.php';
 require_once __DIR__ . '/KubusAbout.class.php';
+require_once __DIR__ . '/KubusContact.class.php';
 
 class CmsAdmin
 {
@@ -19,6 +20,7 @@ class CmsAdmin
         'media' => ['Media', 'Zdjęcia i grafiki dostępne w edytorze oraz na podstronach.'],
         'galleries' => ['Galerie', 'Twórz albumy i zarządzaj zdjęciami w publicznej galerii.'],
         'menu' => ['Menu', 'Ustaw kolejność i widoczność odnośników w nawigacji i stopce.'],
+        'contact' => ['Ustawienia', 'Dane przedszkola widoczne na stronie.'],
         'users' => ['Konta', 'Osoby z dostępem do panelu i ich hasła.'],
     ];
     // Human names for fields in validation messages.
@@ -37,12 +39,13 @@ class CmsAdmin
         'seo_title' => 'Tytuł (title)', 'seo_description' => 'Opis (meta description)', 'seo_keywords' => 'Słowa kluczowe',
         'hero_title' => 'Nagłówek', 'hero_accent' => 'Wyróżnienie nagłówka', 'hero_subtitle' => 'Podpis pod nagłówkiem', 'hero_location' => 'Lokalizacja',
         'about_title' => 'Nagłówek „O nas”', 'about_accent' => 'Wyróżnienie „O nas”', 'about_summary' => 'Opis „O nas”',
-        'address' => 'Adres serwisu', 'email' => 'E-mail kontaktowy', 'contact_sender' => 'Nadawca wiadomości', 'booking_email' => 'E-mail do bookingu', 'map_url' => 'Link do mapy',
+        'brand_name' => 'Nazwa placówki', 'phone' => 'Telefon stacjonarny', 'mobile_phone' => 'Telefon komórkowy', 'bank_account' => 'Numer konta',
+        'address' => 'Adres przedszkola', 'email' => 'E-mail kontaktowy', 'contact_sender' => 'Nadawca wiadomości', 'booking_email' => 'E-mail do bookingu', 'map_url' => 'Link do mapy',
         'login' => 'Login (e-mail)', 'password' => 'Hasło', 'password_confirmation' => 'Powtórzone hasło', 'instagram_url' => 'Instagram', 'facebook_url' => 'Facebook', 'tiktok_url' => 'TikTok', 'youtube_url' => 'YouTube', 'soundcloud_url' => 'SoundCloud',
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261222-sortowanie-podstron';
+    public const VERSION = '20261223-ustawienia';
     private const STAFF_PATH = '/kadra-pedagogiczna/kadra-pedagogiczna';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
@@ -107,6 +110,11 @@ class CmsAdmin
         $this->section = is_string($section) && isset(self::SECTIONS[$section]) ? $section : 'dashboard';
         if (!is_string($_SESSION['cms_csrf'] ?? null)) { $_SESSION['cms_csrf'] = bin2hex(random_bytes(32)); }
         $this->settings = CmsContent::settings();
+        if ($this->section === 'contact') {
+            $html = $this->execute("SELECT content FROM pages WHERE public_path IN ('/kontakt','/kontakt/') AND type='subpage' LIMIT 1")->fetchColumn();
+            $this->record = KubusContact::content((string) $html, [])['imported'];
+            $this->settings += $this->record;
+        }
         if ($this->section === 'pages') {
             $this->pageRoots = ['galleries' => $this->albumRoot(), 'staff' => (int) ($this->staffRoot()['id'] ?? 0)];
         }
@@ -239,7 +247,7 @@ class CmsAdmin
         if ($id && in_array($this->section, ['pages'], true) && !$this->record) {
             http_response_code(404); $this->editorAvailable = false;
             $this->error = match (true) {
-                ($hiddenRoute ?? null) === 'home' => 'Stronę główną, także jej ustawienia SEO, edytujesz w sekcji „Strona główna i kontakt”.',
+                ($hiddenRoute ?? null) === 'home' => 'Stronę główną, także jej ustawienia SEO, edytujesz w sekcji „Strona główna”.',
                 isset($hiddenRoute) => 'Tej strony nie edytuje się w panelu: jej tekst nie jest wyświetlany na stronie serwisu.',
                 default => 'Ten rekord już nie istnieje. Wybierz inny z listy lub dodaj nowy.',
             };
@@ -898,6 +906,8 @@ class CmsAdmin
         $id = $this->id($_POST['id'] ?? '0');
         if ($action === 'settings' && $this->section === 'settings') {
             $this->saveHomeSettings();
+        } elseif ($action === 'contact' && $this->section === 'contact') {
+            $this->saveContactSettings();
         } elseif ($action === 'home_news' && $this->section === 'settings') {
             $this->saveHomeNews();
         } elseif ($action === 'parent_procedure' && $this->section === 'pages') {
@@ -1723,22 +1733,52 @@ class CmsAdmin
         $this->redirect = '/admin/cms?section=settings#home-news';
     }
 
+    private function saveContactSettings(): void
+    {
+        $values = [];
+        $fields = ['brand_name' => 255, 'address' => 500, 'phone' => 32, 'mobile_phone' => 32,
+            'email' => 254, 'bank_account' => 50, 'map_url' => 2000];
+        foreach ($fields as $key => $limit) {
+            if (!array_key_exists($key, $_POST)) {
+                throw new InvalidArgumentException('Formularz jest niepełny. Odśwież ustawienia i spróbuj ponownie.');
+            }
+            $values[$key] = $key === 'brand_name' ? $this->required($key, $limit) : $this->text($key, $limit);
+        }
+        foreach (['phone', 'mobile_phone'] as $key) {
+            if ($values[$key] !== '' && (!preg_match('/^\+?[\d ()-]+$/D', $values[$key])
+                || !preg_match('/^\+?\d{7,15}$/D', KubusContact::phoneNumber($values[$key])))) {
+                throw new InvalidArgumentException('Sprawdź numer w polu „' . $this->label($key) . '”.');
+            }
+        }
+        if ($values['email'] !== '' && !filter_var($values['email'], FILTER_VALIDATE_EMAIL)) {
+            throw new InvalidArgumentException('Podaj poprawny adres e-mail.');
+        }
+        if ($values['bank_account'] !== '') {
+            $account = strtoupper(preg_replace('/[\s-]+/u', '', $values['bank_account']));
+            if (!preg_match('/^(PL)?\d{26}$/D', $account)) {
+                throw new InvalidArgumentException('Numer konta powinien zawierać 26 cyfr. Możesz dodać przedrostek PL.');
+            }
+            $values['bank_account'] = substr($account, 0, -24) . ' ' . implode(' ', str_split(substr($account, -24), 4));
+        }
+        if ($values['map_url'] !== '' && (!str_starts_with($values['map_url'], 'https://') || !CmsContent::safeUrl($values['map_url']))) {
+            throw new InvalidArgumentException('Link do mapy musi być poprawnym adresem HTTPS.');
+        }
+        // Keep the original directory as a reference for copies in imported articles.
+        if (!isset($this->settings['contact_sources'])) {
+            $sources = [$this->record, array_intersect_key($this->settings, $this->record)];
+            $this->setting('contact_sources', json_encode($sources, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
+        }
+        foreach ($values as $key => $value) { $this->setting($key, $value); }
+        $this->message = 'Ustawienia zostały zapisane.';
+    }
+
     private function saveHomeSettings(): void
     {
         foreach (KubusHome::BLOCKS as $key => $label) {
             $this->setting('home_' . $key, (string) $this->checked('home_' . $key));
         }
-        foreach (['brand_name','hero_title','hero_lead','about_title','about_summary','recruitment','address','phone','mobile_phone','email'] as $key) {
-            $value = in_array($key, ['brand_name','hero_title'], true)
-                ? $this->required($key, 2000) : $this->text($key, 2000);
-            if (in_array($key, ['phone','mobile_phone'], true) && $value !== ''
-                && !preg_match('/^\+?[0-9 ()-]{7,24}$/D', $value)) {
-                throw new InvalidArgumentException('Podaj poprawny numer telefonu.');
-            }
-            if ($key === 'email' && $value !== '' && !filter_var($value, FILTER_VALIDATE_EMAIL)) {
-                throw new InvalidArgumentException('Podaj poprawny adres e-mail.');
-            }
-            $this->setting($key, $value);
+        foreach (['hero_title','hero_lead','about_title','about_summary','recruitment'] as $key) {
+            $this->setting($key, $key === 'hero_title' ? $this->required($key, 2000) : $this->text($key, 2000));
         }
         $this->setting('site_ready', (string) $this->checked('site_ready'));
         $this->execute("UPDATE pages SET title_seo=?,description=? WHERE route='home'", [

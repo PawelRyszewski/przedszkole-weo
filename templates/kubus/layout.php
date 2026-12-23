@@ -1,6 +1,10 @@
 <?php
 require_once dirname(__DIR__, 2) . '/CLASS/CmsEmail.class.php';
-$description = CmsEmail::description($description);
+require_once dirname(__DIR__, 2) . '/CLASS/KubusContact.class.php';
+require_once dirname(__DIR__, 2) . '/CLASS/KubusContactReferences.class.php';
+$contacts = new KubusContactReferences($settings);
+$title = $contacts->text($title);
+$description = CmsEmail::description($contacts->text($description));
 $aboutPage = $canonicalPath === '/przedszkole';
 $offerPage = rtrim($canonicalPath, '/') === '/oferta-edukacyjna';
 $contactPage = rtrim($canonicalPath, '/') === '/kontakt';
@@ -12,6 +16,12 @@ $scheduleKey = $routinePage ? $routineKey
 $schedule = $routinePage ? $routine : ($scheduleKey ? KubusResources::schedule($settings, $scheduleKey) : null);
 $showSchedule = $schedule && KubusResources::scheduleVisible($scheduleKey, $schedule);
 $brandName = $settings['brand_name'] ?? 'Przedszkole Publiczne Kubuś Puchatek';
+if ($home) {
+    foreach (['about_title', 'about_summary', 'hero_title', 'hero_lead', 'recruitment'] as $field) {
+        if (isset($settings[$field])) { $settings[$field] = $contacts->text($settings[$field]); }
+    }
+}
+$brandCity = preg_match('/\b\d{2}-\d{3}\s+([^\r\n,]+)/u', $settings['address'] ?? '', $city) ? trim($city[1]) : '';
 $brandCategory = str_ends_with($brandName, ' Kubuś Puchatek') ? substr($brandName, 0, -strlen(' Kubuś Puchatek')) : '';
 $illustratedSection = match (rtrim($canonicalPath, '/')) {
     '/aktualnosci' => ['theme' => 'parents', 'base' => '/utils/images/sekcje/dla-rodzicow', 'alt' => 'Otwarty planer i drewniane zabawki na stole'],
@@ -24,11 +34,10 @@ $illustratedSection = match (rtrim($canonicalPath, '/')) {
     default => null,
 };
 if ($contactPage) {
-    require_once dirname(__DIR__, 2) . '/CLASS/KubusContact.class.php';
     $contactCopy = KubusContact::content($page['content'], $settings);
-    $contactCopy['html'] = CmsEmail::protectHtml($contactCopy['html']);
+    $contactCopy['html'] = CmsEmail::protectHtml($contacts->html($contactCopy['html']));
 } elseif ($page && !$home) {
-    $page['content'] = CmsEmail::protectHtml($page['content']);
+    $page['content'] = CmsEmail::protectHtml($contacts->html($page['content']));
 }
 if ($offerPage) {
     require_once dirname(__DIR__, 2) . '/CLASS/KubusOffer.class.php';

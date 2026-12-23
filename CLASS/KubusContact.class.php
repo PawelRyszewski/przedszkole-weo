@@ -18,6 +18,12 @@ final class KubusContact
             }
         }
 
+        $copy['imported'] = [
+            'brand_name' => $legacy['brand_name'], 'address' => implode("\n", $legacy['address']),
+            'phone' => $legacy['phone'], 'mobile_phone' => $legacy['mobile_phone'],
+            'email' => $legacy['email'], 'bank_account' => $copy['payments'],
+        ];
+        $copy['payments'] = $settings['bank_account'] ?? $copy['payments'];
         $copy['brand'] = trim($settings['brand_name'] ?? $legacy['brand_name']);
         $copy['address'] = trim($settings['address'] ?? implode("\n", $legacy['address']));
         $copy['methods'] = [];
@@ -36,7 +42,7 @@ final class KubusContact
         $directions = CmsContent::safeUrl($settings['map_url'] ?? '');
         $currentAddress = self::line($copy['address']);
         $importedAddress = self::line(implode(' ', $legacy['address']));
-        if (!$directions && ($currentAddress === '' || $importedAddress === '' || $currentAddress === $importedAddress)) {
+        if (!$directions && !array_key_exists('map_url', $settings) && $currentAddress !== '' && ($importedAddress === '' || $currentAddress === $importedAddress)) {
             $directions = $copy['directions'];
         }
         if (!$directions && $currentAddress !== '') {
@@ -132,7 +138,7 @@ final class KubusContact
         return preg_replace('/^prywatne /u', '', $key);
     }
 
-    private static function phoneNumber(string $value): string
+    public static function phoneNumber(string $value): string
     {
         $digits = preg_replace('/\D/', '', $value);
         if ($digits === '') { return ''; }

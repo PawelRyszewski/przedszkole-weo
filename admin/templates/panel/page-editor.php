@@ -6,6 +6,9 @@ $isAbout = !$isNew && CmsSite::pagePath($this->record) === KubusAbout::PATH;
 $retryPage = $this->error && ($_POST['action'] ?? '') === 'page';
 $checked = fn($name, $value) => $retryPage ? isset($_POST[$name]) : !empty($value);
 ?>
+<?php if (rtrim($fixedPath, '/') === '/kontakt'): ?>
+    <p class="pt-note">Dane kontaktowe, numer konta i mapę zmienisz w zakładce <a href="/admin/cms?section=contact">Ustawienia</a>. Te dane mają pierwszeństwo przed wpisami w treści.</p>
+<?php endif ?>
 <form method="post" enctype="multipart/form-data" class="kubus-editor" id="editor" data-live-form>
     <?php $this->csrf() ?>
     <input type="hidden" name="action" value="page">

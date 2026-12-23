@@ -406,3 +406,12 @@ Bez importu SQL i zmian konfiguracji. Nie trzeba usuwać żadnych plików.
 3. Na stronie Kontakt sprawdź kartę i stopkę. Każdy adres odsłania się osobno po najechaniu, użyciu Tab lub dotknięciu. Przy aktywnej pamięci podręcznej HTML odśwież również zapisane wersje stron.
 
 Bez importu SQL i zmian konfiguracji. Adresy zapisane w CMS pozostają bez zmian.
+
+## Wspólne dane przedszkola w Ustawieniach
+
+1. Wgraj `admin/utils/panel.css`, `CLASS/KubusContactReferences.class.php`, `CLASS/KubusContact.class.php` oraz nowy widok `admin/templates/panel/contact.php`.
+2. Wgraj kolejno `templates/kubus/layout.php`, `templates/kubus/header.php`, `templates/kubus/footer.php` i `templates/kubus/notices.php`.
+3. Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/settings.php` i `admin/templates/panel/page-editor.php`. Odśwież formularze.
+4. W „Ustawieniach” sprawdź dane, w tym numer rachunku. Po zapisie sprawdź Kontakt, stopkę i opłaty w „O przedszkolu”.
+
+Nie ma importu SQL ani zmian konfiguracji. Nowe klucze w istniejącej tabeli ustawień zapisuje formularz.

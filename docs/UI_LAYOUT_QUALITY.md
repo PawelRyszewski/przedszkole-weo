@@ -23,6 +23,8 @@ Panel obsługuje osoba bez znajomości HTML i CSS, dlatego każdy ekran używa t
 
 ## Decyzje układu
 
+- W zakładce „Ustawienia” pola kontaktowe tworzą dwie kolumny na komputerze i jedną na telefonie. Pasek zapisu i podglądu pozostaje dostępny podczas przewijania. Test `node tests/admin-contact.cjs` zapisuje dane, dlatego wymaga jednorazowej lokalnej bazy z danymi startowymi oraz `BASE_URL`, `CMS_SESSION_ID` i opcjonalnie `CHROMIUM_PATH`. Sprawdza położenie zakładki, formularz, błędy i zgodność danych publicznych. Przywraca wartości z formularza.
+
 - Przycisk „Pokaż e-mail” odsłania tylko wybrany adres. Na telefonie pierwsze dotknięcie pokazuje tekst do skopiowania, drugie otwiera pocztę. Test `node tests/public-email.cjs` korzysta z lokalnej instalacji z danymi startowymi, `BASE_URL` i opcjonalnego `CHROMIUM_PATH`. Sprawdza źródło HTML, rozmycie, odsłanianie, klawiaturę, dotyk, wersję bez JS i stabilność wysokości karty na ekranach 320 do 1440 px. Przechwytuje kliknięcia bez uruchamiania klienta poczty.
 
 - Dwa przyciski procedur pod RODO mają po połowie dostępnej szerokości z uwzględnieniem odstępu. Przy jednym opublikowanym dokumencie przycisk zajmuje pełną szerokość. Na telefonie ikona i strzałka znajdują się nad etykietą, aby zostawić miejsce na długą nazwę.

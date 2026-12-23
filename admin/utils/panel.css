@@ -3247,6 +3247,14 @@ fieldset:not(.pt-panel) > legend:not(.pt-sr) {
 .pt-main > form.kubus-editor {
   margin-bottom: 24px;
 }
+html:has(#contact-settings) { scroll-padding-block: 5rem 6rem; }
+#contact-settings .pt-columns > div { min-width: 0; }
+#contact-settings .pt-columns { row-gap: 0; }
+#contact-settings .pt-form-actions .pt-button { min-height: 44px; }
+@media (max-width: 30rem) {
+  #contact-settings .pt-form-actions { gap: 8px; }
+  #contact-settings .pt-form-actions .pt-button { flex: 1 1 auto; padding-inline: 8px; }
+}
 .pt-form-actions {
   position: sticky;
   bottom: 0;

@@ -1,10 +1,8 @@
 <?php
 $homePage = CmsContent::query("SELECT title_seo,description FROM pages WHERE route='home' LIMIT 1")[0] ?? [];
 $fields = [
-    'brand_name' => ['Nazwa placówki', 1], 'hero_title' => ['Nagłówek powitania', 1], 'hero_lead' => ['Opis powitania', 2],
+    'hero_title' => ['Nagłówek powitania', 1], 'hero_lead' => ['Opis powitania', 2],
     'about_title' => ['Nagłówek „O przedszkolu”', 1], 'about_summary' => ['Opis przedszkola', 3], 'recruitment' => ['Informacja o zapisach', 2],
-    'address' => ['Adres przedszkola', 2], 'phone' => ['Telefon stacjonarny', 1],
-    'mobile_phone' => ['Telefon komórkowy', 1], 'email' => ['E-mail przedszkola', 1],
 ];
 $post = $this->error && ($_POST['action'] ?? '') === 'settings';
 ?>
@@ -21,13 +19,14 @@ $post = $this->error && ($_POST['action'] ?? '') === 'settings';
         </div>
     </fieldset>
     <fieldset class="pt-panel kubus-fieldset">
-        <legend>Teksty i kontakt</legend>
+        <legend>Teksty strony głównej</legend>
+        <p class="pt-help">Nazwę placówki i dane kontaktowe zmienisz w zakładce <a href="/admin/cms?section=contact">Ustawienia</a>.</p>
         <div class="pt-columns">
             <?php foreach ($fields as $key => [$label, $rows]): $value = $this->e($post ? ($_POST[$key] ?? '') : ($this->settings[$key] ?? '')); ?>
                 <div>
                     <label for="<?= $key ?>"><?= $label ?></label>
                     <?php if ($rows === 1): ?>
-                        <input id="<?= $key ?>" name="<?= $key ?>" type="<?= str_ends_with($key, 'email') ? 'email' : 'text' ?>" value="<?= $value ?>" maxlength="2000" <?= in_array($key, ['brand_name','hero_title'], true) ? 'required' : '' ?>>
+                        <input id="<?= $key ?>" name="<?= $key ?>" type="text" value="<?= $value ?>" maxlength="2000" <?= $key === 'hero_title' ? 'required' : '' ?>>
                     <?php else: ?>
                         <textarea id="<?= $key ?>" name="<?= $key ?>" rows="<?= $rows ?>" maxlength="2000"><?= $value ?></textarea>
                     <?php endif ?>
