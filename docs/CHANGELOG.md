@@ -1,7 +1,17 @@
 # Zmiany
 
+## 2026-12-23
+
+- „Ustawienia” mają dwa niezależne przełączniki maskowania e-maili i telefonów. Rozszerzono ochronę o telefony w Kontakcie, stopce i treściach oraz o krótkie teksty strony głównej. Domyślnie ukryty jest tylko e-mail. Poprawiono odstępy na małych ekranach i dodano testy wszystkich kombinacji przełączników.
+- Nowa zakładka „Ustawienia” nad „Kontami” skupia nazwę placówki, adres, telefony, e-mail, numer rachunku i link do mapy. Zapis strony głównej pomija te pola. Stopka, Kontakt i rozpoznane kopie danych w treści korzystają z nowych wartości. Dodano test zapisu, kontroli danych i czyszczenia pól.
+- Stopka, Kontakt, treść podstron i karty ważnych informacji maskują adresy e-mail. PHP odwraca znaki, CSS odwraca je wizualnie i rozmywa, a skrypt po interakcji przywraca tekst do kopiowania oraz link pocztowy. Publiczny opis meta pomija adresy. Dodano test obsługi myszą, klawiaturą i dotykiem.
+
 ## 2026-12-22
 
+- W „Podstronach” dodano sortowanie po dacie i nazwie w obu kierunkach oraz daty przy tytułach. Wybrana kolejność zostaje przy filtrowaniu, zmianie liczby wyników, stronicowaniu i powrocie z edytora. Dopasowano pola do wąskich ekranów i rozszerzono testy listy.
+- Profile pracowników przeniesiono w panelu wyłącznie do „Kadry”. „Podstrony” pomijają je na liście, w wyszukiwaniu, licznikach i wyborze strony nadrzędnej. Stare odnośniki do edycji profilu otwierają „Kadrę”. Dodano testy rozdzielenia sekcji i ochrony przed usunięciem profilu z „Podstron”.
+- W „Kadrze” można przeciągać pracowników za uchwyt lub zmieniać ich kolejność strzałkami. Panel zapisuje kolejność automatycznie. Strona publiczna pomija ukryte profile, które po publikacji wracają na swoje miejsce.
+- Nad „Podstronami” dodano zakładkę „Kadra”. Pozwala zarządzać profilami pracowników, ich zdjęciami i widocznością oraz zmieniać zdjęcie główne i wprowadzenie nad listą. Usuwanie profilu wymaga potwierdzenia, zdjęcia pozostają w Mediach. Zabezpieczono stronę zbiorczą przed usunięciem. Długie nazwiska zawijają się w ścieżce nawigacji profilu.
 - Karty w „Ważnych informacjach” mają opcjonalne daty „Widoczna od” i „Widoczna do”. Strona główna uwzględnia je w czasie polskim, a ręczne ukrycie nadal ma pierwszeństwo. Pola dodaje aktualizacja `20261222-terminy-waznych-informacji.sql` albo pełny pakiet nowej instalacji.
 - Karty w „Ważnych informacjach” można przeciągać lub przesuwać strzałkami. Kolejność zapisuje się po przesunięciu i obejmuje także paski informacyjne oraz karty ukryte.
 - Aktualizacja `20261222-dni-otwarte.sql` dodaje kartę „Dni Otwarte” w „Ważnych informacjach” przed kartą „Fotograf w przedszkolu”. Kartę można edytować i ukryć w panelu. Oba pełne pakiety bazy zawierają nową kartę.

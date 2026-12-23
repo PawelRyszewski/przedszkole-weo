@@ -366,3 +366,65 @@ Pełne pakiety `database/instalacja.sql` i `database/instalacja.sql.gz` służą
 3. W **Strona główna → Ważne informacje → Edytuj kartę** ustaw okres widoczności i zapisz. Kartę obejmuje cały dzień wskazany jako data końcowa w czasie polskim.
 
 Pełne pakiety `database/instalacja.sql` i `database/instalacja.sql.gz` zawierają 15 tabel, w tym 1178 rekordów w `pages`, 4955 w `images`, 7 w `home_notices` i 29 w `settings`, w tym 11 znaczników migracji.
+
+## Zarządzanie kadrą w panelu
+
+1. Wgraj `admin/utils/panel.css`, `admin/utils/panel.js` i `utils/css/site.css`.
+2. Wgraj nowy widok `admin/templates/panel/staff.php` oraz `admin/templates/panel/media-field.php`, `CLASS/CmsSite.class.php` i `admin/templates/panel/layout.php`.
+3. Wgraj `templates/kubus/page.php`, `templates/kubus/layout.php` i na końcu `CLASS/CmsAdmin.class.php`.
+4. W panelu otwórz **Kadra** nad **Podstronami**. Porównaj profile ze stroną publiczną i sprawdź podgląd w **Edytuj zdjęcie i opis**.
+
+Aktualizacja korzysta z istniejących podstron. Nie wymaga importu SQL ani zmian konfiguracji.
+
+## Kolejność pracowników w zakładce Kadra
+
+1. Na instalacji z zakładką „Kadra” wgraj `admin/utils/panel.css` i `admin/utils/panel.js`. Mechanizm korzysta z biblioteki Sortable i ikony uchwytu obecnych już przy rozkładach dnia.
+2. Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/layout.php` oraz `admin/templates/panel/staff.php`. Odśwież otwarte formularze kadry.
+3. W **Kadra → Pracownicy** przeciągnij profil za uchwyt po lewej lub użyj strzałki. Poczekaj na potwierdzenie i odśwież publiczną stronę kadry. Przy mniej niż dwóch profilach panel pomija przyciski zmiany kolejności.
+
+Dotychczasowy układ zostaje zachowany do pierwszego przesunięcia. Aktualizacja nie wymaga importu SQL ani zmian konfiguracji.
+
+## Profile pracowników wyłącznie w Kadrze
+
+1. Na instalacji z zakładką „Kadra” wgraj kolejno `CLASS/CmsAdmin.class.php` i `admin/templates/panel/page-editor.php`. Odśwież otwarte edytory podstron.
+2. W „Podstronach” wyszukaj stronę kadry. Na liście pozostaje strona zbiorcza. Edycję poszczególnych pracowników otworzysz w „Kadrze”.
+
+Aktualizacja nie usuwa profili ani zdjęć. Nie wymaga importu SQL ani zmian konfiguracji.
+
+## Sortowanie listy Podstron
+
+1. Wgraj `admin/utils/panel.css` i `admin/utils/panel.js`.
+2. Wgraj `CLASS/CmsAdmin.class.php`, następnie `admin/templates/panel/layout.php`, `admin/templates/panel/page-editor.php` i `admin/templates/panel/pages.php`. Ten zestaw obejmuje też poprzednią poprawkę ukrywającą profile pracowników.
+3. Odśwież „Podstrony”. Obok pola „Na stronie” wybierz kolejność w polu „Sortuj”. Sprawdź zmianę strony wyników i powrót z edytora. Przy pozycjach bez daty wpisu „Dodano” oznacza dzień dodania do CMS.
+
+Bez importu SQL i zmian konfiguracji. Nie trzeba usuwać żadnych plików.
+
+## Maskowanie publicznych adresów e-mail
+
+1. Wgraj nowy plik `CLASS/CmsEmail.class.php`, następnie `utils/css/site.css` i `utils/js/main.js`.
+2. Wgraj `templates/kubus/layout.php`, który ładuje klasę i nowe wersje zasobów. Następnie wgraj `templates/kubus/contact-page-banner.php`, `templates/kubus/footer.php` oraz `templates/kubus/notices.php`.
+3. Na stronie Kontakt sprawdź kartę i stopkę. Każdy adres odsłania się osobno po najechaniu, użyciu Tab lub dotknięciu. Przy aktywnej pamięci podręcznej HTML odśwież również zapisane wersje stron.
+
+Bez importu SQL i zmian konfiguracji. Adresy zapisane w CMS pozostają bez zmian.
+
+## Wspólne dane przedszkola w Ustawieniach
+
+1. Wgraj `admin/utils/panel.css`, `CLASS/KubusContactReferences.class.php`, `CLASS/KubusContact.class.php` oraz nowy widok `admin/templates/panel/contact.php`.
+2. Wgraj kolejno `templates/kubus/layout.php`, `templates/kubus/header.php`, `templates/kubus/footer.php` i `templates/kubus/notices.php`.
+3. Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/settings.php` i `admin/templates/panel/page-editor.php`. Odśwież formularze.
+4. W „Ustawieniach” sprawdź dane, w tym numer rachunku. Po zapisie sprawdź Kontakt, stopkę i opłaty w „O przedszkolu”.
+
+Nie ma importu SQL ani zmian konfiguracji. Nowe klucze w istniejącej tabeli ustawień zapisuje formularz.
+
+## Ustawienia i osobna ochrona e-maila oraz telefonów
+
+Lista zawiera też pliki poprzedniego kroku. Wystarczy wgrać aktualne wersje jeden raz.
+
+1. Wgraj `admin/utils/panel.css`, `utils/css/site.css` i `utils/js/main.js`.
+2. Wgraj `CLASS/KubusContact.class.php`, `CLASS/KubusContactReferences.class.php`, `CLASS/CmsContactLinks.class.php` i `admin/templates/panel/contact.php`.
+3. Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/settings.php` i `admin/templates/panel/page-editor.php`.
+4. Podmień razem widoki publiczne `templates/kubus/layout.php`, `templates/kubus/header.php`, `templates/kubus/hero.php`, `templates/kubus/about.php`, `templates/kubus/contact-page-banner.php`, `templates/kubus/footer.php` i `templates/kubus/notices.php`. Używają wspólnej klasy i wymagają tej samej wersji.
+5. Po wgraniu całości usuń poprzedni plik `CLASS/CmsEmail.class.php`, jeśli występuje. Odśwież pamięć podręczną HTML, jeśli jest aktywna.
+6. W „Ustawieniach” nad „Kontami” sprawdź dane i wybierz, co maskować. Domyślnie e-mail jest ukryty, a numery telefonów widoczne. Na stronie Kontakt i w stopce sprawdź odsłanianie każdej pozycji osobno.
+
+Bez importu SQL i zmian konfiguracji. Przełączniki są zapisywane w istniejącej tabeli ustawień.

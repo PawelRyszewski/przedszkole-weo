@@ -13,6 +13,7 @@ async function checkPages() {
     const url = base + '/admin/cms?section=pages';
     const rows = page.locator('.kubus-list-row');
     const size = page.locator('#pages-per-page');
+    const sort = page.locator('#pages-sort');
     const fields = page.locator('.pt-page-check input');
     const toggle = page.locator('[data-media-select-all]');
     const review = page.locator('.pt-delete-list li');
@@ -23,8 +24,82 @@ async function checkPages() {
       for (const width of [320, 360, 390, 640, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 800 });
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), page.url() + ' ' + width);
+        assert.ok(await page.locator('.pt-pages-options select').evaluateAll(fields =>
+          fields.every(el => el.offsetHeight >= 44 && el.scrollWidth <= el.clientWidth + 1)
+        ), 'Page filters at ' + width);
       }
     };
+
+    // Staff and album editors own their children, but the landing pages remain editable here.
+    await page.goto(base + '/admin/cms?section=staff');
+    const staff = await page.locator('.pt-staff-member').evaluateAll(items => items.map(item => item.dataset.orderKey));
+    assert.ok(staff.length > 0);
+    const root = new URL(await page.locator('.pt-staff-cover .pt-button').getAttribute('href'), base).searchParams.get('id');
+    await page.goto(base + '/admin/cms?section=galleries');
+    const album = new URL(await page.locator('.pt-library-item a[href*="id="]').first().getAttribute('href'), base).searchParams.get('id');
+    assert.ok(root && album);
+    await page.goto(url + '&q=kadra&per_page=all');
+    assert.equal(await page.locator('#row-' + root).count(), 1);
+    assert.ok(await rows.filter({ hasText: 'Dni otwarte' }).count());
+    assert.equal(Number(await page.locator('.pt-segments [aria-current] .pt-count').textContent()), await rows.count());
+    await page.goto(url + '&per_page=all');
+    const listed = await rows.evaluateAll(items => items.map(item => item.id.slice(4)));
+    assert.equal(listed.length, Number(await page.locator('#own-pages .pt-count').textContent()));
+    assert.ok([...staff, album].every(id => !listed.includes(id)));
+    const byDate = await rows.evaluateAll(items => items.map(item => ({
+      id: item.id, date: item.querySelector('time').dateTime
+    })));
+    byDate.sort((a, b) => a.date.localeCompare(b.date) || Number(a.id.slice(4)) - Number(b.id.slice(4)));
+    const csrf = await page.locator('#pages-bulk [name=csrf]').inputValue();
+    const stale = await page.request.post(url, { form: { csrf, action: 'delete_page', single_page: staff[0] } });
+    assert.equal(stale.status(), 422);
+    assert.match(await stale.text(), /profil pracownika/);
+    await page.goto(url + '&new=1');
+    const parents = await page.locator('#parent-id option').evaluateAll(items => items.map(item => item.value));
+    assert.ok([root, ...staff, album].every(id => !parents.includes(id)));
+    for (const [section, id] of [['staff', staff[0]], ['galleries', album]]) {
+      await page.goto(url + '&id=' + id);
+      assert.equal(page.url(), base + '/admin/cms?section=' + section + '&id=' + id);
+    }
+
+    // Sort all results before slicing pages, including ties and rows without an article date.
+    const ids = () => rows.evaluateAll(items => items.map(item => item.id));
+    const chooseSort = value => Promise.all([page.waitForNavigation(), sort.selectOption(value)]);
+    await page.goto(url + '&per_page=25&sort=unknown');
+    assert.equal(await sort.inputValue(), 'default');
+    assert.deepEqual(await ids(), listed.slice(0, 25).map(id => 'row-' + id));
+    await chooseSort('date_asc');
+    assert.deepEqual(await ids(), byDate.slice(0, 25).map(row => row.id));
+    await page.getByRole('link', { name: /Następna strona/ }).click();
+    assert.equal(await sort.inputValue(), 'date_asc');
+    assert.deepEqual(await ids(), byDate.slice(25, 50).map(row => row.id));
+    await rows.first().locator('h3 a').click();
+    await page.getByRole('link', { name: 'Wróć do listy' }).click();
+    assert.equal(await sort.inputValue(), 'date_asc');
+    assert.equal(new URL(page.url()).searchParams.get('page'), '2');
+    await chooseSort('date_desc');
+    assert.equal(new URL(page.url()).searchParams.has('page'), false);
+    assert.deepEqual(await ids(), byDate.slice(-25).reverse().map(row => row.id));
+    await page.locator('.pt-segments a[href*="group=articles"]').click();
+    assert.equal(await sort.inputValue(), 'date_desc');
+    assert.equal(await rows.first().locator('time').getAttribute('datetime'), '2026-11-16');
+    await checkWidths();
+    await page.locator('.pt-segments a[href*="group=offer"]').click();
+    await chooseSort('name_asc');
+    const titles = await rows.locator('h3').allTextContents();
+    assert.ok(titles.length > 1);
+    assert.deepEqual(titles, [...titles].sort(new Intl.Collator('pl').compare));
+    assert.match(await rows.first().locator('time').textContent(), /^Dodano /);
+    await chooseSort('name_desc');
+    assert.deepEqual(await rows.locator('h3').allTextContents(), [...titles].reverse());
+    await page.locator('#pages-q').fill('Zaj');
+    await page.getByRole('button', { name: 'Filtruj' }).click();
+    assert.equal(await sort.inputValue(), 'name_desc');
+    await Promise.all([page.waitForNavigation(), size.selectOption('50')]);
+    assert.equal(await sort.inputValue(), 'name_desc');
+    assert.equal(await page.locator('#pages-q').inputValue(), 'Zaj');
+    assert.equal(new URL(page.url()).searchParams.get('group'), 'offer');
+    await checkWidths();
 
     await page.goto(url + '&group=articles&per_page=25');
     assert.equal(await rows.count(), 25);
@@ -38,6 +113,7 @@ async function checkPages() {
       assert.equal(await size.inputValue(), limit);
     }
 
+    await chooseSort('date_desc');
     await fields.first().focus();
     await page.keyboard.press('Space');
     assert.ok(await toggle.evaluate(el => el.indeterminate));
@@ -48,6 +124,7 @@ async function checkPages() {
     assert.equal(await review.locator('strong').textContent(), title);
     await cancel.click();
     assert.equal(await rows.count(), 25);
+    assert.equal(await sort.inputValue(), 'date_desc');
 
     await page.setViewportSize({ width: 390, height: 800 });
     await toggle.tap();

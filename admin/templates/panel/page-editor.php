@@ -6,6 +6,9 @@ $isAbout = !$isNew && CmsSite::pagePath($this->record) === KubusAbout::PATH;
 $retryPage = $this->error && ($_POST['action'] ?? '') === 'page';
 $checked = fn($name, $value) => $retryPage ? isset($_POST[$name]) : !empty($value);
 ?>
+<?php if (rtrim($fixedPath, '/') === '/kontakt'): ?>
+    <p class="pt-note">Dane kontaktowe, numer konta i mapę zmienisz w zakładce <a href="/admin/cms?section=contact">Ustawienia</a>. Te dane mają pierwszeństwo przed wpisami w treści.</p>
+<?php endif ?>
 <form method="post" enctype="multipart/form-data" class="kubus-editor" id="editor" data-live-form>
     <?php $this->csrf() ?>
     <input type="hidden" name="action" value="page">
@@ -35,7 +38,7 @@ $checked = fn($name, $value) => $retryPage ? isset($_POST[$name]) : !empty($valu
                 <label for="parent-id">Strona nadrzędna</label>
                 <select id="parent-id" name="parent_id">
                     <option value="0">Bez strony nadrzędnej</option>
-                    <?php foreach ($this->records as $parent): if ((int) $parent['id'] === $id || $this->isHiddenPage($parent) || ($parent['public_path'] ?? '') === '/galeria') continue; ?>
+                    <?php foreach ($this->records as $parent): if ((int) $parent['id'] === $id || $this->isHiddenPage($parent) || $this->childSection((int) $parent['id'])) continue; ?>
                     <option value="<?= (int) $parent['id'] ?>" <?= (int) ($this->record['parent_id'] ?? 0) === (int) $parent['id'] ? 'selected' : '' ?><?= KubusOffer::isRoot($parent) ? ' data-offer-parent' : '' ?>><?= $this->e($parent['title']) ?></option>
                     <?php endforeach ?>
                 </select>
@@ -133,7 +136,7 @@ $checked = fn($name, $value) => $retryPage ? isset($_POST[$name]) : !empty($valu
     </section>
     <div class="pt-row-actions">
         <button class="pt-button pt-primary">Zapisz podstronę</button>
-        <a class="pt-button pt-ghost" href="/admin/cms?section=pages">Wróć do listy</a>
+        <a class="pt-button pt-ghost" href="<?= $this->e($this->pageListQuery()) ?>#own-pages">Wróć do listy</a>
     </div>
 </form>
 <?php if ($isAbout) require __DIR__ . '/about-procedures.php'; ?>

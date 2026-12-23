@@ -51,17 +51,14 @@ else: ?>
             </article>
         <?php endif ?>
         <?php if (!empty($showSchedule)): require __DIR__ . '/schedule-content.php'; endif ?>
-        <?php if ($children && !$offerPage):
-            // A card does not repeat the list title: "Kadra - Jan Kowalski" under "Kadra" reads "Jan Kowalski".
-            $cardTitle = fn($title) => preg_replace('/^' . preg_quote($page['title'], '/') . '\s*[-:\x{2013}]\s+/u', '', $title) ?: $title;
-        ?>
+        <?php if ($children && !$offerPage): ?>
             <ul class="page-cards" role="list">
                 <?php foreach ($children as $item): ?>
                     <li><a class="page-card" href="<?= e(CmsSite::pagePath($item)) ?>">
                         <?php if ($image = CmsContent::image($item['img'] ?? '', '')): ?><img src="<?= e($image) ?>" alt="" width="360" height="200" loading="lazy" decoding="async"><?php endif ?>
                         <span class="page-card-copy">
                             <?php if ($item['event_date']): ?><time datetime="<?= e($item['event_date']) ?>"><?= e(KubusHome::dateLabel($item['event_date'])) ?></time><?php endif ?>
-                            <strong><?= e($cardTitle($item['title'])) ?></strong>
+                            <strong><?= e(CmsSite::cardTitle($page['title'], $item['title'])) ?></strong>
                             <?php if ($item['content_short']): ?><span><?= e($item['content_short']) ?></span><?php endif ?>
                         </span>
                     </a></li>

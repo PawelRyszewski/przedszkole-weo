@@ -9,13 +9,13 @@ $illustration = [
         <div class="family-hero__copy">
             <nav class="crumbs" aria-label="Ścieżka nawigacji"><a href="/">Strona główna</a><span aria-hidden="true">/</span><span aria-current="page"><?= e($heading) ?></span></nav>
             <h1><?= e($heading) ?></h1>
-            <?php if (!empty($page['content_short'])): ?><p class="family-hero__lead"><?= e($page['content_short']) ?></p><?php endif ?>
+            <?php if (!empty($page['content_short'])): ?><p class="family-hero__lead"><?= $contactText($page['content_short']) ?></p><?php endif ?>
             <?php if ($contactCopy['methods']): ?>
             <address class="contact-methods" aria-label="Dane kontaktowe przedszkola">
-                <?php foreach ($contactCopy['methods'] as $method): ?>
-                <a class="contact-method contact-method--<?= e($method['icon']) ?>" href="<?= e($method['href']) ?>">
+                <?php foreach ($contactCopy['methods'] as $method): $type = $method['icon'] === 'mail' ? 'email' : 'phone'; ?>
+                <a class="contact-method contact-method--<?= e($method['icon']) ?>" <?= $links->attributes($type, $method['value']) ?>>
                     <span class="contact-method__mark" aria-hidden="true"><svg class="icon"><use href="#i-<?= e($method['icon']) ?>"></use></svg></span>
-                    <span class="contact-method__copy"><span><?= e($method['label']) ?></span><strong><?= e($method['value']) ?></strong></span>
+                    <span class="contact-method__copy"><span><?= e($method['label']) ?></span><strong><?= $links->value($type, $method['value']) ?></strong></span>
                 </a>
                 <?php endforeach ?>
             </address>

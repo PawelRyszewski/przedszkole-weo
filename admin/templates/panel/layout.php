@@ -3,10 +3,16 @@
 $sectionUrl = fn($key) => '/admin/cms' . ($key === 'dashboard' ? '' : '?section=' . $key);
 $primaryActions = [
     'dashboard' => ['/', 'Otwórz stronę ↗', true],
-    'pages' => ['/admin/cms?section=pages&new=1#editor', 'Dodaj podstronę', false],
+    'pages' => [$this->pageListQuery(['new' => 1]) . '#editor', 'Dodaj podstronę', false],
     'menu' => ['#add', 'Dodaj pozycję', false],
     'users' => ['#add', 'Dodaj konto', false],
 ];
+$staffEditor = $this->section === 'staff' && $this->editing && $this->staffPage && $this->editorAvailable && !isset($_GET['remove']);
+if ($this->section === 'staff' && !$this->editing && $this->staffPage) {
+    $primaryActions['staff'] = [$sectionUrl('staff') . '&new=1', 'Dodaj pracownika', false];
+} elseif ($staffEditor && !empty($this->record['is_published']) && $this->staffPage['is_published']) {
+    $primaryActions['staff'] = [$this->pageLink($this->record), 'Zobacz na stronie', true];
+}
 ?>
 <!doctype html>
 <html lang="pl">
@@ -25,10 +31,10 @@ $primaryActions = [
 <link rel="stylesheet" href="/admin/utils/meal-export.css?v=1">
 <?php endif ?>
 <?php if (isset(KubusResources::SCHEDULES[$this->section])): ?><link rel="stylesheet" href="/utils/css/parent-resources.css?v=5"><?php endif ?>
-<?php if (($this->section === 'menu' && !$this->editing) || in_array($this->section, ['settings', 'daily-routine'], true)): ?><script src="/admin/utils/vendor/sortable/Sortable.min.js?v=1.15.6" defer></script>
+<?php if (($this->section === 'menu' && !$this->editing) || ($this->section === 'staff' && count($this->records) > 1) || in_array($this->section, ['settings', 'daily-routine'], true)): ?><script src="/admin/utils/vendor/sortable/Sortable.min.js?v=1.15.6" defer></script>
 <?php endif ?>
 <script src="/admin/utils/panel.js?v=<?= self::VERSION ?>" defer></script>
-<?php if (in_array($this->section, ['pages', 'settings', 'activity-plan'], true)): ?>
+<?php if ($staffEditor || in_array($this->section, ['pages', 'settings', 'activity-plan'], true)): ?>
 <script src="/admin/utils/tinymice/tinymce.min.js"></script>
 <script src="/admin/utils/tinymice/pl.js"></script>
 <?php endif ?>
@@ -69,7 +75,7 @@ $primaryActions = [
   <?php if ($this->error): ?><div class="pt-alert pt-alert-error" role="alert"><?= $this->e($this->error) ?></div><?php endif ?>
   <?php require __DIR__ . '/' . (isset(KubusResources::SCHEDULES[$this->section]) ? 'schedule' : $this->section) . '.php'; ?>
  </main>
- <?php if ((in_array($this->section, ['pages', 'meals'], true) || ($this->section === 'galleries' && $this->record)) && CmsMedia::galleryId(CmsContent::db())) { require __DIR__ . '/media-picker.php'; } ?>
+ <?php if (($staffEditor || in_array($this->section, ['pages', 'meals'], true) || ($this->section === 'galleries' && $this->record)) && CmsMedia::galleryId(CmsContent::db())) { require __DIR__ . '/media-picker.php'; } ?>
 </div>
 </body>
 </html>

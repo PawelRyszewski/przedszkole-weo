@@ -23,6 +23,11 @@ Panel obsługuje osoba bez znajomości HTML i CSS, dlatego każdy ekran używa t
 
 ## Decyzje układu
 
+- W zakładce „Ustawienia” pola kontaktowe tworzą dwie kolumny na komputerze i jedną na telefonie. Pasek zapisu i podglądu pozostaje dostępny podczas przewijania. Test `node tests/admin-contact.cjs` zapisuje dane, dlatego wymaga jednorazowej lokalnej bazy z danymi startowymi oraz `BASE_URL`, `CMS_SESSION_ID` i opcjonalnie `CHROMIUM_PATH`. Sprawdza położenie zakładki, formularz, błędy i zgodność danych publicznych. Przywraca wartości z formularza.
+- W „Ochronie przed botami” cała etykieta zmienia zaznaczenie. Przy szerokości 320 px sprawdź oba wiersze, pola nazwy i rachunku oraz pasek zapisu. Test `admin-contact.cjs` sprawdza cztery kombinacje ustawień, niezależne odsłanianie numerów myszą, klawiaturą i dotykiem, poprawność linków oraz widoczność rachunku. Na stronie Kontakt i w stopce „Pokaż numer” zajmuje miejsce numeru telefonu, więc odsłonięcie danych nie przesuwa kolejnych elementów.
+
+- Przycisk „Pokaż e-mail” odsłania tylko wybrany adres. Na telefonie pierwsze dotknięcie pokazuje tekst do skopiowania, drugie otwiera pocztę. Test `node tests/public-email.cjs` korzysta z lokalnej instalacji z danymi startowymi, `BASE_URL` i opcjonalnego `CHROMIUM_PATH`. Sprawdza źródło HTML, rozmycie, odsłanianie, klawiaturę, dotyk, wersję bez JS i stabilność wysokości karty na ekranach 320 do 1440 px. Przechwytuje kliknięcia bez uruchamiania klienta poczty.
+
 - Dwa przyciski procedur pod RODO mają po połowie dostępnej szerokości z uwzględnieniem odstępu. Przy jednym opublikowanym dokumencie przycisk zajmuje pełną szerokość. Na telefonie ikona i strzałka znajdują się nad etykietą, aby zostawić miejsce na długą nazwę.
 - Skrót „Procedury dla rodziców” w spisie treści „O przedszkolu” pojawia się przy co najmniej jednym dostępnym dokumencie. Spis treści zachowuje kolejność sekcji na stronie.
 
@@ -44,6 +49,7 @@ Panel obsługuje osoba bez znajomości HTML i CSS, dlatego każdy ekran używa t
 - Edytor karty grupuje daty w polu „Okres widoczności”. Na wąskim ekranie pola dat są jedno pod drugim. Lista pokazuje termin i wynikający z niego stan karty, także gdy jest zaplanowana lub po terminie.
 - Karty ważnych informacji: akcje (Edytuj, Ukryj lub Pokaż, Usuń) w jednym rzędzie, a otwarty formularz edycji zajmuje całą szerokość karty.
 - Menu boczne panelu poniżej 900 px chowa się pod przyciskiem „Menu”.
+- „Kadra” od dwóch profili pokazuje uchwyt i strzałki z polem dotykowym co najmniej 44 × 44 px. Na małym ekranie strzałki są obok przełącznika widoczności, a edycja i usuwanie poniżej. Aktywny przycisk pozostaje w zasięgu wzroku po przesunięciu. Bez JavaScriptu menu mobilne przewija się ze stroną i działają strzałki. Edytor zostawia miejsce na przyklejony pasek zapisu podczas nawigacji klawiaturą.
 
 ## Bramka
 
@@ -56,7 +62,13 @@ Przed uznaniem zmiany układu za gotową:
 
 ## Lista podstron
 
-Test `node tests/admin-pages.cjs` wymaga lokalnej instalacji z danymi startowymi, zmiennej `BASE_URL` i identyfikatora zalogowanej sesji testowej w `CMS_SESSION_ID`. Opcjonalnie można wskazać `CHROMIUM_PATH`. Test przechodzi przez limity, zaznaczanie klawiaturą i dotykiem, listę pustą, podgląd usuwania oraz anulowanie. Kończy się przed trwałym usunięciem danych.
+Pola „Sortuj” i „Na stronie” zachowują swoje etykiety po zawinięciu paska filtrów. Na telefonie zajmują oddzielne wiersze. Zmiana wartości odświeża wyniki, a bez JavaScriptu służy do tego „Zastosuj”. Po przejściu do `#own-pages` nagłówek powinien być widoczny pod mobilnym menu. Pod tytułem widnieje data wpisu lub dzień dodania do CMS.
+
+Test `node tests/admin-pages.cjs` wymaga lokalnej instalacji z danymi startowymi, zmiennej `BASE_URL` i identyfikatora zalogowanej sesji testowej w `CMS_SESSION_ID`. Opcjonalnie można wskazać `CHROMIUM_PATH`. Test przechodzi przez limity, zaznaczanie klawiaturą i dotykiem, listę pustą, podgląd usuwania oraz anulowanie. Kończy się przed trwałym usunięciem danych. Sprawdza też brak pracowników i albumów na liście i w wyborze strony nadrzędnej, dostępność strony kadry, dawne odnośniki do edytorów oraz odrzucenie próby usunięcia profilu z „Podstron”. Porównuje sortowanie dat na kolejnych stronach z pełnym zestawem wyników, sprawdza oba kierunki sortowania tytułów, zmianę filtrów, powrót z edytora i nieprawidłową wartość sortowania.
+
+## Kadra
+
+Test `node tests/admin-staff.cjs` zapisuje dane. Uruchamiaj go tylko na lokalnej, tymczasowej bazie z pakietu instalacyjnego, z tymi samymi zmiennymi co test podstron. Sprawdza edycję i przywracanie okładki, publikację i usuwanie profilu, odrzucanie nieaktualnych danych, dostęp do właściwych rekordów, długie nazwiska i układ przycisków. Porównuje kolejność z publiczną listą po przeciąganiu, użyciu klawiatury i publikacji ukrytego profilu. Sprawdza też przesuwanie strzałkami bez JavaScriptu.
 
 ## Znane ograniczenia
 

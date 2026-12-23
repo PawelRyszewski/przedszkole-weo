@@ -4,6 +4,7 @@ require_once __DIR__ . '/CmsMedia.class.php';
 require_once __DIR__ . '/CmsAlbum.class.php';
 require_once __DIR__ . '/KubusOffer.class.php';
 require_once __DIR__ . '/KubusAbout.class.php';
+require_once __DIR__ . '/KubusContact.class.php';
 
 class CmsAdmin
 {
@@ -14,14 +15,17 @@ class CmsAdmin
         'meals' => ['Jadłospis', 'Wybierz grafikę lub tabelę i ustaw daty obowiązywania.'],
         'activity-plan' => ['Plan zajęć', 'Ustaw rok i opublikuj tygodniowy plan zajęć.'],
         'daily-routine' => ['Ramowy rozkład dnia', 'Dodawaj i publikuj rozkłady dnia dla grup przedszkolnych.'],
+        'staff' => ['Kadra', 'Zarządzaj profilami pracowników oraz zdjęciem i opisem strony kadry.'],
         'pages' => ['Podstrony', 'Treść, publikacja oraz metadane podstron.'],
         'media' => ['Media', 'Zdjęcia i grafiki dostępne w edytorze oraz na podstronach.'],
         'galleries' => ['Galerie', 'Twórz albumy i zarządzaj zdjęciami w publicznej galerii.'],
         'menu' => ['Menu', 'Ustaw kolejność i widoczność odnośników w nawigacji i stopce.'],
+        'contact' => ['Ustawienia', 'Dane przedszkola widoczne na stronie.'],
         'users' => ['Konta', 'Osoby z dostępem do panelu i ich hasła.'],
     ];
     // Human names for fields in validation messages.
     private const FIELD_LABELS = [
+        'staff_name' => 'Imię i nazwisko', 'content_short' => 'Krótki opis na liście', 'page_image_alt' => 'Tekst alternatywny zdjęcia',
         'button_label' => 'Nazwa przycisku', 'offer_icon' => 'Ikona na liście ofert', 'routine_title' => 'Tytuł rozkładu',
         'about_activities_image' => 'Zdjęcie w treści', 'about_activities_alt' => 'Tekst alternatywny zdjęcia w treści',
         'subtitle' => 'Podpis grup',
@@ -35,12 +39,14 @@ class CmsAdmin
         'seo_title' => 'Tytuł (title)', 'seo_description' => 'Opis (meta description)', 'seo_keywords' => 'Słowa kluczowe',
         'hero_title' => 'Nagłówek', 'hero_accent' => 'Wyróżnienie nagłówka', 'hero_subtitle' => 'Podpis pod nagłówkiem', 'hero_location' => 'Lokalizacja',
         'about_title' => 'Nagłówek „O nas”', 'about_accent' => 'Wyróżnienie „O nas”', 'about_summary' => 'Opis „O nas”',
-        'address' => 'Adres serwisu', 'email' => 'E-mail kontaktowy', 'contact_sender' => 'Nadawca wiadomości', 'booking_email' => 'E-mail do bookingu', 'map_url' => 'Link do mapy',
+        'brand_name' => 'Nazwa placówki', 'phone' => 'Telefon stacjonarny', 'mobile_phone' => 'Telefon komórkowy', 'bank_account' => 'Numer konta',
+        'address' => 'Adres przedszkola', 'email' => 'E-mail kontaktowy', 'contact_sender' => 'Nadawca wiadomości', 'booking_email' => 'E-mail do bookingu', 'map_url' => 'Link do mapy',
         'login' => 'Login (e-mail)', 'password' => 'Hasło', 'password_confirmation' => 'Powtórzone hasło', 'instagram_url' => 'Instagram', 'facebook_url' => 'Facebook', 'tiktok_url' => 'TikTok', 'youtube_url' => 'YouTube', 'soundcloud_url' => 'SoundCloud',
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261222-terminy-kart';
+    public const VERSION = '20261223-ochrona-kontaktu';
+    private const STAFF_PATH = '/kadra-pedagogiczna/kadra-pedagogiczna';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
     public $section;
@@ -57,11 +63,21 @@ class CmsAdmin
     public $pageList = [];
     public array $pageDeletion = [];
     public array $pageGroups = [];
+    // Direct children of these pages have their own admin sections.
+    private array $pageRoots = [];
     public const PAGE_LIMITS = ['25' => '25', '50' => '50', '100' => '100', 'all' => 'Wszystkie'];
+    private const PAGE_SORTS = [
+        'default' => ['Domyślnie', 'p.category, p.id'],
+        'date_desc' => ['Data od najnowszej', 'list_date DESC, p.id DESC'],
+        'date_asc' => ['Data od najstarszej', 'list_date, p.id'],
+        'name_asc' => ['Nazwa A-Z', 'p.title, p.id'],
+        'name_desc' => ['Nazwa Z-A', 'p.title DESC, p.id DESC'],
+    ];
     public const PAGE_GROUPS = ['all' => 'Wszystkie', 'offer' => 'Oferta edukacyjna', 'articles' => 'Aktualności i kronika', 'other' => 'Pozostałe'];
     // The media library view: files on this page, filter, search and counts.
     public $media = [];
     public array $albums = [];
+    public array $staffPage = [];
     private const MEDIA_PICKER_PER_PAGE = 40;
     public const MEDIA_LIMITS = ['24' => '24', '48' => '48', '96' => '96', 'all' => 'Wszystkie'];
     private $mediaUsage;
@@ -94,6 +110,14 @@ class CmsAdmin
         $this->section = is_string($section) && isset(self::SECTIONS[$section]) ? $section : 'dashboard';
         if (!is_string($_SESSION['cms_csrf'] ?? null)) { $_SESSION['cms_csrf'] = bin2hex(random_bytes(32)); }
         $this->settings = CmsContent::settings();
+        if ($this->section === 'contact') {
+            $html = $this->execute("SELECT content FROM pages WHERE public_path IN ('/kontakt','/kontakt/') AND type='subpage' LIMIT 1")->fetchColumn();
+            $this->record = KubusContact::content((string) $html, [])['imported'];
+            $this->settings += $this->record;
+        }
+        if ($this->section === 'pages') {
+            $this->pageRoots = ['galleries' => $this->albumRoot(), 'staff' => (int) ($this->staffRoot()['id'] ?? 0)];
+        }
         if (in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true) && isset($_GET['document'])) {
             $this->previewResource();
         }
@@ -178,21 +202,29 @@ class CmsAdmin
             $this->stats['photos'] = $this->countRows('SELECT COUNT(*) FROM images WHERE id_gallery=?', [CmsMedia::galleryId($this->pdo)]);
             $this->stats['categories'] = $this->countRows('SELECT COUNT(*) FROM media_categories');
             $this->stats['traffic'] = CmsPageStats::dashboard();
+        } elseif ($this->section === 'staff') {
+            $this->loadStaff($id);
         } elseif ($this->section === 'pages') {
-            $albumRoot = $this->albumRoot();
             $this->pageGroups = $this->execute('SELECT id,name FROM page_groups ORDER BY name')->fetchAll(PDO::FETCH_KEY_PAIR);
+            $sort = $_GET['sort'] ?? 'default';
+            if ($this->editing || !is_string($sort) || !isset(self::PAGE_SORTS[$sort])) { $sort = 'default'; }
+            $order = self::PAGE_SORTS[$sort][1];
             $this->records = CmsContent::query(
-                "SELECT p.*,a.group_id AS page_group_id FROM pages p LEFT JOIN page_group_assignments a ON a.page_id=p.id
-                 WHERE p.type='subpage' AND (?=0 OR p.parent_id IS NULL OR p.parent_id<>?) ORDER BY p.category,p.id",
-                [$albumRoot, $albumRoot]
+                "SELECT p.*,a.group_id AS page_group_id,COALESCE(DATE(NULLIF(p.event_date,'')),DATE(p.created_at)) AS list_date
+                 FROM pages p LEFT JOIN page_group_assignments a ON a.page_id=p.id
+                 WHERE p.type='subpage' AND (p.parent_id IS NULL OR p.parent_id=0 OR p.parent_id NOT IN (?,?)) ORDER BY $order",
+                array_values($this->pageRoots)
             );
             $this->record = $id ? ($this->pageById($id) ?? []) : [];
-            if ($id && !$this->record && $albumRoot && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
-                && $this->countRows("SELECT COUNT(*) FROM pages WHERE id=? AND parent_id=? AND type='subpage'", [$id, $albumRoot])) {
-                header('Location: ' . $this->albumUrl(['id' => $id]));
-                exit;
+            if ($id && !$this->record && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+                $parent = (int) $this->execute("SELECT parent_id FROM pages WHERE id=? AND type='subpage'", [$id])->fetchColumn();
+                $section = $this->childSection($parent);
+                if ($section) {
+                    header('Location: /admin/cms?section=' . $section . '&id=' . $id);
+                    exit;
+                }
             }
-            if (!$this->editing) { $this->pageList = $this->loadPageList(); }
+            if (!$this->editing) { $this->pageList = $this->loadPageList($sort); }
             if ($this->record && $this->isHiddenPage($this->record)) { $hiddenRoute = $this->record['route'] ?? 'retired'; $this->record = []; }
         } elseif ($this->section === 'users') {
             // Password hashes never leave the database.
@@ -215,7 +247,7 @@ class CmsAdmin
         if ($id && in_array($this->section, ['pages'], true) && !$this->record) {
             http_response_code(404); $this->editorAvailable = false;
             $this->error = match (true) {
-                ($hiddenRoute ?? null) === 'home' => 'Stronę główną, także jej ustawienia SEO, edytujesz w sekcji „Strona główna i kontakt”.',
+                ($hiddenRoute ?? null) === 'home' => 'Stronę główną, także jej ustawienia SEO, edytujesz w sekcji „Strona główna”.',
                 isset($hiddenRoute) => 'Tej strony nie edytuje się w panelu: jej tekst nie jest wyświetlany na stronie serwisu.',
                 default => 'Ten rekord już nie istnieje. Wybierz inny z listy lub dodaj nowy.',
             };
@@ -225,6 +257,11 @@ class CmsAdmin
     private function countRows($sql, $args = [])
     {
         return (int) $this->execute($sql, $args)->fetchColumn();
+    }
+
+    private function childSection(int $parent): ?string
+    {
+        return $parent ? (array_search($parent, $this->pageRoots, true) ?: null) : null;
     }
 
     private function albumRoot(): int
@@ -334,7 +371,7 @@ class CmsAdmin
         return $labels;
     }
 
-    private function loadPageList()
+    private function loadPageList(string $sort)
     {
         $rows = array_values(array_filter($this->records, fn($row) => empty($row['route']) && !$this->isHiddenPage($row)));
         $offer = 0;
@@ -371,19 +408,18 @@ class CmsAdmin
         $limit = $perPage === 'all' ? max(1, count($found)) : (int) $perPage;
         $pages = max(1, (int) ceil(count($found) / $limit));
         $page = min($pages, filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1);
-        return ['rows' => array_slice($found, ($page - 1) * $limit, $limit), 'group' => $group, 'q' => $search, 'counts' => $counts, 'found' => count($found), 'total' => count($rows), 'page' => $page, 'pages' => $pages, 'per_page' => $perPage];
+        return ['rows' => array_slice($found, ($page - 1) * $limit, $limit), 'group' => $group, 'q' => $search, 'counts' => $counts, 'found' => count($found), 'total' => count($rows), 'page' => $page, 'pages' => $pages, 'per_page' => $perPage, 'sort' => $sort];
     }
     // Address of the subpage list with the current group, search and page, changed as given.
     public function pageListQuery(array $change = [])
     {
-        if (!$this->pageList) {
-            $filters = array_intersect_key($_GET, array_flip(['group', 'page_group', 'q', 'page', 'per_page']));
-            return '/admin/cms?' . http_build_query(['section' => 'pages'] + array_filter($filters, 'is_string'));
-        }
-        $list = $this->pageList;
-        $query = array_filter(['section' => 'pages', 'group' => $list['group'] ?? 'all', 'q' => $list['q'] ?? '', 'page' => $list['page'] ?? 1, 'per_page' => $list['per_page'] ?? ''], fn($value, $key) => !($key === 'group' && $value === 'all') && $value !== '' && !($key === 'page' && (int) $value === 1), ARRAY_FILTER_USE_BOTH);
-        $query = array_filter(array_replace($query, $change), fn($value) => $value !== null && $value !== '');
-        return '/admin/cms?' . http_build_query($query);
+        $list = $this->pageList ?: array_filter($_GET, 'is_string');
+        $filters = array_intersect_key($list, array_flip(['group', 'page_group', 'q', 'page', 'per_page', 'sort']));
+        $query = array_replace($filters, $change);
+        if (($query['group'] ?? '') === 'all') { unset($query['group']); }
+        if ((int) ($query['page'] ?? 0) === 1) { unset($query['page']); }
+        if (($query['sort'] ?? '') === 'default') { unset($query['sort']); }
+        return '/admin/cms?' . http_build_query(['section' => 'pages'] + array_filter($query, fn($value) => $value !== null && $value !== ''));
     }
     public function plural($number, $one, $few, $many)
     {
@@ -870,6 +906,8 @@ class CmsAdmin
         $id = $this->id($_POST['id'] ?? '0');
         if ($action === 'settings' && $this->section === 'settings') {
             $this->saveHomeSettings();
+        } elseif ($action === 'contact' && $this->section === 'contact') {
+            $this->saveContactSettings();
         } elseif ($action === 'home_news' && $this->section === 'settings') {
             $this->saveHomeNews();
         } elseif ($action === 'parent_procedure' && $this->section === 'pages') {
@@ -921,16 +959,19 @@ class CmsAdmin
                     ['/' . $existing['url'], $pageId, '']);
             }
             $parent = $this->id($_POST['parent_id'] ?? (string) ($existing['parent_id'] ?? 0));
-            $albumRoot = $parent && $parent !== (int) ($existing['parent_id'] ?? 0) ? $this->albumRoot() : 0;
+            $changedParent = $parent !== (int) ($existing['parent_id'] ?? 0);
             $seen = [$pageId => true]; $ancestor = $parent;
             $offerChild = false;
             while ($ancestor) {
                 if (isset($seen[$ancestor])) { throw new InvalidArgumentException('Strona nie może być własnym przodkiem.'); }
                 $seen[$ancestor] = true;
                 $parentRow = $this->existing('pages', $ancestor, " AND type='subpage'");
-                if ($ancestor === $parent) { $offerChild = KubusOffer::isRoot($parentRow); }
-                if ($albumRoot && $ancestor === $parent && ($ancestor === $albumRoot || (int) $parentRow['parent_id'] === $albumRoot)) {
-                    throw new InvalidArgumentException('Albumy dodajesz w sekcji „Galerie”. Wybierz inną stronę nadrzędną.');
+                if ($ancestor === $parent) {
+                    $offerChild = KubusOffer::isRoot($parentRow);
+                    $section = $this->childSection($parent) ?? $this->childSection((int) $parentRow['parent_id']);
+                    if ($changedParent && $section) {
+                        throw new InvalidArgumentException('Tymi wpisami zarządzasz w sekcji „' . self::SECTIONS[$section][0] . '”. Wybierz inną stronę nadrzędną.');
+                    }
                 }
                 if (str_starts_with($parentRow['url'], 'sekcja-')) { throw new InvalidArgumentException('Sekcja strony głównej nie może być stroną nadrzędną.'); }
                 if ((int) $parentRow['category'] !== $category) { throw new InvalidArgumentException('Strona nadrzędna musi mieć ten sam język.'); }
@@ -947,9 +988,7 @@ class CmsAdmin
                     throw new InvalidArgumentException('Wybierz ikonę z listy.');
                 }
             }
-            $image = array_key_exists('page_image', $_POST) ? $this->text('page_image', 255) : (string) ($existing['img'] ?? '');
-            $image = $this->optionalUpload('page_image_file', $image);
-            if ($image !== '' && CmsContent::image($image, '') === '') { throw new InvalidArgumentException('Wybierz istniejące zdjęcie.'); }
+            $image = $this->submittedPageImage($existing);
             if (isset($_POST['noindex_fields'])) { $this->execute('UPDATE pages SET is_hide=? WHERE id=?', [$this->checked('noindex'),$pageId]); }
             // Short description: the lead under the heading of main subpages and the text of offer cards.
             if (array_key_exists('content_short', $_POST)) { $short = $this->text('content_short', 400); $this->execute('UPDATE pages SET content_short=? WHERE id=?', [$short === '' ? null : $short, $pageId]); }
@@ -959,7 +998,7 @@ class CmsAdmin
             }
 
             $this->message = 'Strona „' . $title . '” zapisana' . ($published ? '.' : ' jako ukryta.');
-            $this->redirect = '/admin/cms?section=pages&id=' . $pageId;
+            $this->redirect = $this->pageListQuery(['id' => $pageId]);
         } elseif ($action === 'editor_image' && $this->section === 'pages') {
             // Images added in the content editor: the same WebP conversion and size rules as other uploads.
             if (!isset($_FILES['file'])) { throw new InvalidArgumentException('Wybierz zdjęcie do wstawienia.'); }
@@ -1038,13 +1077,13 @@ class CmsAdmin
             foreach ($ids as $position => $itemId) { $update->execute([$position + 1, $itemId, $menu]); }
             $this->message = 'Kolejność zapisana: ' . CmsSite::MENUS[$menu] . '.';
             $this->payload = ['order' => $ids];
+        } elseif ($this->section === 'staff') {
+            $this->manageStaff($action, $id);
         } elseif ($action === 'toggle_visibility' && $this->section === 'pages') {
             $page = $this->editableSubpage($id);
             if ($this->isHiddenPage($page)) { throw new OutOfBoundsException('Tej strony nie edytuje się na liście podstron.'); }
-            $published = !(bool) $page['is_published'];
-            $this->execute('UPDATE pages SET is_published=? WHERE id=?', [(int) $published, $id]);
-            $this->message = $published ? 'Podstrona jest widoczna.' : 'Podstrona została ukryta.';
-            $this->payload = ['published' => $published];
+            $this->togglePageVisibility($page);
+            $this->redirect = $this->pageListQuery();
         } elseif ($this->section === 'media' && in_array($action, ['media_category_save', 'media_category_remove', 'media_assign'], true)) {
             $this->manageMediaCategories($action, $id);
         } elseif ($action === 'media_upload' && $this->section === 'media') {
@@ -1083,12 +1122,30 @@ class CmsAdmin
         }
     }
 
+    private function submittedPageImage(?array $existing): string
+    {
+        $image = array_key_exists('page_image', $_POST) ? $this->text('page_image', 255) : (string) ($existing['img'] ?? '');
+        $image = $this->optionalUpload('page_image_file', $image);
+        if ($image !== '' && CmsContent::image($image) === '') { throw new InvalidArgumentException('Wybierz istniejące zdjęcie.'); }
+        return $image;
+    }
+
+    private function togglePageVisibility(array $page): void
+    {
+        $published = !(bool) $page['is_published'];
+        $this->execute('UPDATE pages SET is_published=? WHERE id=?', [(int) $published, $page['id']]);
+        $this->message = $this->section === 'staff'
+            ? ($published ? 'Opublikowano profil pracownika.' : 'Ukryto profil pracownika.')
+            : ($published ? 'Podstrona jest widoczna.' : 'Podstrona została ukryta.');
+        $this->payload = ['published' => $published];
+    }
+
     public function canDeletePage(array $row): bool
     {
-        // These pages supply the public gallery, news feed and activity plan.
+        // These pages supply the public lists and activity plan.
         return empty($row['route']) && $row['type'] === 'subpage'
             && !in_array(rtrim($this->pageLink($row), '/'), [
-                '', '/galeria', '/aktualnosci', rtrim(KubusResources::SCHEDULES['activity-plan']['url'], '/'),
+                '', '/galeria', '/aktualnosci', self::STAFF_PATH, rtrim(KubusResources::SCHEDULES['activity-plan']['url'], '/'),
             ], true);
     }
 
@@ -1113,10 +1170,9 @@ class CmsAdmin
         if (count($rows) !== count($ids)) {
             throw new InvalidArgumentException('Lista podstron zmieniła się. Sprawdź zaznaczenie i spróbuj ponownie.');
         }
-        $gallery = $this->albumRoot();
         foreach ($rows as $row) {
-            if (!$this->canDeletePage($row) || ($gallery && (int) $row['parent_id'] === $gallery)) {
-                throw new InvalidArgumentException('Wśród wybranych pozycji jest strona systemowa lub album. Nie usunięto żadnej podstrony.');
+            if (!$this->canDeletePage($row) || $this->childSection((int) $row['parent_id'])) {
+                throw new InvalidArgumentException('Wśród wybranych pozycji jest strona systemowa, album lub profil pracownika. Nie usunięto żadnej podstrony.');
             }
         }
         return $rows;
@@ -1129,6 +1185,13 @@ class CmsAdmin
             throw new InvalidArgumentException('Wybrane podstrony zmieniły się od czasu potwierdzenia. Sprawdź je ponownie.');
         }
         $ids = array_column($rows, 'id');
+        $this->deletePageRows($ids);
+        $this->message = 'Usunięto ' . $this->plural(count($ids), 'podstronę', 'podstrony', 'podstron') . '.';
+        $this->redirect = $this->pageListQuery();
+    }
+
+    private function deletePageRows(array $ids): void
+    {
         $marks = implode(',', array_fill(0, count($ids), '?'));
         $this->execute("UPDATE pages SET parent_id=NULL WHERE parent_id IN ($marks)", $ids);
         $this->execute("DELETE FROM menu_items WHERE kind='page' AND target IN ($marks)", $ids);
@@ -1141,8 +1204,142 @@ class CmsAdmin
             $this->setting('home_news_selection', json_encode($news, JSON_THROW_ON_ERROR));
         }
         $this->execute("DELETE FROM pages WHERE type='subpage' AND id IN ($marks)", $ids);
-        $this->message = 'Usunięto ' . $this->plural(count($ids), 'podstronę', 'podstrony', 'podstron') . '.';
-        $this->redirect = $this->pageListQuery();
+    }
+
+    private function staffRoot(bool $lock = false): array
+    {
+        return $this->execute(
+            "SELECT * FROM pages WHERE public_path IN (?,?) AND type='subpage' AND category=? AND route IS NULL LIMIT 1"
+            . ($lock ? ' FOR UPDATE' : ''),
+            [self::STAFF_PATH, self::STAFF_PATH . '/', CmsContent::languageCategoryId('pl')]
+        )->fetch(PDO::FETCH_ASSOC) ?: [];
+    }
+
+    private function loadStaff(int $id): void
+    {
+        $this->staffPage = $this->staffRoot();
+        if (!$this->staffPage) {
+            $this->error = 'Brakuje strony z listą pracowników. Sprawdź podstronę kadry w panelu.';
+            return;
+        }
+        $root = (int) $this->staffPage['id'];
+        if (!$this->editing) {
+            $this->records = CmsContent::query(
+                "SELECT id,title,img,content_short,is_published FROM pages
+                 WHERE parent_id=? AND type='subpage' AND route IS NULL ORDER BY queue,id", [$root]
+            );
+        } elseif ($id === $root && !isset($_GET['remove'])) {
+            $this->record = $this->staffPage;
+        } elseif (isset($_GET['id']) || isset($_GET['remove'])) {
+            $this->record = CmsContent::query(
+                "SELECT * FROM pages WHERE id=? AND parent_id=? AND type='subpage' AND route IS NULL", [$id, $root]
+            )[0] ?? [];
+            if (!$this->record) {
+                http_response_code(404);
+                $this->editorAvailable = false;
+                $this->error = 'Nie znaleziono takiego pracownika na liście kadry.';
+            }
+        }
+    }
+
+    private function staffSummary(string $content): string
+    {
+        $spaced = preg_replace('~<(?:br\b[^>]*|/(?:p|div|li|h[2-4]|td|th))>~i', ' ', $content);
+        $text = html_entity_decode(strip_tags($spaced), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = trim(preg_replace('/\s+/u', ' ', $text));
+        if (mb_strlen($text) <= 200) { return $text; }
+        return rtrim(preg_replace('/\s+\S*$/u', '', mb_substr($text, 0, 199))) . '…';
+    }
+
+    private function staffVersion(array $row): string
+    {
+        // Reordering does not change any field in the profile editor.
+        unset($row['queue']);
+        return hash('sha256', serialize($row));
+    }
+
+    private function saveStaffOrder(int $parent, bool $singleMove): void
+    {
+        // The parent is already locked by manageStaff, including for additions and deletions.
+        $current = array_map('strval', $this->execute(
+            "SELECT id FROM pages WHERE parent_id=? AND type='subpage' AND route IS NULL ORDER BY queue,id FOR UPDATE",
+            [$parent]
+        )->fetchAll(PDO::FETCH_COLUMN));
+        if (($_POST['staff_order_version'] ?? null) !== implode(',', $current)) {
+            throw new InvalidArgumentException('Lista pracowników zmieniła się. Odśwież panel i spróbuj ponownie.');
+        }
+
+        $order = $this->requestedOrder($current, 'staff', $singleMove);
+        $update = $this->pdo->prepare('UPDATE pages SET queue=? WHERE id=? AND parent_id=?');
+        foreach ($order as $index => $id) {
+            $update->execute([$index + 1, $id, $parent]);
+        }
+        $this->payload['version'] = implode(',', $order);
+        $this->message = 'Kolejność pracowników została zapisana.';
+        $this->redirect = '/admin/cms?section=staff#staff-title';
+    }
+
+    private function manageStaff(string $action, int $id): void
+    {
+        $root = $this->staffRoot(true);
+        if (!$root) { throw new OutOfBoundsException('Brakuje strony z listą pracowników.'); }
+        $parent = (int) $root['id'];
+        if (in_array($action, ['reorder_staff', 'move_staff'], true)) {
+            $this->saveStaffOrder($parent, $action === 'move_staff');
+            return;
+        }
+        $intro = $action === 'staff_intro';
+        if ($intro && $id !== $parent) { throw new OutOfBoundsException('Nie znaleziono strony kadry.'); }
+        $row = $intro ? $root : ($id ? $this->existing('pages', $id, " AND parent_id=$parent AND type='subpage' AND route IS NULL FOR UPDATE") : null);
+        if ($action === 'toggle_visibility' && $row) {
+            $this->togglePageVisibility($row);
+            return;
+        }
+        if ($row && ($_POST['version'] ?? '') !== $this->staffVersion($row)) {
+            throw new InvalidArgumentException('Dane zmieniły się w innym oknie. Skopiuj poprawki i otwórz formularz ponownie.');
+        }
+        if ($action === 'staff_delete' && $row && $this->canDeletePage($row)) {
+            if ($this->countRows('SELECT COUNT(*) FROM pages WHERE parent_id=?', [$id])) {
+                throw new InvalidArgumentException('Profil ma podstrony. Przenieś je przed usunięciem pracownika.');
+            }
+            $this->deletePageRows([$id]);
+            $this->message = 'Usunięto profil pracownika. Pliki pozostały w Mediach.';
+            return;
+        }
+        if (!$intro && $action !== 'staff_save') { throw new InvalidArgumentException('Nieznana operacja.'); }
+        $name = $intro ? '' : $this->required('staff_name', 255);
+        $content = $this->submittedPageContent($row);
+        $image = $this->submittedPageImage($row);
+        $alt = $image !== '' ? $this->text('page_image_alt', 255) : '';
+        if ($intro) {
+            $this->execute('UPDATE pages SET content=?,img=?,img_title=? WHERE id=?', [$content, $image, $alt, $parent]);
+            $this->message = 'Zapisano zdjęcie i opis strony kadry.';
+            return;
+        }
+
+        $short = $this->text('content_short', 400);
+        if ($short === '') { $short = $this->staffSummary($content); }
+        if ($content === '' && $short !== '') { $content = '<p>' . $this->e($short) . '</p>'; }
+        $published = $this->checked('is_published');
+        if ($row) {
+            // Preserve imported title prefixes, permanent links and any hand-edited metadata.
+            $oldName = CmsSite::cardTitle($root['title'], $row['title']);
+            $title = substr($row['title'], 0, -strlen($oldName)) . $name;
+            if (mb_strlen($title) > 255) { throw new InvalidArgumentException('Skróć imię i nazwisko pracownika.'); }
+            [$oldSeo, $oldDescription] = $this->seoDefaults($row);
+            $seo = $row['title_seo'] === $oldSeo && $title !== $row['title'] ? '' : $row['title_seo'];
+            $description = $row['description'] === $oldDescription ? $short : $row['description'];
+            $this->execute('UPDATE pages SET title=?,title_seo=?,description=?,content=?,content_short=?,img=?,img_title=?,is_published=? WHERE id=?',
+                [$title, $seo, $description, $content, $short, $image, $alt, $published, $id]);
+        } else {
+            $queue = 1 + (int) $this->execute('SELECT MAX(queue) FROM pages WHERE parent_id=?', [$parent])->fetchColumn();
+            $this->execute("INSERT INTO pages (title,title_seo,url,description,keywords,content,content_short,img,img_title,is_published,category,parent_id,queue,show_in_menu,who_fill)
+                VALUES (?,'','',?,'',?,?,?,?,?,?,?,?,0,1)", [$name, $short, $content, $short, $image, $alt, $published, $root['category'], $parent, $queue]);
+            $id = (int) $this->pdo->lastInsertId();
+            $slug = 'pracownik-' . $id;
+            $this->execute('UPDATE pages SET url=?,public_path=? WHERE id=?', [$slug, self::STAFF_PATH . '/' . $slug . '/', $id]);
+        }
+        $this->message = $published ? 'Zapisano profil pracownika.' : 'Zapisano ukryty profil pracownika.';
     }
 
     private function savePageGroup(int $pageId): void
@@ -1446,7 +1643,7 @@ class CmsAdmin
         $this->message = !$isSchedule ? 'Procedura została zapisana.'
             : ($key === 'activity-plan' ? 'Plan zajęć został zapisany.' : 'Rozkład został zapisany.');
         if (!$isSchedule) {
-            $this->redirect = '/admin/cms?section=pages&id=' . $procedurePageId . '#about-procedures';
+            $this->redirect = $this->pageListQuery(['id' => $procedurePageId]) . '#about-procedures';
         } elseif ($this->section === 'daily-routine') {
             $this->redirect = $this->routineAdminUrl($key);
         }
@@ -1536,22 +1733,57 @@ class CmsAdmin
         $this->redirect = '/admin/cms?section=settings#home-news';
     }
 
+    private function saveContactSettings(): void
+    {
+        $values = [];
+        $fields = ['brand_name' => 255, 'address' => 500, 'phone' => 32, 'mobile_phone' => 32,
+            'email' => 254, 'bank_account' => 50, 'map_url' => 2000];
+        foreach ($fields as $key => $limit) {
+            if (!array_key_exists($key, $_POST)) {
+                throw new InvalidArgumentException('Formularz jest niepełny. Odśwież ustawienia i spróbuj ponownie.');
+            }
+            $values[$key] = $key === 'brand_name' ? $this->required($key, $limit) : $this->text($key, $limit);
+        }
+        foreach (['phone', 'mobile_phone'] as $key) {
+            if ($values[$key] !== '' && (!preg_match('/^\+?[\d ()-]+$/D', $values[$key])
+                || !preg_match('/^\+?\d{7,15}$/D', KubusContact::phoneNumber($values[$key])))) {
+                throw new InvalidArgumentException('Sprawdź numer w polu „' . $this->label($key) . '”.');
+            }
+        }
+        if ($values['email'] !== '' && !filter_var($values['email'], FILTER_VALIDATE_EMAIL)) {
+            throw new InvalidArgumentException('Podaj poprawny adres e-mail.');
+        }
+        if ($values['bank_account'] !== '') {
+            $account = strtoupper(preg_replace('/[\s-]+/u', '', $values['bank_account']));
+            if (!preg_match('/^(PL)?\d{26}$/D', $account)) {
+                throw new InvalidArgumentException('Numer konta powinien zawierać 26 cyfr. Możesz dodać przedrostek PL.');
+            }
+            $values['bank_account'] = substr($account, 0, -24) . ' ' . implode(' ', str_split(substr($account, -24), 4));
+        }
+        if ($values['map_url'] !== '' && (!str_starts_with($values['map_url'], 'https://') || !CmsContent::safeUrl($values['map_url']))) {
+            throw new InvalidArgumentException('Link do mapy musi być poprawnym adresem HTTPS.');
+        }
+        if (isset($_POST['contact_protection'])) {
+            foreach (['protect_email', 'protect_phone'] as $key) {
+                $values[$key] = (string) $this->checked($key);
+            }
+        }
+        // Keep the original directory as a reference for copies in imported articles.
+        if (!isset($this->settings['contact_sources'])) {
+            $sources = [$this->record, array_intersect_key($this->settings, $this->record)];
+            $this->setting('contact_sources', json_encode($sources, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
+        }
+        foreach ($values as $key => $value) { $this->setting($key, $value); }
+        $this->message = 'Ustawienia zostały zapisane.';
+    }
+
     private function saveHomeSettings(): void
     {
         foreach (KubusHome::BLOCKS as $key => $label) {
             $this->setting('home_' . $key, (string) $this->checked('home_' . $key));
         }
-        foreach (['brand_name','hero_title','hero_lead','about_title','about_summary','recruitment','address','phone','mobile_phone','email'] as $key) {
-            $value = in_array($key, ['brand_name','hero_title'], true)
-                ? $this->required($key, 2000) : $this->text($key, 2000);
-            if (in_array($key, ['phone','mobile_phone'], true) && $value !== ''
-                && !preg_match('/^\+?[0-9 ()-]{7,24}$/D', $value)) {
-                throw new InvalidArgumentException('Podaj poprawny numer telefonu.');
-            }
-            if ($key === 'email' && $value !== '' && !filter_var($value, FILTER_VALIDATE_EMAIL)) {
-                throw new InvalidArgumentException('Podaj poprawny adres e-mail.');
-            }
-            $this->setting($key, $value);
+        foreach (['hero_title','hero_lead','about_title','about_summary','recruitment'] as $key) {
+            $this->setting($key, $key === 'hero_title' ? $this->required($key, 2000) : $this->text($key, 2000));
         }
         $this->setting('site_ready', (string) $this->checked('site_ready'));
         $this->execute("UPDATE pages SET title_seo=?,description=? WHERE route='home'", [
@@ -1686,8 +1918,9 @@ class CmsAdmin
     private function editableSubpage(int $id): array
     {
         $page = $this->existing('pages', $id, " AND type='subpage' FOR UPDATE");
-        if (!empty($page['parent_id']) && (int) $page['parent_id'] === $this->albumRoot()) {
-            throw new InvalidArgumentException('Albumem zarządzasz w sekcji „Galerie”.');
+        $section = $this->childSection((int) $page['parent_id']);
+        if ($section) {
+            throw new InvalidArgumentException('Tym wpisem zarządzasz w sekcji „' . self::SECTIONS[$section][0] . '”.');
         }
         return $page;
     }

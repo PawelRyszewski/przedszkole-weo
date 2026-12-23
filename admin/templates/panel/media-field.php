@@ -1,10 +1,10 @@
 <?php
 // One file field: $name, $value, $label, $kind ('image' or 'audio'), $help and $options
-// (fallback: preview when empty; allowEmpty: show a "remove" button; previewClass).
+// (fallback: preview when empty; fallbackLabel: restore the labelled preview on clear; allowEmpty: show a "remove" button; previewClass).
 $audio = $kind === 'audio';
 $current = $audio ? CmsContent::audio((string) $value) : CmsContent::image((string) $value, '');
 $preview = $audio ? $current : ($current ?: CmsContent::image('', $options['fallback'] ?? '/utils/images/klocki.webp'));
-$fileName = $current !== '' ? $this->mediaTitle($current) : '';
+$fileName = $current !== '' ? $this->mediaTitle($current) : ($options['fallbackLabel'] ?? 'Nie wybrano pliku.');
 $accept = $audio ? (isset($options['format']) ? ['opus' => 'audio/ogg,.opus', 'mp3' => 'audio/mpeg,.mp3'][$options['format']] ?? '' : 'audio/mpeg,audio/ogg,.mp3,.opus') : 'image/svg+xml,image/png,image/jpeg,image/webp,image/avif,.svg,.png,.jpg,.jpeg,.webp,.avif';
 $id = $this->e($name);
 ?>
@@ -16,9 +16,10 @@ $id = $this->e($name);
    <audio controls preload="none" data-media-preview<?= $preview !== '' ? ' src="' . $this->e($preview) . '"' : ' hidden' ?> aria-label="Odsłuchaj: <?= $this->e($label) ?>"></audio>
   </div>
  <?php else: ?>
-  <img class="<?= $this->e($options['previewClass'] ?? 'pt-preview') ?>" <?= $preview !== '' ? 'src="' . $this->e($preview) . '"' : 'hidden' ?> alt="Obecny plik: <?= $this->e($label) ?>" data-media-preview data-preview-target="<?= $id ?>_file">
+  <img class="<?= $this->e($options['previewClass'] ?? 'pt-preview') ?>" <?= $preview !== '' ? 'src="' . $this->e($preview) . '"' : 'hidden' ?> alt="Obecny plik: <?= $this->e($label) ?>" data-media-preview data-preview-target="<?= $id ?>_file"
+    <?php if (!empty($options['fallbackLabel'])): ?>data-fallback="<?= $this->e($options['fallback']) ?>" data-fallback-label="<?= $this->e($options['fallbackLabel']) ?>"<?php endif ?>>
  <?php endif ?>
- <p class="pt-media-field-file" data-media-file aria-live="polite"><?= $fileName !== '' ? $this->e($fileName) : 'Nie wybrano pliku.' ?></p>
+ <p class="pt-media-field-file" data-media-file aria-live="polite"><?= $this->e($fileName) ?></p>
  <input type="hidden" name="<?= $id ?>" value="<?= $this->e((string) $value) ?>" data-media-value>
  <div class="pt-media-field-actions">
   <button type="button" class="pt-button pt-small" data-media-pick aria-describedby="<?= $id ?>-label" hidden><?= $this->icon('images') ?> Wybierz z biblioteki</button>

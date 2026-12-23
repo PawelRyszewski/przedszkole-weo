@@ -8,7 +8,7 @@
     <span aria-hidden="true" class="brand__mark"><span></span><span></span><span></span><span></span></span>
     <span class="brand__type">
         <strong><?php if ($brandCategory !== ''): ?><span class="brand__category"><?= e($brandCategory) ?></span><?php endif ?><span class="brand__name"><?= e($brandCategory !== '' ? 'Kubuś Puchatek' : $brandName) ?></span></strong>
-        <span>Grodzisk Mazowiecki</span>
+        <?php if ($brandCity !== ''): ?><span><?= e($brandCity) ?></span><?php endif ?>
     </span>
 </a>
 <button aria-controls="nav" aria-expanded="false" class="nav-toggle" type="button"><svg aria-hidden="true" class="icon icon--open" focusable="false" viewbox="0 0 24 24"><use href="#i-menu"></use></svg><svg aria-hidden="true" class="icon icon--close" focusable="false" viewbox="0 0 24 24"><use href="#i-close"></use></svg><span>Menu</span></button>

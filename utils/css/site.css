@@ -1,6 +1,53 @@
 html { scroll-padding-block-start:calc(var(--site-header-height, 6rem) + var(--s3)); }
 .sec--site-header { position:sticky; inset-block-start:0; }
 .sec--site-header.is-scrolled { box-shadow:0 1px 5px #202b251c; }
+:is([data-email], [data-phone]) { cursor:pointer; }
+:is(.page-copy, .about-page-copy, .notice-copy, .offer-copy) :is(a[data-email], a[data-phone], a[href^="mailto:"], a[href^="tel:"]) {
+  display:inline-block;
+  max-width:100%;
+  vertical-align:bottom;
+  overflow-wrap:anywhere;
+}
+@media (max-width:22rem) {
+  .contact-method--mail .contact-method__copy strong { font-size:.9375rem; }
+}
+:is(.email-mask, .phone-mask) {
+  display:inline-grid;
+  max-width:100%;
+  vertical-align:bottom;
+  align-items:center;
+  overflow-wrap:anywhere;
+}
+:is(.email-value, .phone-value) {
+  grid-area:1 / 1;
+  direction:rtl;
+  unicode-bidi:bidi-override;
+  line-break:anywhere;
+  text-align:left;
+  filter:blur(.28em);
+  user-select:none;
+}
+:is(.email-mask, .phone-mask)::after {
+  content:"Pokaż e-mail";
+  grid-area:1 / 1;
+  position:relative;
+  justify-self:center;
+  padding-inline:.55em;
+  border-radius:var(--r-sm);
+  background:var(--paper);
+  color:var(--ink);
+  font-size:.86em;
+  font-weight:700;
+}
+.phone-mask::after { content:"Pokaż numer"; font-size:.8em; padding-inline:.3em; }
+/* A readable fallback if the script is unavailable. */
+:is([data-email], [data-phone]):is(:focus, :hover) :is(.email-value, .phone-value) { filter:none; }
+:is([data-email], [data-phone]):is(:focus, :hover) :is(.email-mask, .phone-mask)::after { display:none; }
+html:not(.js) :is(.email-value, .phone-value) { white-space:nowrap; overflow-x:auto; }
+@media print {
+  :is(.email-value, .phone-value) { filter:none; }
+  :is(.email-mask, .phone-mask)::after { display:none; }
+}
 .sec--site-header .brand__category,
 .sec--site-header .brand__name { display:block; }
 .sec--site-header .brand__category { font-size:.75rem; letter-spacing:normal; }
@@ -51,7 +98,7 @@ html { scroll-padding-block-start:calc(var(--site-header-height, 6rem) + var(--s
 .page-banner h1 { max-width:26ch; overflow-wrap:anywhere; }
 .page-banner time { display:block; margin-top:.75rem; color:var(--muted); }
 .page-banner img { width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; border-radius:var(--r-md); }
-.crumbs { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:var(--s4); color:#49584d; font-size:.9rem; }
+.crumbs { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:var(--s4); color:#49584d; font-size:.9rem; overflow-wrap:anywhere; }
 .crumbs a { text-decoration:underline; text-underline-offset:.2em; }
 .page-main { padding-block:clamp(1.75rem,4vw,4rem); min-height:14rem; }
 .page-copy {
