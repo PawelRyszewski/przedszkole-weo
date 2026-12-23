@@ -17,14 +17,8 @@ final class KubusContactReferences
                 if ($value === '') { continue; }
                 if ($key === 'brand_name' && $value === ($settings[$key] ?? '')) { continue; }
                 if ($key === 'phone' || $key === 'mobile_phone') {
-                    $digits = ltrim(KubusContact::phoneNumber($value), '+');
-                    if (strlen($digits) < 7) { continue; }
-                    $prefix = '';
-                    if (strlen($digits) === 11 && str_starts_with($digits, '48')) {
-                        $digits = substr($digits, 2);
-                        $prefix = '(?:(?:\+|00)?48[ \x{a0}-]*)?';
-                    }
-                    $variants[] = '(?<!\d)' . $prefix . implode('[ \x{a0}-]*', str_split($digits)) . '(?!\d)';
+                    $pattern = KubusContact::phonePattern($value);
+                    if ($pattern !== '') { $variants[] = $pattern; }
                 } elseif ($key === 'bank_account') {
                     $variants[] = '(?<!\d)(?:PL\s*)?' . implode('[\s-]*', str_split(preg_replace('/\D/', '', $value))) . '(?!\d)';
                 } elseif ($key === 'address') {
@@ -64,7 +58,7 @@ final class KubusContactReferences
 
     public function html(string $html): string
     {
-        if (!$this->pattern || !preg_match($this->pattern, $html)) { return $html; }
+        if (!$this->pattern || !preg_match($this->pattern, html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8'))) { return $html; }
         $dom = new DOMDocument();
         $dom->loadHTML('<?xml encoding="UTF-8"><div>' . $html . '</div>', LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
         $root = $dom->getElementsByTagName('div')->item(0);

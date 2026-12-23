@@ -138,6 +138,19 @@ final class KubusContact
         return preg_replace('/^prywatne /u', '', $key);
     }
 
+    public static function phonePattern(string $value): string
+    {
+        $digits = ltrim(self::phoneNumber($value), '+');
+        if (strlen($digits) < 7) { return ''; }
+        $prefix = '(?:\+|00)?';
+        if (strlen($digits) === 11 && str_starts_with($digits, '48')) {
+            $digits = substr($digits, 2);
+            $prefix = '(?:(?:\+|00)?48[ \x{a0}-]*)?';
+        }
+        $area = '(?:\((?=\d{2,3}\)))?';
+        return '(?<!\d)' . $prefix . $area . implode('[ \x{a0}()-]*', str_split($digits)) . '(?!\d)';
+    }
+
     public static function phoneNumber(string $value): string
     {
         $digits = preg_replace('/\D/', '', $value);

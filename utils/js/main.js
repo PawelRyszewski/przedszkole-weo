@@ -1,17 +1,24 @@
 /* Progressive enhancement: anchor fallbacks and native details work without JS. */
 (() => {
   const root = document.documentElement;
-  document.querySelectorAll('a[data-email]').forEach(link => {
-    const mask = link.querySelector('.email-mask');
+  document.querySelectorAll('a[data-email], a[data-phone]').forEach(link => {
+    const phone = link.hasAttribute('data-phone');
+    const attr = phone ? 'data-phone' : 'data-email';
+    const mask = link.querySelector(phone ? '.phone-mask' : '.email-mask');
+    const reverse = text => [...text].reverse().join('');
     const reveal = () => {
-      if (!link.hasAttribute('data-email')) return;
-      const email = [...mask.textContent].reverse().join('');
-      mask.replaceWith(email);
-      const query = link.dataset.emailQuery;
-      link.href = 'mailto:' + email.replace(/[%?#]/g, encodeURIComponent)
-        + (query ? '?' + decodeURIComponent([...query].reverse().join('')) : '');
-      delete link.dataset.emailQuery;
-      for (const name of ['data-email', 'tabindex', 'role', 'aria-label']) link.removeAttribute(name);
+      if (!link.hasAttribute(attr)) return;
+      const value = reverse(mask.textContent);
+      mask.replaceWith(value);
+      if (phone) {
+        link.href = 'tel:' + reverse(link.dataset.phone);
+      } else {
+        const query = link.dataset.emailQuery;
+        link.href = 'mailto:' + value.replace(/[%?#]/g, encodeURIComponent)
+          + (query ? '?' + decodeURIComponent(reverse(query)) : '');
+        delete link.dataset.emailQuery;
+      }
+      for (const name of [attr, 'tabindex', 'role', 'aria-label']) link.removeAttribute(name);
     };
     link.addEventListener('pointerenter', event => {
       if (event.pointerType !== 'touch') reveal();
@@ -19,14 +26,14 @@
     link.addEventListener('focus', () => {
       if (link.matches(':focus-visible')) reveal();
     });
-    // On touch, the first tap reveals the address. A second tap opens the mail app.
+    // On touch, the first tap reveals the contact. A second tap follows the link.
     link.addEventListener('click', event => {
-      if (!link.hasAttribute('data-email')) return;
+      if (!link.hasAttribute(attr)) return;
       event.preventDefault();
       reveal();
     });
     link.addEventListener('keydown', event => {
-      if (link.hasAttribute('data-email') && (event.key === 'Enter' || event.key === ' ')) {
+      if (link.hasAttribute(attr) && (event.key === 'Enter' || event.key === ' ')) {
         event.preventDefault();
         reveal();
       }

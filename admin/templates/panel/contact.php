@@ -25,6 +25,21 @@ $value = fn($key) => $this->e($data[$key] ?? '');
         </div>
     </fieldset>
     <fieldset class="pt-panel kubus-fieldset">
+        <legend>Ochrona przed botami</legend>
+        <p class="pt-help">Zaznacz dane, które chcesz rozmyć. Odwiedzający odsłonią je po najechaniu, użyciu klawisza Tab lub dotknięciu.</p>
+        <div class="pt-columns">
+            <?php foreach (['protect_email' => 'Ukryj adresy e-mail', 'protect_phone' => 'Ukryj numery telefonów'] as $key => $label):
+                $enabled = $retry ? isset($data[$key]) : ($data[$key] ?? ($key === 'protect_email' ? '1' : '0')) === '1';
+            ?>
+                <label class="kubus-check pt-contact-option">
+                    <input type="checkbox" name="<?= $key ?>" value="1" <?= $enabled ? 'checked' : '' ?>>
+                    <?= $label ?>
+                </label>
+            <?php endforeach ?>
+        </div>
+        <input type="hidden" name="contact_protection" value="1">
+    </fieldset>
+    <fieldset class="pt-panel kubus-fieldset">
         <legend>Adres i dojazd</legend>
         <div class="pt-columns">
             <div>

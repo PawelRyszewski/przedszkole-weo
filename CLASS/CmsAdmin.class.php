@@ -45,7 +45,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261223-ustawienia';
+    public const VERSION = '20261223-ochrona-kontaktu';
     private const STAFF_PATH = '/kadra-pedagogiczna/kadra-pedagogiczna';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
@@ -1762,6 +1762,11 @@ class CmsAdmin
         }
         if ($values['map_url'] !== '' && (!str_starts_with($values['map_url'], 'https://') || !CmsContent::safeUrl($values['map_url']))) {
             throw new InvalidArgumentException('Link do mapy musi być poprawnym adresem HTTPS.');
+        }
+        if (isset($_POST['contact_protection'])) {
+            foreach (['protect_email', 'protect_phone'] as $key) {
+                $values[$key] = (string) $this->checked($key);
+            }
         }
         // Keep the original directory as a reference for copies in imported articles.
         if (!isset($this->settings['contact_sources'])) {

@@ -1,8 +1,8 @@
 html { scroll-padding-block-start:calc(var(--site-header-height, 6rem) + var(--s3)); }
 .sec--site-header { position:sticky; inset-block-start:0; }
 .sec--site-header.is-scrolled { box-shadow:0 1px 5px #202b251c; }
-[data-email] { cursor:pointer; }
-:is(.page-copy, .about-page-copy, .notice-copy, .offer-copy) :is(a[data-email], a[href^="mailto:"]) {
+:is([data-email], [data-phone]) { cursor:pointer; }
+:is(.page-copy, .about-page-copy, .notice-copy, .offer-copy) :is(a[data-email], a[data-phone], a[href^="mailto:"], a[href^="tel:"]) {
   display:inline-block;
   max-width:100%;
   vertical-align:bottom;
@@ -11,14 +11,14 @@ html { scroll-padding-block-start:calc(var(--site-header-height, 6rem) + var(--s
 @media (max-width:22rem) {
   .contact-method--mail .contact-method__copy strong { font-size:.9375rem; }
 }
-.email-mask {
+:is(.email-mask, .phone-mask) {
   display:inline-grid;
   max-width:100%;
   vertical-align:bottom;
   align-items:center;
   overflow-wrap:anywhere;
 }
-.email-value {
+:is(.email-value, .phone-value) {
   grid-area:1 / 1;
   direction:rtl;
   unicode-bidi:bidi-override;
@@ -27,7 +27,7 @@ html { scroll-padding-block-start:calc(var(--site-header-height, 6rem) + var(--s
   filter:blur(.28em);
   user-select:none;
 }
-.email-mask::after {
+:is(.email-mask, .phone-mask)::after {
   content:"Pokaż e-mail";
   grid-area:1 / 1;
   position:relative;
@@ -39,13 +39,14 @@ html { scroll-padding-block-start:calc(var(--site-header-height, 6rem) + var(--s
   font-size:.86em;
   font-weight:700;
 }
+.phone-mask::after { content:"Pokaż numer"; font-size:.8em; padding-inline:.3em; }
 /* A readable fallback if the script is unavailable. */
-[data-email]:is(:focus, :hover) .email-value { filter:none; }
-[data-email]:is(:focus, :hover) .email-mask::after { display:none; }
-html:not(.js) .email-value { white-space:nowrap; overflow-x:auto; }
+:is([data-email], [data-phone]):is(:focus, :hover) :is(.email-value, .phone-value) { filter:none; }
+:is([data-email], [data-phone]):is(:focus, :hover) :is(.email-mask, .phone-mask)::after { display:none; }
+html:not(.js) :is(.email-value, .phone-value) { white-space:nowrap; overflow-x:auto; }
 @media print {
-  .email-value { filter:none; }
-  .email-mask::after { display:none; }
+  :is(.email-value, .phone-value) { filter:none; }
+  :is(.email-mask, .phone-mask)::after { display:none; }
 }
 .sec--site-header .brand__category,
 .sec--site-header .brand__name { display:block; }

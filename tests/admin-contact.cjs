@@ -37,8 +37,10 @@ async function checkContact() {
     await widths();
     const original = await read();
     assert.equal(original.bank_account.replace(/\D/g, '').length, 26);
+    assert.equal(original.protect_email, '1');
+    assert.equal(original.protect_phone, undefined);
     const sample = { ...original, brand_name: 'Placówka testowa', address: 'ul. Przykładowa 1\n00-001 Miasto',
-      email: 'test+biuro@example.org', phone: '22 000 00 01', mobile_phone: '500 000 002',
+      email: 'test+biuro@example.org', phone: '(22) 000 00 01', mobile_phone: '+48 500-000-002',
       bank_account: '00111122223333444455556666', map_url: '' };
     try {
       assert.equal((await admin.request.post(url, { form: { ...sample, csrf: '' } })).status(), 403);
@@ -68,6 +70,43 @@ async function checkContact() {
       assert.equal(await site.locator('#rodo a[href^="mailto:"]').getAttribute('href'), 'mailto:' + sample.email);
       await site.goto(base + '/aktualnosci/734/maile/');
       assert.equal(await site.locator('main .email-value').textContent(), [...sample.email].reverse().join(''));
+      for (const [email, phone] of [[false, true], [true, true], [false, false], [true, false]]) {
+        await form.locator('[name=protect_email]').setChecked(email);
+        await form.locator('[name=protect_phone]').setChecked(phone);
+        await form.getByRole('button', { name: 'Zapisz ustawienia' }).click();
+        const flags = await read();
+        assert.equal(!!flags.protect_email, email);
+        assert.equal(!!flags.protect_phone, phone);
+        const response = await site.goto(base + '/kontakt');
+        const html = await response.text();
+        assert.equal(html.includes('mailto:'), !email);
+        assert.equal(html.includes(sample.email), !email);
+        assert.equal(html.includes('tel:'), !phone);
+        assert.equal(html.includes(sample.phone), !phone);
+        assert.equal(html.includes(sample.mobile_phone), !phone);
+        assert.equal(await site.locator('[data-phone]').count(), phone ? 4 : 0);
+        assert.equal(await site.locator('[data-email]').count(), email ? 2 : 0);
+        assert.equal(await site.locator('.contact-panel__account').innerText(), saved.bank_account);
+        if (phone) {
+          const first = site.locator('.contact-method--phone').first();
+          const second = site.locator('.contact-method--phone').last();
+          assert.match(await first.locator('.phone-value').evaluate(el => getComputedStyle(el).filter), /^blur\(/);
+          await first.hover();
+          assert.equal(await first.getAttribute('href'), 'tel:+48220000001');
+          await first.focus();
+          await site.keyboard.press('Tab');
+          assert.equal(await second.getAttribute('href'), 'tel:+48500000002');
+          await site.mouse.move(0, 0);
+          const foot = site.locator('#kontakt a').first();
+          await foot.tap();
+          assert.equal(await foot.getAttribute('href'), 'tel:+48220000001');
+          assert.equal(await foot.textContent(), sample.phone);
+        }
+        await site.goto(base + '/przedszkole');
+        assert.equal(await site.locator('#rodo [data-phone]').count(), Number(phone));
+        assert.equal(await site.locator('#rodo [data-email]').count(), Number(email));
+        assert.ok((await site.locator('#oplaty').textContent()).includes(saved.bank_account));
+      }
       await save({ ...sample, map_url: 'https://www.google.com/maps/dir/?api=1&destination=Test' });
       await site.goto(base + '/kontakt');
       assert.equal(await site.locator('#contact-route-destination').inputValue(), 'Test');

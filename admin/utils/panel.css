@@ -3250,7 +3250,28 @@ fieldset:not(.pt-panel) > legend:not(.pt-sr) {
 html:has(#contact-settings) { scroll-padding-block: 5rem 6rem; }
 #contact-settings .pt-columns > div { min-width: 0; }
 #contact-settings .pt-columns { row-gap: 0; }
+.pt-contact-option {
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+}
+.pt-contact-option:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
 #contact-settings .pt-form-actions .pt-button { min-height: 44px; }
+@media (max-width: 25rem) {
+  #contact-settings .kubus-fieldset { padding: 12px; }
+  #contact-settings :is(#brand_name, #bank_account) { padding-inline: 6px; }
+}
+@media (max-width: 22rem) {
+  #contact-settings #brand_name { font-size: .875rem; letter-spacing: -.02em; }
+}
 @media (max-width: 30rem) {
   #contact-settings .pt-form-actions { gap: 8px; }
   #contact-settings .pt-form-actions .pt-button { flex: 1 1 auto; padding-inline: 8px; }

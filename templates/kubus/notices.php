@@ -25,13 +25,14 @@ $noticeIcon = static function (array $notice) {
         <div class="parents-grid">
             <?php foreach ($notices as $notice):
                 $variant = KubusHome::noticeVariant($notice);
-                $content = CmsEmail::protectHtml($contacts->html(CmsContent::pdfLinks($notice['content'])));
+                $content = $links->protectHtml($contacts->html(CmsContent::pdfLinks($notice['content'])));
+                $noticeTitle = $contactText($notice['title']);
             ?>
                 <?php if ($variant === 'banner'): ?>
-                    <aside class="parents-strip"<?= $notice['title'] !== '' ? ' aria-label="' . e($notice['title']) . '"' : '' ?>>
+                    <aside class="parents-strip"<?= $noticeTitle !== '' ? ' aria-labelledby="notice-' . (int) $notice['id'] . '"' : '' ?>>
                         <?php $noticeIcon($notice) ?>
                         <div class="notice-copy">
-                            <?php if ($notice['title'] !== ''): ?><h3><?= e($notice['title']) ?></h3><?php endif ?>
+                            <?php if ($noticeTitle !== ''): ?><h3 id="notice-<?= (int) $notice['id'] ?>"><?= $noticeTitle ?></h3><?php endif ?>
                             <?= $content ?>
                         </div>
                     </aside>
@@ -46,7 +47,7 @@ $noticeIcon = static function (array $notice) {
                     <?php if ($tag !== '' || $hasIcon): ?>
                         <p class="pcard__tag<?= $tag === '' ? ' pcard__tag--icon' : '' ?>"><?php $noticeIcon($notice) ?><?= e($tag) ?></p>
                     <?php endif ?>
-                    <?php if ($notice['title'] !== ''): ?><h3><?= e($notice['title']) ?></h3><?php endif ?>
+                    <?php if ($noticeTitle !== ''): ?><h3><?= $noticeTitle ?></h3><?php endif ?>
                     <?php if ($notice['content'] !== ''): ?><div class="notice-copy"><?= $content ?></div><?php endif ?>
                 </article>
             <?php endforeach ?>

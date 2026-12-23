@@ -16,9 +16,9 @@
 <!-- /LAYERS:hero:back -->
 <div class="wrap sec__content">
 <div class="hero-copy">
-<h1><?= e($settings['hero_title']) ?></h1>
+<h1><?= $contactText($settings['hero_title'] ?? '') ?></h1>
 <span aria-hidden="true" class="hero-rays"><svg fill="none" viewbox="0 0 70 70"><path d="m47 12 19-4M36 28l17 11M19 38l9 18" stroke="currentColor" stroke-linecap="round" stroke-width="8"></path></svg></span>
-<p><?= e($settings['hero_lead']) ?></p>
+<p><?= $contactText($settings['hero_lead'] ?? '') ?></p>
 <a class="primary-button" href="/przedszkole">Poznaj nasze przedszkole <svg aria-hidden="true" class="icon" focusable="false" viewbox="0 0 24 24"><use href="#i-arrow"></use></svg></a>
 </div>
 </div>

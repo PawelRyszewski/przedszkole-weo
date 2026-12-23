@@ -415,3 +415,16 @@ Bez importu SQL i zmian konfiguracji. Adresy zapisane w CMS pozostają bez zmian
 4. W „Ustawieniach” sprawdź dane, w tym numer rachunku. Po zapisie sprawdź Kontakt, stopkę i opłaty w „O przedszkolu”.
 
 Nie ma importu SQL ani zmian konfiguracji. Nowe klucze w istniejącej tabeli ustawień zapisuje formularz.
+
+## Ustawienia i osobna ochrona e-maila oraz telefonów
+
+Lista zawiera też pliki poprzedniego kroku. Wystarczy wgrać aktualne wersje jeden raz.
+
+1. Wgraj `admin/utils/panel.css`, `utils/css/site.css` i `utils/js/main.js`.
+2. Wgraj `CLASS/KubusContact.class.php`, `CLASS/KubusContactReferences.class.php`, `CLASS/CmsContactLinks.class.php` i `admin/templates/panel/contact.php`.
+3. Wgraj `CLASS/CmsAdmin.class.php`, `admin/templates/panel/settings.php` i `admin/templates/panel/page-editor.php`.
+4. Podmień razem widoki publiczne `templates/kubus/layout.php`, `templates/kubus/header.php`, `templates/kubus/hero.php`, `templates/kubus/about.php`, `templates/kubus/contact-page-banner.php`, `templates/kubus/footer.php` i `templates/kubus/notices.php`. Używają wspólnej klasy i wymagają tej samej wersji.
+5. Po wgraniu całości usuń poprzedni plik `CLASS/CmsEmail.class.php`, jeśli występuje. Odśwież pamięć podręczną HTML, jeśli jest aktywna.
+6. W „Ustawieniach” nad „Kontami” sprawdź dane i wybierz, co maskować. Domyślnie e-mail jest ukryty, a numery telefonów widoczne. Na stronie Kontakt i w stopce sprawdź odsłanianie każdej pozycji osobno.
+
+Bez importu SQL i zmian konfiguracji. Przełączniki są zapisywane w istniejącej tabeli ustawień.

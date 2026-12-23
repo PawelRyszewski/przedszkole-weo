@@ -1,10 +1,12 @@
 <?php
-require_once dirname(__DIR__, 2) . '/CLASS/CmsEmail.class.php';
+require_once dirname(__DIR__, 2) . '/CLASS/CmsContactLinks.class.php';
 require_once dirname(__DIR__, 2) . '/CLASS/KubusContact.class.php';
 require_once dirname(__DIR__, 2) . '/CLASS/KubusContactReferences.class.php';
 $contacts = new KubusContactReferences($settings);
-$title = $contacts->text($title);
-$description = CmsEmail::description($contacts->text($description));
+$links = new CmsContactLinks($settings);
+$contactText = static fn(string $text) => $links->protectHtml(e($contacts->text($text)));
+$title = $links->description($contacts->text($title));
+$description = $links->description($contacts->text($description));
 $aboutPage = $canonicalPath === '/przedszkole';
 $offerPage = rtrim($canonicalPath, '/') === '/oferta-edukacyjna';
 $contactPage = rtrim($canonicalPath, '/') === '/kontakt';
@@ -16,11 +18,6 @@ $scheduleKey = $routinePage ? $routineKey
 $schedule = $routinePage ? $routine : ($scheduleKey ? KubusResources::schedule($settings, $scheduleKey) : null);
 $showSchedule = $schedule && KubusResources::scheduleVisible($scheduleKey, $schedule);
 $brandName = $settings['brand_name'] ?? 'Przedszkole Publiczne Kubuś Puchatek';
-if ($home) {
-    foreach (['about_title', 'about_summary', 'hero_title', 'hero_lead', 'recruitment'] as $field) {
-        if (isset($settings[$field])) { $settings[$field] = $contacts->text($settings[$field]); }
-    }
-}
 $brandCity = preg_match('/\b\d{2}-\d{3}\s+([^\r\n,]+)/u', $settings['address'] ?? '', $city) ? trim($city[1]) : '';
 $brandCategory = str_ends_with($brandName, ' Kubuś Puchatek') ? substr($brandName, 0, -strlen(' Kubuś Puchatek')) : '';
 $illustratedSection = match (rtrim($canonicalPath, '/')) {
@@ -35,9 +32,9 @@ $illustratedSection = match (rtrim($canonicalPath, '/')) {
 };
 if ($contactPage) {
     $contactCopy = KubusContact::content($page['content'], $settings);
-    $contactCopy['html'] = CmsEmail::protectHtml($contacts->html($contactCopy['html']));
+    $contactCopy['html'] = $links->protectHtml($contacts->html($contactCopy['html']));
 } elseif ($page && !$home) {
-    $page['content'] = CmsEmail::protectHtml($contacts->html($page['content']));
+    $page['content'] = $links->protectHtml($contacts->html($page['content']));
 }
 if ($offerPage) {
     require_once dirname(__DIR__, 2) . '/CLASS/KubusOffer.class.php';
@@ -68,10 +65,10 @@ if ($albumPage && $hero !== '' && (isset($galleryImages[$hero]) || str_contains(
 <?php if (!$indexable): ?><meta name="robots" content="noindex,follow"><?php endif ?>
 <link rel="icon" href="/utils/images/favicon.svg" type="image/svg+xml">
 <?php foreach (['base','layers','style','wow','site'] as $stylesheet): ?>
-<link rel="stylesheet" href="/utils/css/<?= $stylesheet ?>.css?v=<?= $stylesheet === 'site' ? '18' : ($stylesheet === 'style' ? '6' : '1') ?>">
+<link rel="stylesheet" href="/utils/css/<?= $stylesheet ?>.css?v=<?= $stylesheet === 'site' ? '19' : ($stylesheet === 'style' ? '6' : '1') ?>">
 <?php endforeach ?>
 <?php if ($home || $aboutPage || $showSchedule): ?><link rel="stylesheet" href="/utils/css/parent-resources.css?v=5"><?php endif ?>
-<script defer src="/utils/js/main.js?v=4"></script>
+<script defer src="/utils/js/main.js?v=5"></script>
 <script defer src="/utils/js/wow.js?v=1"></script>
 <?php if (($mealPage || ($home && KubusHome::enabled($settings, 'meal'))) && $menu['mode'] === 'table'): ?>
 <link rel="stylesheet" href="/utils/css/meal-week.css?v=1">
