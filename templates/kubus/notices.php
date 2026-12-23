@@ -31,7 +31,7 @@ $noticeIcon = static function (array $notice) {
                         <?php $noticeIcon($notice) ?>
                         <div class="notice-copy">
                             <?php if ($notice['title'] !== ''): ?><h3><?= e($notice['title']) ?></h3><?php endif ?>
-                            <?= CmsContent::pdfLinks($notice['content']) ?>
+                            <?= CmsEmail::protectHtml(CmsContent::pdfLinks($notice['content'])) ?>
                         </div>
                     </aside>
                     <?php continue ?>
@@ -46,7 +46,7 @@ $noticeIcon = static function (array $notice) {
                         <p class="pcard__tag<?= $tag === '' ? ' pcard__tag--icon' : '' ?>"><?php $noticeIcon($notice) ?><?= e($tag) ?></p>
                     <?php endif ?>
                     <?php if ($notice['title'] !== ''): ?><h3><?= e($notice['title']) ?></h3><?php endif ?>
-                    <?php if ($notice['content'] !== ''): ?><div class="notice-copy"><?= CmsContent::pdfLinks($notice['content']) ?></div><?php endif ?>
+                    <?php if ($notice['content'] !== ''): ?><div class="notice-copy"><?= CmsEmail::protectHtml(CmsContent::pdfLinks($notice['content'])) ?></div><?php endif ?>
                 </article>
             <?php endforeach ?>
         </div>

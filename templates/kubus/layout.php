@@ -1,4 +1,6 @@
 <?php
+require_once dirname(__DIR__, 2) . '/CLASS/CmsEmail.class.php';
+$description = CmsEmail::description($description);
 $aboutPage = $canonicalPath === '/przedszkole';
 $offerPage = rtrim($canonicalPath, '/') === '/oferta-edukacyjna';
 $contactPage = rtrim($canonicalPath, '/') === '/kontakt';
@@ -24,6 +26,9 @@ $illustratedSection = match (rtrim($canonicalPath, '/')) {
 if ($contactPage) {
     require_once dirname(__DIR__, 2) . '/CLASS/KubusContact.class.php';
     $contactCopy = KubusContact::content($page['content'], $settings);
+    $contactCopy['html'] = CmsEmail::protectHtml($contactCopy['html']);
+} elseif ($page && !$home) {
+    $page['content'] = CmsEmail::protectHtml($page['content']);
 }
 if ($offerPage) {
     require_once dirname(__DIR__, 2) . '/CLASS/KubusOffer.class.php';
@@ -54,10 +59,10 @@ if ($albumPage && $hero !== '' && (isset($galleryImages[$hero]) || str_contains(
 <?php if (!$indexable): ?><meta name="robots" content="noindex,follow"><?php endif ?>
 <link rel="icon" href="/utils/images/favicon.svg" type="image/svg+xml">
 <?php foreach (['base','layers','style','wow','site'] as $stylesheet): ?>
-<link rel="stylesheet" href="/utils/css/<?= $stylesheet ?>.css?v=<?= $stylesheet === 'site' ? '17' : ($stylesheet === 'style' ? '6' : '1') ?>">
+<link rel="stylesheet" href="/utils/css/<?= $stylesheet ?>.css?v=<?= $stylesheet === 'site' ? '18' : ($stylesheet === 'style' ? '6' : '1') ?>">
 <?php endforeach ?>
 <?php if ($home || $aboutPage || $showSchedule): ?><link rel="stylesheet" href="/utils/css/parent-resources.css?v=5"><?php endif ?>
-<script defer src="/utils/js/main.js?v=3"></script>
+<script defer src="/utils/js/main.js?v=4"></script>
 <script defer src="/utils/js/wow.js?v=1"></script>
 <?php if (($mealPage || ($home && KubusHome::enabled($settings, 'meal'))) && $menu['mode'] === 'table'): ?>
 <link rel="stylesheet" href="/utils/css/meal-week.css?v=1">

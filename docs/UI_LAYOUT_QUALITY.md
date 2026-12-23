@@ -23,6 +23,8 @@ Panel obsługuje osoba bez znajomości HTML i CSS, dlatego każdy ekran używa t
 
 ## Decyzje układu
 
+- Przycisk „Pokaż e-mail” odsłania tylko wybrany adres. Na telefonie pierwsze dotknięcie pokazuje tekst do skopiowania, drugie otwiera pocztę. Test `node tests/public-email.cjs` korzysta z lokalnej instalacji z danymi startowymi, `BASE_URL` i opcjonalnego `CHROMIUM_PATH`. Sprawdza źródło HTML, rozmycie, odsłanianie, klawiaturę, dotyk, wersję bez JS i stabilność wysokości karty na ekranach 320 do 1440 px. Przechwytuje kliknięcia bez uruchamiania klienta poczty.
+
 - Dwa przyciski procedur pod RODO mają po połowie dostępnej szerokości z uwzględnieniem odstępu. Przy jednym opublikowanym dokumencie przycisk zajmuje pełną szerokość. Na telefonie ikona i strzałka znajdują się nad etykietą, aby zostawić miejsce na długą nazwę.
 - Skrót „Procedury dla rodziców” w spisie treści „O przedszkolu” pojawia się przy co najmniej jednym dostępnym dokumencie. Spis treści zachowuje kolejność sekcji na stronie.
 

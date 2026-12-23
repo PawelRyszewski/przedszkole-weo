@@ -1,5 +1,9 @@
 # Zmiany
 
+## 2026-12-23
+
+- Stopka, Kontakt, treść podstron i karty ważnych informacji maskują adresy e-mail. PHP odwraca znaki, CSS odwraca je wizualnie i rozmywa, a skrypt po interakcji przywraca tekst do kopiowania oraz link pocztowy. Publiczny opis meta pomija adresy. Dodano test obsługi myszą, klawiaturą i dotykiem.
+
 ## 2026-12-22
 
 - W „Podstronach” dodano sortowanie po dacie i nazwie w obu kierunkach oraz daty przy tytułach. Wybrana kolejność zostaje przy filtrowaniu, zmianie liczby wyników, stronicowaniu i powrocie z edytora. Dopasowano pola do wąskich ekranów i rozszerzono testy listy.

@@ -112,6 +112,8 @@ Ilustrację Oferty wygenerowano w ImageGen 10.12.2026. Przedstawia stolik z drew
 
 Kontakt na `/kontakt` pokazuje dane z „Strona główna → Teksty i kontakt”. Starsza wersja może uzupełnić brakujące ustawienia z zapisanej treści podstrony. Numer konta pozostaje w treści CMS. Gdy adres w ustawieniach różni się od importowanego, trasa jest obliczana dla bieżącego adresu, chyba że podano osobny odnośnik do mapy. Zdjęcie ustawione w CMS zastępuje domyślną ilustrację.
 
+Adres e-mail wpisuj w panelu w zwykłej kolejności. `CmsEmail` odwraca go dopiero przy publicznym wyświetlaniu w stopce, w Kontakcie, w treści HTML podstron i kart ważnych informacji. Obejmuje również importowane odnośniki pocztowe i adresy wpisane jako tekst. Opis meta pomija adresy. Najechanie, fokus z klawiatury lub dotknięcie odsłania dany adres do końca wyświetlania strony. Dopiero wtedy powstaje link `mailto:`. Bez skryptu adres można odczytać po najechaniu lub ustawieniu fokusu. Maskowanie utrudnia proste automatyczne zbieranie adresów. Skrypt odwracający znaki lub symulujący interakcję może je odczytać.
+
 Ilustrację Kontaktu wygenerowano w ImageGen 10.12.2026. Przedstawia przykładową szatnię z drewnianą ławką i otwartymi drzwiami, w naturalnym świetle z brzoskwiniowymi akcentami.
 
 | Plik | Wymiary | SHA-256 |

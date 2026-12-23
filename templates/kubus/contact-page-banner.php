@@ -12,10 +12,10 @@ $illustration = [
             <?php if (!empty($page['content_short'])): ?><p class="family-hero__lead"><?= e($page['content_short']) ?></p><?php endif ?>
             <?php if ($contactCopy['methods']): ?>
             <address class="contact-methods" aria-label="Dane kontaktowe przedszkola">
-                <?php foreach ($contactCopy['methods'] as $method): ?>
-                <a class="contact-method contact-method--<?= e($method['icon']) ?>" href="<?= e($method['href']) ?>">
+                <?php foreach ($contactCopy['methods'] as $method): $mail = $method['icon'] === 'mail'; ?>
+                <a class="contact-method contact-method--<?= e($method['icon']) ?>" <?= $mail ? CmsEmail::TRIGGER : 'href="' . e($method['href']) . '"' ?>>
                     <span class="contact-method__mark" aria-hidden="true"><svg class="icon"><use href="#i-<?= e($method['icon']) ?>"></use></svg></span>
-                    <span class="contact-method__copy"><span><?= e($method['label']) ?></span><strong><?= e($method['value']) ?></strong></span>
+                    <span class="contact-method__copy"><span><?= e($method['label']) ?></span><strong><?= $mail ? CmsEmail::value($method['value']) : e($method['value']) ?></strong></span>
                 </a>
                 <?php endforeach ?>
             </address>

@@ -398,3 +398,11 @@ Aktualizacja nie usuwa profili ani zdjęć. Nie wymaga importu SQL ani zmian kon
 3. Odśwież „Podstrony”. Obok pola „Na stronie” wybierz kolejność w polu „Sortuj”. Sprawdź zmianę strony wyników i powrót z edytora. Przy pozycjach bez daty wpisu „Dodano” oznacza dzień dodania do CMS.
 
 Bez importu SQL i zmian konfiguracji. Nie trzeba usuwać żadnych plików.
+
+## Maskowanie publicznych adresów e-mail
+
+1. Wgraj nowy plik `CLASS/CmsEmail.class.php`, następnie `utils/css/site.css` i `utils/js/main.js`.
+2. Wgraj `templates/kubus/layout.php`, który ładuje klasę i nowe wersje zasobów. Następnie wgraj `templates/kubus/contact-page-banner.php`, `templates/kubus/footer.php` oraz `templates/kubus/notices.php`.
+3. Na stronie Kontakt sprawdź kartę i stopkę. Każdy adres odsłania się osobno po najechaniu, użyciu Tab lub dotknięciu. Przy aktywnej pamięci podręcznej HTML odśwież również zapisane wersje stron.
+
+Bez importu SQL i zmian konfiguracji. Adresy zapisane w CMS pozostają bez zmian.

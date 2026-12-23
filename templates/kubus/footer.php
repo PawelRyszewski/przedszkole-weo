@@ -7,14 +7,14 @@
 <?php
 $footerAddress = $settings['address'] ?? '';
 $footerPhones = array_unique(array_filter([$settings['phone'] ?? '', $settings['mobile_phone'] ?? '']));
-$footerEmail = $settings['email'] ?? '';
+$footerEmail = filter_var(trim($settings['email'] ?? ''), FILTER_VALIDATE_EMAIL);
 ?>
 <?php if ($footerAddress || $footerPhones || $footerEmail): ?>
 <address class="contact" id="kontakt">
     <span class="footer-heading">Kontakt</span>
     <?php if ($footerAddress): ?><p><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg><span><?= nl2br(e($footerAddress)) ?></span></p><?php endif ?>
     <?php foreach ($footerPhones as $footerPhone): ?><p><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg><a href="tel:<?= e(preg_replace('/[^+0-9]/', '', $footerPhone)) ?>"><?= e($footerPhone) ?></a></p><?php endforeach ?>
-    <?php if ($footerEmail): ?><p><svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg><a href="mailto:<?= e($footerEmail) ?>"><?= e($footerEmail) ?></a></p><?php endif ?>
+    <?php if ($footerEmail): ?><p><svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg><?= CmsEmail::link($footerEmail) ?></p><?php endif ?>
 </address>
 <?php endif ?></div><div class="footer-credit"><small>© <?= date("Y") ?> Przedszkole Kubuś Puchatek</small><span>Projekt i wykonanie <?php if ($home): ?><a href="https://weo.pl/" title="Strony na abonament"><img alt="WEO" height="24" src="/utils/images/weo.svg" width="72"/></a><?php else: ?><img alt="WEO" height="24" src="/utils/images/weo.svg" width="72"/><?php endif ?></span></div>
 </div>
