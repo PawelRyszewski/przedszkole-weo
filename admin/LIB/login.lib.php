@@ -12,16 +12,17 @@ if (isset($_POST['sign_in'])) {
     } else {
         $login = is_string($_POST['login'] ?? null) ? $_POST['login'] : '';
         $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
-        $stmt = DatabaseManager::getConnection()->prepare('SELECT password FROM users WHERE login=? LIMIT 1');
-        $stmt->execute([$login]);
-        $hash = $stmt->fetchColumn();
-        if (!$hash || !password_verify($password,$hash)) {
+        $wait = CmsAuth::signIn($login, $password);
+        if ($wait === 0) {
+            unset($_SESSION['login_csrf']);
+            header('Location: /admin/cms');exit;
+        }
+        if ($wait === null) {
             $smarty->assign('auth_error',true);
         } else {
-            session_regenerate_id(true);
-            $_SESSION['login']=$login;$_SESSION['logged_in']=true;
-            unset($_SESSION['captcha'],$_SESSION['login_csrf']);
-            header('Location: /admin/cms');exit;
+            http_response_code(429);
+            header('Retry-After: ' . $wait);
+            $smarty->assign('login_wait', CmsAuth::waitText($wait));
         }
     }
 }

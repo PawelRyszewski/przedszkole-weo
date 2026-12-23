@@ -365,7 +365,7 @@ Pełne pakiety `database/instalacja.sql` i `database/instalacja.sql.gz` służą
 2. Wgraj `admin/utils/panel.css`, a następnie `CLASS/KubusHome.class.php`, `CLASS/CmsAdmin.class.php`, `admin/templates/panel/home-notices.php`, `admin/templates/panel/notice-fields.php` i `templates/kubus/notices.php`.
 3. W **Strona główna → Ważne informacje → Edytuj kartę** ustaw okres widoczności i zapisz. Kartę obejmuje cały dzień wskazany jako data końcowa w czasie polskim.
 
-Pełne pakiety `database/instalacja.sql` i `database/instalacja.sql.gz` zawierają 15 tabel, w tym 1178 rekordów w `pages`, 4955 w `images`, 7 w `home_notices` i 29 w `settings`, w tym 11 znaczników migracji.
+Pełne pakiety `database/instalacja.sql` i `database/instalacja.sql.gz` zawierają 16 tabel, w tym 1178 rekordów w `pages`, 4955 w `images`, 7 w `home_notices` i 29 w `settings`, w tym 11 znaczników migracji.
 
 ## Zarządzanie kadrą w panelu
 
@@ -448,3 +448,16 @@ Bez importu SQL, usuwania plików i zmian konfiguracji. Pierwszy zapis z nowego 
 4. Odśwież panel. W „Ważnych informacjach” otwórz kartę fotografa. Sprawdź wygląd daty w edytorze i podglądzie. W nowej karcie wybierz „Wstaw datę” i sprawdź automatycznie dobrany dzień tygodnia.
 
 Bez importu SQL, usuwania plików i zmian konfiguracji. Aktualizacja korzysta z wtyczki dołączonej do istniejącej instalacji TinyMCE.
+
+## Limit prób logowania i sesje panelu
+
+Wgraj całość za jednym razem i do końca aktualizacji nie loguj się do panelu.
+
+1. Wykonaj eksport bazy, a potem zaimportuj w phpMyAdmin `database/aktualizacje/20261223-proby-logowania.sql`. Plik dodaje tabelę `login_attempts` i unieważnia niewykorzystane linki do zmiany hasła. Można go bezpiecznie zaimportować ponownie.
+2. Wgraj nowe klasy `CLASS/CmsThrottle.class.php` i `CLASS/CmsAuth.class.php`.
+3. Wgraj `admin/index.php`, następnie `admin/LIB/login.lib.php`, `admin/LIB/przypomnij-haslo.lib.php`, `admin/LIB/zmien-haslo.lib.php` i `admin/templates/login.tpl`.
+4. Wgraj `CLASS/CmsAdmin.class.php` i `admin/templates/panel/users.php`.
+5. Zaloguj się ponownie. Wszystkie wcześniejsze sesje wygasają jeden raz, a w miejsce niewykorzystanego linku do zmiany hasła można od razu zamówić nowy. W „Kontach” nie powinno być komunikatu o wyłączonym limicie.
+6. Sprawdź, czy serwer rozróżnia adresy odwiedzających. Na telefonie z internetem komórkowym wpisz 5 razy błędne hasło do swojego loginu, za szóstym razem pojawi się prośba o odczekanie. W tym czasie zaloguj się na komputerze w innej sieci. Jeśli komputer też każe czekać, hosting przekazuje aplikacji jeden wspólny adres i trzeba to zgłosić przed dalszym używaniem limitu.
+
+Bez zmian konfiguracji i usuwania plików. Bez importu SQL logowanie działa, ale limit jest wyłączony, o czym przypomina komunikat w „Kontach”.

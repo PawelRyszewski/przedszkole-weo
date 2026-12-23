@@ -1015,8 +1015,11 @@ class CmsAdmin
             $this->message = 'Konto ' . $login . ' utworzone. Przekaż hasło tej osobie bezpiecznym kanałem.';
         } elseif ($action === 'user_password' && $this->section === 'users') {
             $row = $this->existing('users', $id);
-            $this->execute('UPDATE users SET password=?,password_hash_link=NULL,hash_expire=NULL WHERE id=?', [password_hash($this->newPassword(), PASSWORD_DEFAULT), $id]);
-            $this->message = 'Hasło konta ' . $row['login'] . ' zmienione.';
+            $hash = password_hash($this->newPassword(), PASSWORD_DEFAULT);
+            $this->execute('UPDATE users SET password=?,password_hash_link=NULL,hash_expire=NULL WHERE id=?', [$hash, $id]);
+            // The new password ends every session of the account; keep only the one that changed it.
+            if ($id === $_SESSION['user_id']) { CmsAuth::openSession(['password' => $hash] + $row); }
+            $this->message = 'Hasło konta ' . $row['login'] . ' zmienione. Pozostałe sesje tego konta zostały zakończone.';
         } elseif ($action === 'user_delete' && $this->section === 'users') {
             $row = $this->existing('users', $id);
             if (hash_equals((string) $row['login'], (string) ($_SESSION['login'] ?? ''))) { throw new InvalidArgumentException('Nie możesz usunąć konta, na którym jesteś zalogowany.'); }

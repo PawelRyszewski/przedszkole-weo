@@ -2,6 +2,8 @@
 
 ## 2026-12-23
 
+- Logowanie do panelu ogranicza powtarzane próby. Po 5 błędach dla jednego loginu albo 20 z jednego adresu trzeba odczekać od 30 sekund do 15 minut. Zmiana lub reset hasła kończy pozostałe sesje konta, a usunięcie konta od razu odbiera dostęp. Link do zmiany hasła jest w bazie zapisany tylko jako skrót, a prośby o niego mają osobny limit. Nieznany login i błędne hasło dają odpowiedź w podobnym czasie. Dodano tabelę `login_attempts`, plik `20261223-proby-logowania.sql` i test `tests/admin-login.cjs`.
+- Aktualizacja bazy unieważnia linki do zmiany hasła wysłane przed wdrożeniem, więc nowy link można zamówić bez czekania.
 - Edytor kart „Ważnych informacji” ma przycisk „Wstaw datę”, kalendarz z podglądem oraz zmianę i usuwanie daty po kliknięciu kartki. Edytor, podgląd szablonu i strona główna korzystają ze wspólnego stylu. Zapis zachowuje wygląd także przy edycji dawnej karty fotografa. Rozszerzono testy edytora i zapisu.
 - „Ustawienia” mają pole „Godziny otwarcia”. Kontakt i stopka pokazują te same dni, godziny i wyjątki z ikoną zegara. Puste pole ukrywa oba bloki. Dodano testy zapisu, zachowania wierszy, obsługi błędów i usuwania godzin.
 - „Ustawienia” mają dwa niezależne przełączniki maskowania e-maili i telefonów. Rozszerzono ochronę o telefony w Kontakcie, stopce i treściach oraz o krótkie teksty strony głównej. Domyślnie ukryty jest tylko e-mail. Poprawiono odstępy na małych ekranach i dodano testy wszystkich kombinacji przełączników.
