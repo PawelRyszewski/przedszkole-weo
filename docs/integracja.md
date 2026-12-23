@@ -64,6 +64,10 @@ Trzy szablony tabeli odtwarzają tygodnie 12-16, 19-23 i 26-30 października 202
 
 Edycja kart na stronie głównej korzysta z istniejącego TinyMCE z uproszczonym paskiem. Dodatkowe ikony dostarcza Lucide 0.468.0 (licencja w `utils/vendor/lucide/`). Treść nieedytowanej karty zachowuje oryginalny HTML, również przy zmianie samego układu lub ikony.
 
+W sekcji **Strona główna → Ważne informacje** ustaw kursor w treści karty, wybierz „Wstaw datę”, wskaż dzień i zatwierdź. Na kartce pojawią się dzień miesiąca, polski skrót miesiąca i dzień tygodnia. Kliknij kartkę, aby zmienić albo usunąć datę. Po sprawdzeniu podglądu zapisz kartę. Daty wpisane w zwykłym tekście i okres widoczności pozostają niezależne.
+
+Data wydarzenia jest częścią treści w `home_notices.content`. Nowe kartki zapisują pełną datę w `data-event-date`. Przy zmianie starej kartki bez roku edytor wyświetla jej podgląd i czeka na wybór pełnej daty. TinyMCE używa dołączonej wtyczki `noneditable`, więc każdy element można zaznaczyć w całości. Filtr treści dopuszcza klasy kartki i jej opisu tylko przy zapisie „Ważnych informacji”.
+
 Grupa podstrony jest filtrem organizacyjnym panelu. Strona nadrzędna oraz publiczny adres pozostają niezależnymi ustawieniami.
 
 Statystyki zapisują wyłącznie dzienne sumy odsłon stron CMS, w strefie Europe/Warsaw. Pierwsze otwarcia wliczają się po instalacji tabeli. Licznik nie korzysta z danych użytkownika, cookies ani zewnętrznych usług.

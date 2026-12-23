@@ -45,7 +45,7 @@ class CmsAdmin
         'soundtrack_opus' => 'Utwór w formacie Opus', 'soundtrack_mp3' => 'Utwór w formacie MP3',
         'label_pl' => 'Nazwa po polsku', 'label_en' => 'Nazwa po angielsku', 'link' => 'Adres linku', 'target' => 'Co ma otwierać', 'menu' => 'Gdzie',
     ];
-    public const VERSION = '20261223-ochrona-kontaktu';
+    public const VERSION = '20261223-data-wydarzenia';
     private const STAFF_PATH = '/kadra-pedagogiczna/kadra-pedagogiczna';
     public const HIDDEN_ROUTES = ['home'];
     private const MAX_IMAGE_WIDTH = 1920;
@@ -1861,7 +1861,7 @@ class CmsAdmin
         $submittedContent = $this->text('notice_content', 22000);
         // Keep the original markup of imported cards when only their titles change.
         $contentUntouched = $notice && (($submittedContent === trim($notice['content'])) || ($_POST['notice_content_edited'] ?? '') === '0');
-        $content = $contentUntouched ? $notice['content'] : self::cleanHtml($submittedContent);
+        $content = $contentUntouched ? $notice['content'] : self::cleanHtml($submittedContent, true);
         if ($title === '' && $content === '') {
             throw new InvalidArgumentException('Wpisz tytuł lub treść karty.');
         }
@@ -2076,7 +2076,7 @@ class CmsAdmin
             if (is_file($file) && !@unlink($file)) { error_log('Cms media cleanup could not remove an unused generated file.'); }
         }
     }
-    public static function cleanHtml($html)
+    public static function cleanHtml($html, bool $notice = false)
     {
         $dom = new DOMDocument();
         $previous = libxml_use_internal_errors(true);
@@ -2108,6 +2108,12 @@ class CmsAdmin
                 if ($name === 'id' && $tag === 'h2') { $keep = (bool) preg_match('/^ob-[0-9]{1,2}$/D', $value); }
                 if ($name === 'class') { $keep = (bool) preg_match('/^(?:price-grid|table-wrap|price-table|aside|steps|num|btn|alt|urgent|services|card|primary-card|seo-article|pdf-subtitle|pdf-faq|pdf-faq-item|pdf-related|content-grid|content-card|source-copy|activity-list|activity|activity__by|facts|chip-list|pcard__lead|pcard__note)(?: (?:price-grid|table-wrap|price-table|aside|steps|num|btn|alt|urgent|services|card|primary-card|seo-article|pdf-subtitle|pdf-faq|pdf-faq-item|pdf-related|content-grid|content-card|source-copy|activity-list|activity|activity__by|facts|chip-list|pcard__lead|pcard__note))*$/D', $value); }
                 if ($name === 'href' && $tag === 'a') { $keep = (bool) preg_match('/^#[A-Za-z0-9_-]+$/D', $value) || (bool) CmsContent::safeUrl($value) || (bool) preg_match('/^tel:\+?[0-9]{7,16}$/D', $value) || (bool) preg_match('/^mailto:[a-z0-9._+\-]+@[a-z0-9.\-]+$/iD', $value); }
+                if ($notice && $tag === 'div') {
+                    if ($name === 'class' && in_array($value, ['pcard__date', 'pcard__body'], true)) { $keep = true; }
+                    if ($name === 'data-event-date' && $node->getAttribute('class') === 'pcard__date') {
+                        $keep = KubusHome::parseDate($value) !== null;
+                    }
+                }
                 if ($name === 'rel' && $tag === 'a') {
                     $tokens = array_values(array_unique(array_intersect(preg_split('/\s+/', strtolower($value)), ['nofollow','noopener','noreferrer'])));
                     $keep = count($tokens) > 0;

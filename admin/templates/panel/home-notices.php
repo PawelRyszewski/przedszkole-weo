@@ -96,3 +96,25 @@ $failedId = $failedSave ? filter_var($_POST['id'] ?? '0', FILTER_VALIDATE_INT) :
         <?php endforeach ?>
     </div>
 </section>
+
+<dialog id="notice-date-dialog" class="pt-picker pt-notice-date" aria-labelledby="notice-date-title">
+    <form method="dialog">
+        <div class="pt-picker-head">
+            <h2 id="notice-date-title">Data wydarzenia</h2>
+            <button type="button" class="pt-picker-close" aria-label="Zamknij"><?= $this->icon('x') ?></button>
+        </div>
+        <div class="pt-notice-date-body">
+            <div>
+                <label for="notice-event-date">Wybierz datę</label>
+                <input type="date" id="notice-event-date" required min="1000-01-01" max="9999-12-31" value="<?= $this->e($today) ?>" autofocus aria-describedby="notice-date-hint">
+                <p id="notice-date-hint" class="pt-help">Dzień tygodnia uzupełni się automatycznie. Daty w opisie i okres widoczności karty edytujesz osobno.</p>
+            </div>
+            <div class="pt-notice-date-sample" aria-live="polite"></div>
+        </div>
+        <div class="pt-picker-foot">
+            <button type="submit" class="pt-button pt-primary" value="save">Wstaw datę</button>
+            <button type="submit" class="pt-button pt-ghost" value="cancel" formnovalidate>Anuluj</button>
+            <button type="submit" class="pt-button pt-danger" value="remove" formnovalidate>Usuń datę</button>
+        </div>
+    </form>
+</dialog>

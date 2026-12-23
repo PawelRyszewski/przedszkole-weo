@@ -75,6 +75,106 @@ async function testNoticeDates(admin, home, settings) {
   }
 }
 
+async function testNoticeBadge(admin, home, settings) {
+  const title = 'Test kalendarza na karcie';
+  const dialog = admin.locator('#notice-date-dialog');
+  const input = dialog.getByLabel('Wybierz datę');
+  const editor = card => card.frameLocator('.tox-edit-area__iframe').locator('body');
+  const insert = card => card.getByRole('button', { name: 'Wstaw datę wydarzenia' }).click();
+  const apply = async date => {
+    await input.fill(date);
+    await dialog.locator('[value="save"]').click();
+    await dialog.waitFor({ state: 'hidden' });
+  };
+  const check = async (badge, labels) => {
+    await badge.first().locator('em').filter({ hasText: labels[2] }).waitFor();
+    assert.equal(await badge.count(), 1);
+    assert.deepEqual(await badge.locator('strong,span,em').allTextContents(), labels);
+    assert.equal(await badge.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(255, 202, 32)');
+  };
+  const submit = async button => {
+    const [response] = await Promise.all([admin.waitForNavigation(), button.click()]);
+    assert.equal(response.status(), 200);
+  };
+  await admin.goto(settings.href);
+  const photo = admin.getByRole('article', { name: 'Fotograf w przedszkolu', exact: true });
+  await photo.getByText('Edytuj kartę', { exact: true }).click();
+  const legacy = editor(photo).locator('.pcard__date');
+  await check(legacy, ['14', 'paź', 'środa']);
+  await legacy.click();
+  assert.equal(await input.inputValue(), '');
+  await dialog.getByRole('button', { name: 'Anuluj' }).click();
+  await check(legacy, ['14', 'paź', 'środa']);
+  await legacy.click();
+  await apply('2027-03-01');
+  await check(legacy, ['1', 'mar', 'poniedziałek']);
+  assert.match(await editor(photo).innerText(), /Zakup jest fakultatywny/);
+  await editor(photo).click();
+  await admin.keyboard.press('Control+a');
+  await admin.keyboard.press('Backspace');
+  await insert(photo);
+  await apply('2026-10-14');
+  await check(legacy, ['14', 'paź', 'środa']);
+  await admin.keyboard.type('Nowy opis');
+  assert.match(await editor(photo).innerText(), /Nowy opis/);
+
+  const card = admin.getByRole('article', { name: title, exact: true });
+  const live = home.locator('.pcard').filter({ has: home.getByRole('heading', { name: title, exact: true }) });
+  try {
+    const add = admin.locator('.kubus-note-add');
+    await add.getByText('Dodaj kartę', { exact: true }).click();
+    await add.getByLabel('Tytuł', { exact: true }).fill(title);
+    const body = editor(add);
+    await body.waitFor();
+    await insert(add);
+    await input.fill('2028-02-29');
+    await check(dialog.locator('.pcard__date'), ['29', 'lut', 'wtorek']);
+    await admin.keyboard.press('Escape');
+    assert.equal(await body.locator('.pcard__date').count(), 0);
+    await insert(add);
+    await apply('2026-10-14');
+    await body.locator('.pcard__date').waitFor();
+    await admin.keyboard.type('Opis spotkania');
+    await add.getByRole('button', { name: 'Podgląd szablonu' }).click();
+    const preview = add.frameLocator('[data-notice-preview-frame]');
+    await check(preview.locator('.pcard__date'), ['14', 'paź', 'środa']);
+    await add.getByRole('button', { name: 'Zamknij podgląd' }).click();
+    await submit(add.getByRole('button', { name: 'Zapisz nową kartę' }));
+    await home.reload();
+    const published = live.locator('.pcard__date');
+    await check(published, ['14', 'paź', 'środa']);
+    assert.equal(await published.getAttribute('data-event-date'), '2026-10-14');
+    assert.equal(await published.getAttribute('contenteditable'), null);
+    assert.match(await live.innerText(), /Opis spotkania/);
+    await card.getByText('Edytuj kartę', { exact: true }).click();
+    const badge = editor(card).locator('.pcard__date').first();
+    await badge.focus();
+    await admin.keyboard.press('Enter');
+    await dialog.waitFor();
+    assert.equal(await input.inputValue(), '2026-10-14');
+    await apply('2027-03-01');
+    assert.equal(await card.locator('[name="notice_visible_from"]').inputValue(), '');
+    assert.equal(await card.locator('[name="notice_visible_to"]').inputValue(), '');
+    await submit(card.getByRole('button', { name: 'Zapisz kartę' }));
+    await home.reload();
+    await check(published, ['1', 'mar', 'poniedziałek']);
+    await card.getByText('Edytuj kartę', { exact: true }).click();
+    await badge.click();
+    await dialog.getByRole('button', { name: 'Usuń datę' }).click();
+    await badge.waitFor({ state: 'detached' });
+    await submit(card.getByRole('button', { name: 'Zapisz kartę' }));
+    await home.reload();
+    assert.equal(await published.count(), 0);
+    assert.match(await live.innerText(), /Opis spotkania/);
+  } finally {
+    await admin.goto(settings.href);
+    if (await card.count()) {
+      await card.getByText('Usuń kartę', { exact: true }).click();
+      await submit(card.getByRole('button', { name: 'Potwierdź usunięcie' }));
+    }
+  }
+}
+
 async function testNotices() {
   const base = new URL(process.env.BASE_URL || 'http://127.0.0.1:3000');
   assert.ok(['127.0.0.1', 'localhost'].includes(base.hostname), 'Use a local test installation');
@@ -82,6 +182,7 @@ async function testNotices() {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   try {
     const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
+    await context.route('**/*', route => route.request().url().startsWith(base.href) ? route.continue() : route.abort());
     await context.addCookies([{ name: 'PHPSESSID', value: process.env.CMS_SESSION_ID, url: base.href }]);
     const admin = await context.newPage();
     const home = await context.newPage();
@@ -164,6 +265,7 @@ async function testNotices() {
       assert.equal(response.status(), 200, 'Restore the initial announcement order');
     }
     await testNoticeDates(admin, home, settings);
+    await testNoticeBadge(admin, home, settings);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

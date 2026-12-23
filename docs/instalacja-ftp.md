@@ -439,3 +439,12 @@ Aktualizacja zakłada działającą zakładkę „Ustawienia” z przełącznika
 4. W „Ustawieniach” sprawdź godziny i wyjątki w sekcji „Dane kontaktowe”. Jeśli pole jest puste po zmianie opisu „O przedszkolu”, uzupełnij je. Po zapisaniu sprawdź kartę na stronie Kontakt oraz stopkę. Wyczyszczenie i zapisanie pola ukrywa godziny w obu miejscach.
 
 Bez importu SQL, usuwania plików i zmian konfiguracji. Pierwszy zapis z nowego formularza dodaje klucz `opening_hours` w tabeli `settings`.
+
+## Kartka z datą w edytorze „Ważnych informacji”
+
+1. Wgraj nowy wspólny arkusz `utils/css/notice-date.css`, a następnie `admin/utils/panel.css` i `admin/utils/panel.js`.
+2. Wgraj `templates/kubus/layout.php`, a następnie `utils/css/style.css`. Reguły wyświetlania kartki są teraz we wspólnym arkuszu.
+3. Wgraj kolejno `CLASS/KubusHome.class.php`, `CLASS/CmsAdmin.class.php`, `admin/templates/panel/layout.php`, `admin/templates/panel/home-notices.php` i `admin/templates/panel/notice-fields.php`.
+4. Odśwież panel. W „Ważnych informacjach” otwórz kartę fotografa. Sprawdź wygląd daty w edytorze i podglądzie. W nowej karcie wybierz „Wstaw datę” i sprawdź automatycznie dobrany dzień tygodnia.
+
+Bez importu SQL, usuwania plików i zmian konfiguracji. Aktualizacja korzysta z wtyczki dołączonej do istniejącej instalacji TinyMCE.

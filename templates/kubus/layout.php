@@ -66,8 +66,9 @@ if ($albumPage && $hero !== '' && (isset($galleryImages[$hero]) || str_contains(
 <?php if (!$indexable): ?><meta name="robots" content="noindex,follow"><?php endif ?>
 <link rel="icon" href="/utils/images/favicon.svg" type="image/svg+xml">
 <?php foreach (['base','layers','style','wow','site'] as $stylesheet): ?>
-<link rel="stylesheet" href="/utils/css/<?= $stylesheet ?>.css?v=<?= $stylesheet === 'site' ? '20' : ($stylesheet === 'style' ? '6' : '1') ?>">
+<link rel="stylesheet" href="/utils/css/<?= $stylesheet ?>.css?v=<?= $stylesheet === 'site' ? '20' : ($stylesheet === 'style' ? '7' : '1') ?>">
 <?php endforeach ?>
+<?php if ($home): ?><link rel="stylesheet" href="/utils/css/notice-date.css?v=1"><?php endif ?>
 <?php if ($home || $aboutPage || $showSchedule): ?><link rel="stylesheet" href="/utils/css/parent-resources.css?v=5"><?php endif ?>
 <script defer src="/utils/js/main.js?v=5"></script>
 <script defer src="/utils/js/wow.js?v=1"></script>

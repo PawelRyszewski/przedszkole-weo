@@ -3117,6 +3117,34 @@ button.pt-eye:disabled {
   max-width: 100%;
   white-space: normal;
 }
+.pt-notice-date {
+  width: min(31rem, calc(100% - 1.5rem));
+  height: fit-content;
+  max-height: calc(100dvh - 1.5rem);
+  overflow: auto;
+  border: 1px solid var(--line-strong);
+}
+.pt-notice-date .pt-picker-head { align-items: center; }
+.pt-notice-date-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+.pt-notice-date-body > div:first-child { flex: 1 1 14rem; min-width: 0; }
+.pt-notice-date-body input[type="date"] { margin-bottom: .6rem; min-width: 0; }
+.pt-notice-date-body .pt-help { margin: 0; }
+.pt-notice-date-sample {
+  display: grid;
+  place-items: center;
+  flex: 1 1 8rem;
+  min-width: 0;
+  min-height: 8rem;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.pt-notice-date .pt-button { flex: 1 1 auto; padding-inline: .75rem; white-space: normal; }
 .pt-notice-template-preview {
   width: min(47rem, calc(100% - 1.5rem));
   height: fit-content;

@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+- Edytor kart „Ważnych informacji” ma przycisk „Wstaw datę”, kalendarz z podglądem oraz zmianę i usuwanie daty po kliknięciu kartki. Edytor, podgląd szablonu i strona główna korzystają ze wspólnego stylu. Zapis zachowuje wygląd także przy edycji dawnej karty fotografa. Rozszerzono testy edytora i zapisu.
 - „Ustawienia” mają pole „Godziny otwarcia”. Kontakt i stopka pokazują te same dni, godziny i wyjątki z ikoną zegara. Puste pole ukrywa oba bloki. Dodano testy zapisu, zachowania wierszy, obsługi błędów i usuwania godzin.
 - „Ustawienia” mają dwa niezależne przełączniki maskowania e-maili i telefonów. Rozszerzono ochronę o telefony w Kontakcie, stopce i treściach oraz o krótkie teksty strony głównej. Domyślnie ukryty jest tylko e-mail. Poprawiono odstępy na małych ekranach i dodano testy wszystkich kombinacji przełączników.
 - Nowa zakładka „Ustawienia” nad „Kontami” skupia nazwę placówki, adres, telefony, e-mail, numer rachunku i link do mapy. Zapis strony głównej pomija te pola. Stopka, Kontakt i rozpoznane kopie danych w treści korzystają z nowych wartości. Dodano test zapisu, kontroli danych i czyszczenia pól.
