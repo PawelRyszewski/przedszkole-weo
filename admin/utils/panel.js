@@ -1305,6 +1305,106 @@ if (descriptionEditor && window.tinymce) {
   });
 }
 
+// The event date belongs to the text. It never schedules publication of the card.
+const noticeDateDialog = document.getElementById("notice-date-dialog");
+function editNoticeDate(editor, badge = null) {
+  const dialog = noticeDateDialog;
+  if (dialog.open) return;
+  const bookmark = editor.selection.getBookmark(2, true);
+  const input = dialog.querySelector("#notice-event-date");
+  const preview = dialog.querySelector(".pt-notice-date-sample");
+  const save = dialog.querySelector('[value="save"]');
+  save.textContent = badge ? "Zmień datę" : "Wstaw datę";
+  dialog.querySelector('[value="remove"]').hidden = !badge;
+  // Imported dates have no year. Show their existing labels until a full date is chosen.
+  input.value = badge ? badge.dataset.eventDate || "" : input.defaultValue;
+  const render = () => {
+    const date = input.valueAsDate;
+    const valid = date && input.validity.valid;
+    const sample = document.createElement("div");
+    sample.className = "pcard__date";
+    const format = (options) => date.toLocaleDateString("pl-PL", { timeZone: "UTC", ...options });
+    if (valid) {
+      sample.dataset.eventDate = input.value;
+      sample.title = format({ dateStyle: "full" });
+    }
+    const labels = valid ? [date.getUTCDate(), format({month: "short"}), format({weekday: "long"})] : [];
+    for (const [index, tag] of ["strong", "span", "em"].entries()) {
+      const part = document.createElement(tag);
+      part.textContent = labels[index] ?? badge?.querySelector(tag)?.textContent ?? "";
+      sample.append(part);
+    }
+    preview.replaceChildren(valid || badge ? sample : "Wybierz datę");
+  };
+  input.oninput = render;
+  render();
+  dialog.returnValue = "";
+  dialog.querySelector(".pt-picker-close").onclick = () => dialog.close("cancel");
+  dialog.onclose = () => {
+    input.oninput = null;
+    dialog.onclose = null;
+    const action = dialog.returnValue;
+    if (editor.removed) return;
+    editor.focus();
+    editor.selection.moveToBookmark(bookmark);
+    if (action !== "save" && action !== "remove") return;
+    editor.undoManager.transact(() => {
+      if (badge) editor.selection.select(badge);
+      if (action === "remove") {
+        editor.execCommand("Delete");
+        return;
+      }
+      editor.insertContent(preview.firstElementChild.outerHTML);
+      // TinyMCE selects a noneditable block at the end of a draft. Leave room to type after it.
+      const selected = editor.selection.getNode();
+      if (selected.matches(".pcard__date")) {
+        let next = selected.nextElementSibling;
+        if (!next || next.matches('[data-mce-bogus="all"]')) {
+          next = editor.dom.create("p", {}, '<br data-mce-bogus="1">');
+          selected.after(next);
+        }
+        editor.selection.setCursorLocation(next, 0);
+      }
+    });
+    editor.nodeChanged();
+  };
+  dialog.showModal();
+}
+
+function setupNoticeDate(editor) {
+  if (!noticeDateDialog?.showModal) return;
+  editor.on("PreInit", () => {
+    editor.parser.addAttributeFilter("class", (nodes) => {
+      for (const node of nodes) {
+        if (node.attr("class") !== "pcard__date") continue;
+        node.attr("aria-hidden", null);
+        node.attr("tabindex", "0");
+        node.attr("role", "button");
+        node.attr("aria-label", "Zmień lub usuń datę wydarzenia");
+      }
+    });
+    editor.serializer.addAttributeFilter("class", (nodes) => {
+      for (const node of nodes) {
+        if (node.attr("class") !== "pcard__date") continue;
+        for (const name of ["tabindex", "role", "aria-label"]) node.attr(name, null);
+      }
+    });
+  });
+  editor.ui.registry.addIcon("notice-calendar", '<img src="/utils/vendor/lucide/calendar-days.svg" width="20" height="20" alt="">');
+  editor.ui.registry.addButton("noticedate", {
+    text: "Wstaw datę",
+    icon: "notice-calendar",
+    tooltip: "Wstaw datę wydarzenia",
+    onAction: () => editNoticeDate(editor),
+  });
+  editor.on("click tap keydown", (event) => {
+    const badge = event.target.closest?.(".pcard__date");
+    if (!badge || (event.type === "keydown" && !["Enter", " "].includes(event.key))) return;
+    event.preventDefault();
+    editNoticeDate(editor, badge);
+  });
+}
+
 document.querySelectorAll("[data-notice-editor]").forEach((area) => {
   const form = area.form;
   const details = form.closest("details");
@@ -1324,8 +1424,9 @@ document.querySelectorAll("[data-notice-editor]").forEach((area) => {
     frame.srcdoc = `<!doctype html><html lang="pl"><meta charset="utf-8">
         <link rel="stylesheet" href="/utils/css/base.css">
         <link rel="stylesheet" href="/utils/css/layers.css">
-        <link rel="stylesheet" href="/utils/css/style.css?v=3">
-        <link rel="stylesheet" href="/utils/css/site.css?v=11">
+        <link rel="stylesheet" href="/utils/css/style.css?v=7">
+        <link rel="stylesheet" href="/utils/css/site.css?v=20">
+        <link rel="stylesheet" href="/utils/css/notice-date.css?v=1">
         <style>
           body{margin:0;padding:clamp(.65rem,3vw,1.25rem);min-height:0;background:transparent;overflow-wrap:anywhere}
           .parents-grid{justify-content:center}
@@ -1337,7 +1438,7 @@ document.querySelectorAll("[data-notice-editor]").forEach((area) => {
         </style>
         <div id="preview-stage"><article id="preview-card">
           <div class="pcard__tag pcard__tag--icon" id="preview-icon"><img class="icon" alt="" width="24" height="24"></div>
-          <div id="preview-copy" class="notice-copy"><h3 id="preview-title"></h3><div id="preview-content"></div></div>
+          <div id="preview-copy" class="notice-copy"><h3 id="preview-title"></h3><div id="preview-content" class="notice-copy"></div></div>
         </article></div></html>`;
   };
   const updatePreview = () => {
@@ -1369,7 +1470,7 @@ document.querySelectorAll("[data-notice-editor]").forEach((area) => {
         node.replaceWith(...node.childNodes);
         return;
       }
-      const classes = Array.from(node.classList).filter(name => ["pcard__lead", "pcard__note", "activity-list", "activity", "activity__by", "facts", "chip-list"].includes(name));
+      const classes = Array.from(node.classList).filter(name => ["pcard__date", "pcard__body", "pcard__lead", "pcard__note", "activity-list", "activity", "activity__by", "facts", "chip-list"].includes(name));
       Array.from(node.attributes).forEach(({name}) => node.removeAttribute(name));
       if (classes.length) node.className = classes.join(" ");
     });
@@ -1404,7 +1505,14 @@ document.querySelectorAll("[data-notice-editor]").forEach((area) => {
     window.tinymce.init({
       ...simpleEditorOptions,
       target: area,
+      height: 330,
+      plugins: simpleEditorOptions.plugins + " noneditable",
+      noneditable_noneditable_class: "pcard__date",
+      extended_valid_elements: "span[class|style]",
+      content_css: ["default", "/utils/css/notice-date.css?v=1"],
+      toolbar: "noticedate | " + simpleEditorOptions.toolbar,
       setup(editor) {
+        setupNoticeDate(editor);
         editor.on("init", () => {
           richText = editor;
           initialContent ??= editor.getContent();

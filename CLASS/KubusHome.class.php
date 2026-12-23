@@ -180,7 +180,7 @@ final class KubusHome
         return $date->format('j') . ' ' . $months[(int) $date->format('n')] . ' ' . $date->format('Y');
     }
 
-    private static function parseDate($value): ?DateTimeImmutable
+    public static function parseDate($value): ?DateTimeImmutable
     {
         if (!is_string($value) || !preg_match('/^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}$/D', $value)) {
             return null;

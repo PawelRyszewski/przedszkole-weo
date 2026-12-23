@@ -1,0 +1,14 @@
+/* Shared by the announcement, editor and previews. */
+.pcard__date { display:grid; justify-items:center; align-content:center; box-sizing:border-box; width:fit-content; min-width:min(100%,5.5rem); max-width:100%; overflow-wrap:anywhere; min-height:6rem; padding:.6rem .5rem; border-radius:1rem; background:var(--yellow,#ffca20); color:#202b25; font:1rem/1 var(--f,'Nunito Sans','Segoe UI',Arial,sans-serif); box-shadow:0 .5rem 1rem -.6rem #c9950099; rotate:-3deg; }
+.pcard__date strong { font-size:2.5rem; font-weight:850; letter-spacing:-.04em; }
+.pcard__date span { font-size:1.05rem; font-weight:800; margin-top:.15rem; }
+.pcard__date em { font-style:normal; font-size:.8rem; font-weight:700; margin-top:.35rem; padding:.15rem .45rem; border-radius:1rem; background:#ffffffa6; }
+
+.mce-content-body .pcard__date { cursor:pointer; margin:.5rem .25rem 1rem; }
+.mce-content-body .pcard__date:is(:hover, :focus-visible) { outline:2px solid #315b34; outline-offset:3px; }
+@media (max-width:40rem) {
+  .notice-copy .pcard__date { display:flex; flex-wrap:wrap; align-items:baseline; gap:.45rem; min-height:0; padding:.55rem .9rem; rotate:-2deg; }
+  .notice-copy .pcard__date strong { font-size:1.75rem; }
+  .notice-copy .pcard__date :is(span, em) { margin:0; }
+}
+@media (forced-colors:active) { .pcard__date { border:1px solid CanvasText; } }

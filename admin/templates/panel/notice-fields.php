@@ -52,6 +52,7 @@ $chosenLayout = $noticeValue('notice_layout', 'layout', 'auto');
     <label for="notice-content-<?= $id ?>">Treść</label>
     <input type="hidden" name="notice_content_edited" value="1">
     <textarea id="notice-content-<?= $id ?>" name="notice_content" rows="5" maxlength="22000" data-notice-editor><?= $this->e($noticeValue('notice_content', 'content')) ?></textarea>
+    <p class="pt-help pt-help-tight">Użyj przycisku „Wstaw datę”, aby dodać żółtą kartkę z kalendarza. Kliknij kartkę, aby zmienić lub usunąć datę.</p>
 </div>
 
 <?php

@@ -306,12 +306,6 @@ html:not(.js) .dialog-header form { display:none; }
 .pcard--media      { --tone:#1f5e7a; --bg:#fff;    --edge:var(--line); }
 .pcard--health::before { content:''; position:absolute; left:0; top:1.25rem; bottom:1.25rem; width:.3rem; border-radius:0 1rem 1rem 0; background:#ff8980; }
 
-/* data wydarzenia — kartka z kalendarza */
-.pcard__date { display:grid; justify-items:center; align-content:center; width:5.5rem; min-height:6rem; padding:.6rem .5rem; border-radius:var(--r-md); background:var(--yellow); color:var(--ink); line-height:1; box-shadow:0 .5rem 1rem -.6rem #c9950099; rotate:-3deg; }
-.pcard__date strong { font-size:2.5rem; font-weight:850; letter-spacing:-.04em; }
-.pcard__date span { font-size:1.05rem; font-weight:800; margin-top:.15rem; }
-.pcard__date em { font-style:normal; font-size:.8rem; font-weight:700; margin-top:.35rem; padding:.15rem .45rem; border-radius:1rem; background:#ffffffa6; }
-
 /* zajęcia dodatkowe */
 .activity-list { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:var(--s4); margin-top:var(--s4); }
 .activity { display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:var(--s4); align-items:center; padding:var(--s5); border-radius:var(--r-md); background:#fff; border:1px solid #d3ecf6; min-width:0; }
@@ -343,14 +337,11 @@ html:not(.js) .dialog-header form { display:none; }
 @media (max-width:40rem) {
   .parents-grid { --card-width:100%; --card-gap:var(--s4); }
   .pcard--event { flex-direction:column; }
-  .pcard__date { grid-template-columns:auto auto auto; align-items:baseline; gap:.45rem; width:auto; min-height:0; justify-self:start; padding:.55rem .9rem; rotate:-2deg; }
-  .pcard__date strong { font-size:1.75rem; }
-  .pcard__date span,.pcard__date em { margin:0; }
   .activity-list { grid-template-columns:1fr; }
   .activity { padding:var(--s4); }
   .parents-strip { padding:var(--s4); }
 }
-@media (forced-colors: active) { .pcard,.pcard__date,.activity,.facts>div,.chip-list li,.parents-strip,.pcard__tag { border:1px solid CanvasText; } }
+@media (forced-colors: active) { .pcard,.activity,.facts>div,.chip-list li,.parents-strip,.pcard__tag { border:1px solid CanvasText; } }
 @media print { .sec--parents { break-inside:avoid-page; } .pcard { break-inside:avoid; } }
 
 

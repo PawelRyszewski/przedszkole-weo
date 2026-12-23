@@ -25,6 +25,7 @@ if ($this->section === 'staff' && !$this->editing && $this->staffPage) {
 <link rel="icon" href="/utils/images/favicon.svg" type="image/svg+xml">
 <script>document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="/admin/utils/panel.css?v=<?= self::VERSION ?>">
+<?php if ($this->section === 'settings'): ?><link rel="stylesheet" href="/utils/css/notice-date.css?v=1"><?php endif ?>
 <?php if (in_array($this->section, ['media', 'galleries'], true)): ?><link rel="stylesheet" href="/admin/utils/library.css?v=<?= self::VERSION ?>"><?php endif ?>
 <?php if ($this->section === 'meals'): ?>
 <link rel="stylesheet" href="/utils/css/meal-week.css?v=1">
