@@ -193,3 +193,7 @@
 ### Prefiks __Host- dla ciasteczka sesji panelu
 
 - Na połączeniu HTTPS ciasteczko sesji panelu nazywa się `__Host-weoadmin` (Secure, path=/, bez domeny), co wiąże je z jednym hostem. Lokalny HTTP zachowuje domyślną nazwę.
+
+### Usunięcie nieużywanych metod SQL z DatabaseManager
+
+- `DatabaseManager` został ograniczony do fabryki połączenia PDO. Usunięto nieużywane w kodzie witryny metody sklejające zapytania z nazwy tabeli i warunku (`selectSql`, `selectSqlGroup`, `selectSqlGroupAndCountRows`, `updateSql`, `deleteSql`, `insertSql`, `incrementValue`), aby nie kusiły do budowania zapytań z danych.

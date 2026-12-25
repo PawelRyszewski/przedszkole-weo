@@ -469,3 +469,7 @@ Wgraj najpierw nowy plik `CLASS/CmsSecurityHeaders.class.php`, a następnie `boo
 ## Aktualizacja ciasteczka sesji panelu
 
 Wgraj `admin/CLASS/LegacyRequestGuard.class.php`. Po wgraniu zalogowani administratorzy zalogują się ponownie, bo zmienia się nazwa ciasteczka sesji na HTTPS. Zmiana nie wymaga importu SQL ani zmiany konfiguracji.
+
+## Aktualizacja DatabaseManager
+
+Wgraj `CLASS/DatabaseManager.class.php`. Zmiana usuwa nieużywane metody pomocnicze i nie wymaga importu SQL ani zmiany konfiguracji.
