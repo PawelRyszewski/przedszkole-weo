@@ -189,3 +189,7 @@
 
 - Wspólna klasa `CmsSecurityHeaders` wysyła na całej stronie i w panelu nagłówki X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Cross-Origin-Opener-Policy i Permissions-Policy.
 - Strona publiczna dodaje politykę bezpieczeństwa treści (CSP) z jednorazowym identyfikatorem (nonce) dla jedynego skryptu wbudowanego, bez `unsafe-inline` dla skryptów. Panel nie wysyła CSP, aby zachować działanie edytora treści.
+
+### Prefiks __Host- dla ciasteczka sesji panelu
+
+- Na połączeniu HTTPS ciasteczko sesji panelu nazywa się `__Host-weoadmin` (Secure, path=/, bez domeny), co wiąże je z jednym hostem. Lokalny HTTP zachowuje domyślną nazwę.

@@ -11,6 +11,11 @@ class LegacyRequestGuard
             ini_set('session.gc_maxlifetime', '14400');
             $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
                 || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+            // The __Host- prefix needs Secure, path / and no domain, so use it only over HTTPS;
+            // plain HTTP (local development) keeps the default name.
+            if ($secure) {
+                session_name('__Host-weoadmin');
+            }
             session_set_cookie_params(['lifetime'=>14400,'path'=>'/','secure'=>$secure,'httponly'=>true,'samesite'=>'Lax']);
             session_start();
         }

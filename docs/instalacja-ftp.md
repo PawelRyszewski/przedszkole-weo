@@ -465,3 +465,7 @@ Bez zmian konfiguracji i usuwania plików. Bez importu SQL logowanie działa, al
 ## Aktualizacja nagłówków bezpieczeństwa
 
 Wgraj najpierw nowy plik `CLASS/CmsSecurityHeaders.class.php`, a następnie `bootstrap.php`, `index.php`, `admin/CLASS/LegacyRequestGuard.class.php` i `templates/kubus/layout.php`. Sprawdź w przeglądarce stronę główną, galerię, `/kontakt` z mapą i film, a w panelu edytor treści. Zmiana nie wymaga importu SQL ani zmiany konfiguracji.
+
+## Aktualizacja ciasteczka sesji panelu
+
+Wgraj `admin/CLASS/LegacyRequestGuard.class.php`. Po wgraniu zalogowani administratorzy zalogują się ponownie, bo zmienia się nazwa ciasteczka sesji na HTTPS. Zmiana nie wymaga importu SQL ani zmiany konfiguracji.
