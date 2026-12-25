@@ -197,3 +197,7 @@
 ### Usunięcie nieużywanych metod SQL z DatabaseManager
 
 - `DatabaseManager` został ograniczony do fabryki połączenia PDO. Usunięto nieużywane w kodzie witryny metody sklejające zapytania z nazwy tabeli i warunku (`selectSql`, `selectSqlGroup`, `selectSqlGroupAndCountRows`, `updateSql`, `deleteSql`, `insertSql`, `incrementValue`), aby nie kusiły do budowania zapytań z danych.
+
+### Sprostowanie raportu z audytu
+
+- Wszystkie 9 testów z `tests/` i `php -l` na 622 plikach powtórzono na pełnej lokalnej kopii. [Wyniki i sprostowanie](audyt-bezpieczenstwa-2026-12-25.md#2-zakres-i-metoda).

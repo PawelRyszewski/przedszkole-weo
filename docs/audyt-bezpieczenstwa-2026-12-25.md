@@ -42,7 +42,21 @@ w `.htaccess`.
 5. Skan całej historii wszystkich gałęzi i odwołań PR pod kątem sekretów i danych osobowych.
 
 **Ograniczenia.** Bez produkcji i bez prawdziwego SMTP, więc dostarczanie poczty (reset hasła) sprawdzono tylko
-w kodzie. Wersja serwera bazy na hostingu nieznana. `php -l` czysty na całym kodzie aplikacji.
+w kodzie. Wersja serwera bazy na hostingu nieznana.
+
+**Sprostowanie i pełne powtórzenie prób (25 grudnia 2026 r., wersja `cbaf263`).** Pierwsza wersja raportu podawała, że składnia całego kodu
+jest czysta, choć sprawdzono wtedy tylko zmienione pliki. Nie wspominała też, że `tests/admin-pages.cjs` kończył się błędem, a
+`parent-resources` i `public-email` nie były uruchomione. Wszystko powtórzono na nowej, pełnej kopii, z odczytem kodu wyjścia każdego testu:
+
+| Próba | Wynik |
+| --- | --- |
+| `php -l`, wszystkie 622 pliki PHP, PHP 8.4.27 | 0 błędów składni; ostrzeżenia o przestarzałym zapisie wyłącznie w Smarty (WEO-01) |
+| `security-headers`, `admin-login` (9 z 9 asercji) | zaliczone |
+| `admin-staff`, `admin-contact`, `admin-notices`, `admin-routines`, `admin-pages` | zaliczone |
+| `parent-resources`, `public-email` | zaliczone |
+| PDF z `/materialy-dla-rodzicow/` z nagłówkiem CSP i bez niego | Chromium pokazuje ten sam podgląd |
+
+Test `admin-pages` nie przechodził na poprzedniej kopii, bo brakowało w niej katalogu `uploads/import/images`. Kod nie wymagał zmiany.
 
 ## 3. Lista ustaleń
 
