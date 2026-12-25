@@ -7,6 +7,7 @@ if (is_file(__DIR__ . '/env.php')) {
     require __DIR__ . '/env.php';
 }
 
+require_once __DIR__ . '/CLASS/CmsSecurityHeaders.class.php';
 require_once __DIR__ . '/CLASS/DatabaseManager.class.php';
 require_once __DIR__ . '/CLASS/CmsContent.class.php';
 require_once __DIR__ . '/CLASS/CmsSite.class.php';

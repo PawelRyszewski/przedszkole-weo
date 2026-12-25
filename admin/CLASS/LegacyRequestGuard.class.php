@@ -14,8 +14,9 @@ class LegacyRequestGuard
             session_set_cookie_params(['lifetime'=>14400,'path'=>'/','secure'=>$secure,'httponly'=>true,'samesite'=>'Lax']);
             session_start();
         }
+        require_once dirname(__DIR__, 2) . '/CLASS/CmsSecurityHeaders.class.php';
+        CmsSecurityHeaders::send();
         header('Cache-Control: no-store, private');
-        header('X-Content-Type-Options: nosniff');
         $_SESSION['legacy_csrf'] = $_SESSION['legacy_csrf'] ?? bin2hex(random_bytes(32));
     }
 

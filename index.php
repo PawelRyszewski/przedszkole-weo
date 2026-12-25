@@ -18,6 +18,7 @@ function redirectTo(string $target, ?string $ignoredKey = null): never
 }
 
 try {
+    CmsSecurityHeaders::send(true);
     $requestPath = explode('?', $_SERVER['REQUEST_URI'] ?? '/', 2)[0];
     $blocked = in_array($_SERVER['REDIRECT_STATUS'] ?? '', ['403','404'], true);
     $legacy = ['/galeria.php' => '/galeria', '/filmy.php' => '/filmy', '/dokumenty.php' => '/dokumenty',

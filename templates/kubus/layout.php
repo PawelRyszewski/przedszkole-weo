@@ -59,7 +59,7 @@ if ($albumPage && $hero !== '' && (isset($galleryImages[$hero]) || str_contains(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>document.documentElement.classList.add("js")</script>
+<script nonce="<?= e(CmsSecurityHeaders::nonce()) ?>">document.documentElement.classList.add("js")</script>
 <title><?= e($title) ?></title>
 <?php if ($description !== ''): ?><meta name="description" content="<?= e($description) ?>"><?php endif ?>
 <?php if ($canonicalPath): ?><link rel="canonical" href="<?= e($base . $canonicalPath . ($pageNumber > 1 ? '?strona=' . $pageNumber : '')) ?>"><?php endif ?>

@@ -461,3 +461,7 @@ Wgraj całość za jednym razem i do końca aktualizacji nie loguj się do panel
 6. Sprawdź, czy serwer rozróżnia adresy odwiedzających. Na telefonie z internetem komórkowym wpisz 5 razy błędne hasło do swojego loginu, za szóstym razem pojawi się prośba o odczekanie. W tym czasie zaloguj się na komputerze w innej sieci. Jeśli komputer też każe czekać, hosting przekazuje aplikacji jeden wspólny adres i trzeba to zgłosić przed dalszym używaniem limitu.
 
 Bez zmian konfiguracji i usuwania plików. Bez importu SQL logowanie działa, ale limit jest wyłączony, o czym przypomina komunikat w „Kontach”.
+
+## Aktualizacja nagłówków bezpieczeństwa
+
+Wgraj najpierw nowy plik `CLASS/CmsSecurityHeaders.class.php`, a następnie `bootstrap.php`, `index.php`, `admin/CLASS/LegacyRequestGuard.class.php` i `templates/kubus/layout.php`. Sprawdź w przeglądarce stronę główną, galerię, `/kontakt` z mapą i film, a w panelu edytor treści. Zmiana nie wymaga importu SQL ani zmiany konfiguracji.
